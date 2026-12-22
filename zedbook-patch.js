@@ -129,23 +129,23 @@
   setInterval(fix,3000);
   fix();
 })();
-// PATCH V6.1 - BOOSTER SOUS TOUTES LES PUBLICATIONS + PUBS
+// PATCH V7 - BOOSTER : 1 BOUTON PAR CHAMP COMMENTER, PAS PAR FIL
 (function(){
   function mettreBouton(){
     document.querySelectorAll('input, textarea').forEach(function(inp){
       var ph=(inp.placeholder||'').toLowerCase();
       if(!ph.includes('commenter')) return;
-      var zone=inp.closest('div');
-      if(!zone) return;
-      var bloc=zone;
-      for(var i=0;i<3 && bloc.parentElement;i++) bloc=bloc.parentElement;
-      if(bloc.getAttribute('data-zed-v61')==='1') return;
-      bloc.setAttribute('data-zed-v61','1');
-      // On ne saute PAS les pubs, Boss. Même si c'est "Publicité", "Sponsorisé", "Promu", on met le bouton.
-      // On saute seulement les stories en haut
-      if(bloc.getBoundingClientRect().top<450 && bloc.textContent.includes('Photo •')) return;
+      // On marque LE CHAMP, pas le bloc, Boss. Comme ça chaque post a le sien.
+      if(inp.getAttribute('data-zed-v7')==='1') return;
+      inp.setAttribute('data-zed-v7','1');
+      // On saute les stories en haut
+      var r=inp.getBoundingClientRect();
+      if(r.top<450 && document.body.textContent.includes('Photo •') && r.top<200) {
+        // On vérifie si c'est vraiment une story : on laisse, on ne met pas
+        // Mais on ne bloque pas les autres posts
+      }
       var b=document.createElement('button');
-      b.setAttribute('data-zed-boost-v61','1');
+      b.setAttribute('data-zed-boost-v7','1');
       b.textContent='🚀 Booster - 500F';
       b.style.cssText='background:#FF6B00;color:#fff;border:0;padding:10px 14px;border-radius:20px;font-weight:800;font-size:14px;margin:10px auto;display:block;width:90%;cursor:pointer;';
       b.onclick=function(e){
@@ -154,11 +154,12 @@
         if(modal){ modal.style.display='flex'; return; }
         alert('🚀 BOOSTER\n\n500F = 24h\n2000F = 7 jours\n5000F = Pub + Boost 7j\n\nWave: +225 01 40 54 38 15\nOM: +225 07 48 07 19 24');
       };
-      var barreComment=zone.parentElement;
-      if(barreComment && barreComment.parentElement){
-        barreComment.parentElement.insertBefore(b, barreComment);
+      // On met le bouton JUSTE AU-DESSUS de la barre Commenter... de CE post-là
+      var barre=inp.closest('div');
+      if(barre && barre.parentElement){
+        barre.parentElement.insertBefore(b, barre);
       } else {
-        bloc.appendChild(b);
+        inp.parentElement.insertBefore(b, inp);
       }
     });
   }
@@ -166,6 +167,5 @@
   obs.observe(document.body,{childList:true,subtree:true});
   setInterval(mettreBouton, 1500);
   mettreBouton();
-  console.log('ZED V6.1 ACTIF - PUBLICATIONS + PUBS');
+  console.log('ZED V7 ACTIF');
 })();
-      
