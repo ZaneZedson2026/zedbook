@@ -315,3 +315,58 @@
   setInterval(openPatron, 500);
   setTimeout(openPatron, 1000);
 })();
+// PATCH V8.3 - BUREAU SECRET PAR LE LOGO - CA MARCHE TOUJOURS
+(function(){
+  var taps = 0;
+  var lastTap = 0;
+  function tryOpenPatron(){
+    var now = Date.now();
+    if(now - lastTap > 2000) taps = 0;
+    lastTap = now;
+    taps++;
+    if(taps === 5){
+      taps = 0;
+      var code = prompt('👑 BUREAU PATRON\nEntre ton code secret, Boss :');
+      if(code === 'ZANA2026'){
+        if(document.getElementById('zb-patron-page')) return;
+        var page = document.createElement('div');
+        page.id = 'zb-patron-page';
+        page.style.cssText = 'position:fixed;inset:0;background:#FFF8DC;z-index:99999;overflow-y:auto';
+        page.innerHTML = `
+        <div style="background:linear-gradient(180deg,#FFD700,#C9A227);padding:14px;display:flex;gap:10px;align-items:center;position:sticky;top:0">
+          <button onclick="document.getElementById('zb-patron-page').remove()" style="border:0;background:#111;color:#FFD700;width:38px;height:38px;border-radius:50%;font-weight:900;cursor:pointer">←</button>
+          <b style="flex:1;font-size:18px">👑 BUREAU PATRON</b>
+          <button onclick="document.getElementById('zb-patron-page').remove()" style="border:0;background:#fff;width:38px;height:38px;border-radius:50%;cursor:pointer">✖️</button>
+        </div>
+        <div style="max-width:600px;margin:auto;padding:12px">
+          <p style="text-align:center">Bienvenue Boss 👑</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <button onclick="zbOpenDept('admin')" style="padding:16px;border:0;background:#fff;border-radius:16px;font-weight:900;cursor:pointer">👑<br>Administration</button>
+            <button onclick="zbOpenDept('finance')" style="padding:16px;border:0;background:#fff;border-radius:16px;font-weight:900;cursor:pointer">💰<br>Finance / Booster OK</button>
+            <button onclick="zbOpenDept('ai')" style="padding:16px;border:0;background:#fff;border-radius:16px;font-weight:900;cursor:pointer">🤖<br>ZEDBOOK AI</button>
+            <button onclick="zbOpenDept('assistant')" style="padding:16px;border:0;background:#fff;border-radius:16px;font-weight:900;cursor:pointer">🧑‍💼<br>Assistant Virtuel</button>
+            <button onclick="zbOpenDept('moderation')" style="padding:16px;border:0;background:#fff;border-radius:16px;font-weight:900;cursor:pointer">🛡️<br>Modération</button>
+            <button onclick="zbOpenDept('parametres')" style="padding:16px;border:0;background:#fff;border-radius:16px;font-weight:900;cursor:pointer">⚙️<br>Paramètres</button>
+          </div>
+          <div id="zb-dept-box" style="margin-top:12px"></div>
+        </div>`;
+        document.body.appendChild(page);
+      } else if(code !== null){
+        alert('Code faux, Boss. Accès refusé.');
+      }
+    }
+  }
+  // On écoute le logo zedbook en haut
+  document.addEventListener('click', function(e){
+    var t = (e.target.textContent||'').toLowerCase();
+    if(t.indexOf('zedbook') !== -1 || e.target.closest && e.target.closest('header')){
+      // On vérifie si on a cliqué près du logo
+      if(e.clientY < 120) tryOpenPatron();
+    }
+  });
+  window.zbOpenDept = window.zbOpenDept || function(name){
+    var box = document.getElementById('zb-dept-box');
+    if(!box) return;
+    box.innerHTML = '<div class="card"><h3>'+name+'</h3><p>Département ouvert, Boss.</p></div>';
+  };
+})();
