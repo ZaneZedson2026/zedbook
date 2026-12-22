@@ -279,3 +279,39 @@
   window.addEventListener('hashchange', checkSecret);
   // PAS DE CODE QUI CACHE - C'EST CA QUI FAISAIT LA PAGE BLANCHE
 })();
+// PATCH V8.2 - LIEN SECRET QUI MARCHE MEME SI L'APPLI EFFACE LE HASH
+(function(){
+  function openPatron(){
+    if(document.getElementById('zb-patron-page')) return;
+    // On regarde aussi dans l'adresse complète, même si l'appli a changé le hash
+    var url = location.href;
+    if(url.indexOf('patron-ZANA2026') === -1 && location.hash !== '#patron-ZANA2026') return;
+    var page = document.createElement('div');
+    page.id = 'zb-patron-page';
+    page.style.cssText = 'position:fixed;inset:0;background:#FFF8DC;z-index:99999;overflow-y:auto';
+    page.innerHTML = `
+    <div style="background:linear-gradient(180deg,#FFD700,#C9A227);padding:14px;display:flex;gap:10px;align-items:center;position:sticky;top:0">
+      <button onclick="document.getElementById('zb-patron-page').remove();history.pushState(null,'',location.pathname)" style="border:0;background:#111;color:#FFD700;width:38px;height:38px;border-radius:50%;font-weight:900;cursor:pointer">←</button>
+      <b style="flex:1;font-size:18px">👑 BUREAU PATRON - SECRET</b>
+      <button onclick="document.getElementById('zb-patron-page').remove();history.pushState(null,'',location.pathname)" style="border:0;background:#fff;width:38px;height:38px;border-radius:50%;cursor:pointer">✖️</button>
+    </div>
+    <div style="max-width:600px;margin:auto;padding:12px">
+      <p style="text-align:center;font-size:13px">Bienvenue Boss. Seul toi as ce lien.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button onclick="zbOpenDept('admin')" style="padding:16px;border:0;background:#fff;border-radius:16px;font-weight:900;cursor:pointer">👑<br>Administration</button>
+        <button onclick="zbOpenDept('finance')" style="padding:16px;border:0;background:#fff;border-radius:16px;font-weight:900;cursor:pointer">💰<br>Finance / Booster OK</button>
+        <button onclick="zbOpenDept('ai')" style="padding:16px;border:0;background:#fff;border-radius:16px;font-weight:900;cursor:pointer">🤖<br>ZEDBOOK AI</button>
+        <button onclick="zbOpenDept('assistant')" style="padding:16px;border:0;background:#fff;border-radius:16px;font-weight:900;cursor:pointer">🧑‍💼<br>Assistant Virtuel</button>
+        <button onclick="zbOpenDept('moderation')" style="padding:16px;border:0;background:#fff;border-radius:16px;font-weight:900;cursor:pointer">🛡️<br>Modération</button>
+        <button onclick="zbOpenDept('parametres')" style="padding:16px;border:0;background:#fff;border-radius:16px;font-weight:900;cursor:pointer">⚙️<br>Paramètres</button>
+      </div>
+      <div id="zb-dept-box" style="margin-top:12px"></div>
+    </div>`;
+    document.body.appendChild(page);
+  }
+  // On vérifie au chargement + toutes les 500ms, pour ne pas rater le lien
+  window.addEventListener('load', openPatron);
+  window.addEventListener('hashchange', openPatron);
+  setInterval(openPatron, 500);
+  setTimeout(openPatron, 1000);
+})();
