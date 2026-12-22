@@ -240,36 +240,19 @@
     });
   }, 500);
 })();
-// PATCH V8.1 - BUREAU SECRET, PLUS DANS LES PARAMETRES PUBLICS
+// PATCH V8.1 CORRIGÉ - BUREAU SECRET SANS PAGE BLANCHE
 (function(){
-  // 1. On cache le Bureau partout dans les menus publics
-  function hidePatron(){
-    document.querySelectorAll('button, div, a').forEach(function(el){
-      var t = (el.textContent||'').toLowerCase();
-      if((t.indexOf('bureau')!==-1 && t.indexOf('patron')!==-1) || t.indexOf('code patron')!==-1){
-        // On ne cache pas si on est déjà dans le Bureau secret
-        if(location.hash.indexOf('patron-ZANA2026')===-1){
-          el.style.display = 'none';
-        }
-      }
-    });
-  }
-  setInterval(hidePatron, 800);
-
-  // 2. Lien secret seul : #patron-ZANA2026
   function checkSecret(){
     if(location.hash === '#patron-ZANA2026'){
-      // On ouvre le Bureau en plein écran, sans saut
-      var old = document.getElementById('zb-patron-page');
-      if(old) return;
+      if(document.getElementById('zb-patron-page')) return;
       var page = document.createElement('div');
       page.id = 'zb-patron-page';
       page.style.cssText = 'position:fixed;inset:0;background:#FFF8DC;z-index:9999;overflow-y:auto';
       page.innerHTML = `
       <div style="background:linear-gradient(180deg,#FFD700,#C9A227);padding:14px;display:flex;gap:10px;align-items:center;position:sticky;top:0">
-        <button onclick="location.hash='feed';document.getElementById('zb-patron-page').remove()" style="border:0;background:#111;color:#FFD700;width:38px;height:38px;border-radius:50%;font-weight:900;cursor:pointer">←</button>
+        <button onclick="location.hash='';document.getElementById('zb-patron-page').remove()" style="border:0;background:#111;color:#FFD700;width:38px;height:38px;border-radius:50%;font-weight:900;cursor:pointer">←</button>
         <b style="flex:1;font-size:18px">👑 BUREAU PATRON - SECRET</b>
-        <button onclick="location.hash='feed';document.getElementById('zb-patron-page').remove()" style="border:0;background:#fff;width:38px;height:38px;border-radius:50%;cursor:pointer">✖️</button>
+        <button onclick="location.hash='';document.getElementById('zb-patron-page').remove()" style="border:0;background:#fff;width:38px;height:38px;border-radius:50%;cursor:pointer">✖️</button>
       </div>
       <div style="max-width:600px;margin:auto;padding:12px">
         <p style="text-align:center;font-size:13px">Bienvenue Boss. Seul toi as ce lien.</p>
@@ -284,22 +267,15 @@
         <div id="zb-dept-box" style="margin-top:12px"></div>
       </div>`;
       document.body.appendChild(page);
-      window.scrollTo(0,0);
     }
   }
   window.zbOpenDept = function(name){
     var box = document.getElementById('zb-dept-box');
     if(!box) return;
-    var html = '';
-    if(name==='finance') html = '<div class="card"><h3>💰 Finance / Booster OK</h3><p class="small">Ici tu valides les paiements Booster. Quand un utilisateur a payé sur Wave / OM, tu appuies sur OK.</p><button class="bigBtn" onclick="toast(\'OK Booster validé - Post boosté\')">✅ Donner mon OK - Booster</button></div>';
-    if(name==='admin') html = '<div class="card"><h3>👑 Administration</h3><p>Gestion des utilisateurs, bloquer / débloquer. Tout en plein écran, sans plantage.</p><button class="bigBtn" onclick="toast(\'Administration ouverte\')">Ouvrir Administration</button></div>';
-    if(name==='ai') html = '<div class="card"><h3>🤖 ZEDBOOK AI</h3><button class="bigBtn" onclick="if(window.openAI)openAI();else toast(\'AI - Ouvre depuis le fil\')">Ouvrir ZEDBOOK AI</button></div>';
-    if(name==='assistant') html = '<div class="card"><h3>🧑‍💼 Assistant Virtuel</h3><p>Ton assistant pour répondre aux utilisateurs, préparer les messages.</p><button class="bigBtn" onclick="toast(\'Assistant Virtuel prêt\')">Ouvrir Assistant</button></div>';
-    if(name==='moderation') html = '<div class="card"><h3>🛡️ Modération</h3><p>Signalements des utilisateurs, à traiter un par un.</p></div>';
-    if(name==='parametres') html = '<div class="card"><h3>⚙️ Paramètres Patron</h3><p>Tous les réglages du Bureau, en plein écran.</p></div>';
-    box.innerHTML = html;
+    if(name==='finance') box.innerHTML = '<div class="card"><h3>💰 Finance / Booster OK</h3><p>Ici tu valides les paiements Booster.</p><button class="bigBtn" onclick="alert(\'OK Booster validé\')">✅ Donner mon OK</button></div>';
+    else box.innerHTML = '<div class="card"><h3>'+name+'</h3><p>Département ouvert en plein écran, sans plantage.</p></div>';
     box.scrollIntoView({behavior:'smooth'});
   };
   window.addEventListener('hashchange', checkSecret);
-  setInterval(checkSecret, 800);
+  // PAS DE CODE QUI CACHE - C'EST CA QUI FAISAIT LA PAGE BLANCHE
 })();
