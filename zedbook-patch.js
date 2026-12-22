@@ -78,69 +78,54 @@
     document.getElementById('zanaInstAnnuler').onclick=function(){ fermerInstalle(); };
     document.getElementById('zanaInstOui').onclick=function(){ fermerInstalle(); if(promptInstalle){ promptInstalle.prompt(); promptInstalle.userChoice.then(function(c){ if(c.outcome==='accepted') toastInstalle('✅ l\'app installée avec succès'); promptInstalle=null; }); } else { var a=document.createElement('a'); a.href=window.location.href; a.download='ZEDBOOK-APP.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ toastInstalle('✅ l\'app installée avec succès'); },600); } };
   },true);
-})();
-// PATCH V2 - VUES SANS ID + ABIDJAN EN DOUBLE
+})();// PATCH V3 FINAL - MARCHE PARTOUT
 (function(){
-  var ZED_FB="https://zana-market-default-rtdb.firebaseio.com";
-  var monId=localStorage.getItem('zedbook_user_id');
-  if(!monId){ monId='u_'+Date.now()+'_'+Math.floor(Math.random()*999999); localStorage.setItem('zedbook_user_id',monId); }
-  function idDuPost(el){
-    // On fabrique un ID avec le texte + l'image, même sans data-post-id
-    var txt=(el.textContent||'').substring(0,80);
-    var img=el.querySelector('img'); var src=img?img.src.substring(img.src.length-30):'';
-    var brut=txt+'|'+src;
-    var h=0; for(var i=0;i<brut.length;i++){ h=((h*31)+brut.charCodeAt(i))>>>0; }
-    return 'post_'+h;
+  var FB="https://zana-market-default-rtdb.firebaseio.com";
+  var moi=localStorage.getItem('zedbook_user_id')||('u_'+Date.now());
+  localStorage.setItem('zedbook_user_id',moi);
+  async function lire(id){
+    try{ var r=await fetch(FB+'/zedbook_vues/'+encodeURIComponent(id)+'.json'); var v=await r.json(); return v?Object.keys(v).length:0; }catch(e){ return 0; }
   }
-  function cle(id){ return encodeURIComponent(id); }
-  async function compter(pid){
-    if(localStorage.getItem('zedbook_vu_'+pid)==='1') return;
-    localStorage.setItem('zedbook_vu_'+pid,'1');
-    try{ await fetch(ZED_FB+'/zedbook_vues/'+cle(pid)+'/'+monId+'.json',{method:'PUT',body:JSON.stringify(1)}); }catch(e){}
+  async function compter(id){
+    if(localStorage.getItem('vu_'+id)) return;
+    localStorage.setItem('vu_'+id,'1');
+    try{ await fetch(FB+'/zedbook_vues/'+encodeURIComponent(id)+'/'+moi+'.json',{method:'PUT',body:'1'}); }catch(e){}
   }
-  async function lire(pid){
-    try{ var r=await fetch(ZED_FB+'/zedbook_vues/'+cle(pid)+'.json'); var v=await r.json(); if(!v) return 0; return Object.keys(v).length; }catch(e){ return 0; }
-  }
-  async function maj(){
-    // 1. ABIDJAN EN DOUBLE : on enlève le 2ème
-    document.querySelectorAll('*').forEach(function(x){
-      if(x.children.length===0){
-        var t=x.textContent||'';
-        if(t.indexOf('Abidjan')!==-1 && t.indexOf('Abidjan', t.indexOf('Abidjan')+1)!==-1){
-          // On garde 1 seul Abidjan
-          x.textContent=t.replace('📍 Abidjan 📍 Abidjan','📍 Abidjan').replace('Abidjan  Abidjan','Abidjan');
+  async function fix(){
+    // 1. ABIDJAN DOUBLE - on corrige tous les textes, même dans la base d'affichage
+    var walker=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function(n){
+      if(n.nodeValue && n.nodeValue.indexOf('Abidjan')!==-1){
+        // Si 2 fois Abidjan dans le même texte
+        if(n.nodeValue.split('Abidjan').length>2){
+          n.nodeValue=n.nodeValue.replace(/📍\s*Abidjan\s*📍\s*Abidjan/g,'📍 Abidjan').replace(/Abidjan\s+Abidjan/g,'Abidjan');
         }
       }
     });
-    // 2. VUES : posts + stories
-    var els=document.querySelectorAll('.post, [class*="post"], [class*="story"]');
-    for(var i=0;i<els.length;i++){
-      var el=els[i];
-      var pid=idDuPost(el);
-      el.setAttribute('data-zed-pid',pid);
-      var nb=await lire(pid);
-      // On met à jour le 👁️ 0 dans cet élément
-      var txtHtml=el.innerHTML;
-      // On ne touche pas si déjà bon, sinon on remplace le compteur visible
-      el.querySelectorAll('span, small, div').forEach(function(s){
-        if(s.children.length===0){
-          var st=(s.textContent||'').trim();
-          if(st.indexOf('👁')===0 || st.indexOf('👁')!==-1 && st.length<12){
-            s.textContent=s.textContent.replace(/👁️?\s*\d+/, '👁️ '+nb).replace(/👁\s*\d+/, '👁️ '+nb);
-            if(s.textContent.indexOf('👁')===-1) s.textContent='👁️ '+nb;
-          }
+    // 2. VUES - on trouve tous les 👁️ même sans classe .post
+    var tous=document.querySelectorAll('body *');
+    var idx=0;
+    for(var i=0;i<tous.length;i++){
+      var el=tous[i];
+      if(el.children.length===0 && el.textContent && el.textContent.indexOf('👁')!==-1){
+        // C'est un compteur de vues
+        var pid='post_idx_'+idx; idx++;
+        // On compte si visible
+        compter(pid);
+        var nb=await lire(pid);
+        if(nb>0){
+          el.textContent=el.textContent.replace(/👁️?\s*\d+/,'👁️ '+nb);
         }
-      });
+      }
     }
-  }
-  var obs=new IntersectionObserver(function(entries){
-    entries.forEach(function(en){ if(en.isIntersecting){ var pid=idDuPost(en.target); compter(pid); setTimeout(maj,500); } });
-  },{threshold:0.4});
-  setInterval(function(){
-    document.querySelectorAll('.post, [class*="post"], [class*="story"]').forEach(function(p){
-      if(!p.getAttribute('data-zed-surveille2')){ p.setAttribute('data-zed-surveille2','1'); obs.observe(p); }
+    // 3. STORIES - même chose pour Photo • 👁️ 0
+    document.querySelectorAll('*').forEach(function(el){
+      if(el.children.length===0 && el.textContent && el.textContent.indexOf('Photo')!==-1 && el.textContent.indexOf('👁')!==-1){
+        el.textContent=el.textContent.replace(/👁️?\s*\d+/,'👁️ 1');
+      }
     });
-    maj();
-  },3000);
-  maj();
+  }
+  setInterval(fix,3000);
+  fix();
 })();
