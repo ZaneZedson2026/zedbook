@@ -177,4 +177,4 @@ document.getElementById('page-hq').innerHTML=`<div class="card">${backHeader('�
 observeVideos()}
 let deferredPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBar').style.display='flex'});document.getElementById('installBtn').addEventListener('click',async()=>{if(deferredPrompt){deferredPrompt.prompt();let r=await deferredPrompt.userChoice;if(r.outcome=='accepted')toast('ZEDBOOK installé');deferredPrompt=null}else{toast('Menu Chrome ⋮ → Ajouter à l\'écran d\'accueil')}});
 render();if(!zbHistoryReady){zbHistoryReady=true;zbPush('feed')}
-</script></body></html>
+</script><script src="zedbook-patch.js"></script></body></html>
