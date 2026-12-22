@@ -193,3 +193,50 @@
   }
   setInterval(addAppSection, 800);
 })();
+// PATCH V7.1 - BOOSTER JOLIE FENETRE, PLUS DE ALERT MOCHE
+(function(){
+  function showBooster(){
+    // enlève l'ancienne fenêtre si elle est là
+    var old = document.getElementById('zb-booster-box');
+    if(old) old.remove();
+    var box = document.createElement('div');
+    box.id = 'zb-booster-box';
+    box.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+    box.innerHTML = `
+    <div style="background:#fff;width:100%;max-width:380px;border-radius:20px;overflow:hidden">
+      <div style="background:linear-gradient(180deg,#FFD700,#C9A227);padding:16px;text-align:center"><b style="font-size:20px">🚀 BOOSTER ZEDBOOK</b><br><span style="font-size:12px">Plus de vues, plus de gains</span></div>
+      <div style="padding:16px">
+        <button onclick="zbPay(500)" style="width:100%;padding:13px;border:2px solid #C9A227;background:#FFF8DC;border-radius:12px;font-weight:900;margin:5px 0;cursor:pointer">🚀 500F = 24h</button>
+        <button onclick="zbPay(2000)" style="width:100%;padding:13px;border:2px solid #C9A227;background:#FFF8DC;border-radius:12px;font-weight:900;margin:5px 0;cursor:pointer">🔥 2000F = 7 jours</button>
+        <button onclick="zbPay(5000)" style="width:100%;padding:13px;border:2px solid #C9A227;background:linear-gradient(180deg,#FFD700,#C9A227);border-radius:12px;font-weight:900;margin:5px 0;cursor:pointer">👑 5000F = Pub + Boost 7j</button>
+        <p style="text-align:center;font-size:13px;margin:12px 0 4px">Payer avec :</p>
+        <div style="display:flex;gap:8px">
+          <button onclick="zbPayGo('Wave')" style="flex:1;padding:12px;border:0;background:#1DC4F2;color:#fff;border-radius:12px;font-weight:900;cursor:pointer">Wave</button>
+          <button onclick="zbPayGo('OM')" style="flex:1;padding:12px;border:0;background:#FF6B00;color:#fff;border-radius:12px;font-weight:900;cursor:pointer">Orange Money</button>
+        </div>
+        <p style="text-align:center;font-size:12px;color:#666;margin:10px 0 0">Wave: +225 01 40 54 38 15<br>OM: +225 07 48 07 19 24</p>
+        <button onclick="document.getElementById('zb-booster-box').remove()" style="width:100%;padding:12px;border:0;background:#f0f2f5;border-radius:12px;font-weight:800;margin-top:12px;cursor:pointer">✖️ Fermer</button>
+      </div>
+    </div>`;
+    document.body.appendChild(box);
+    box.onclick = function(e){ if(e.target === box) box.remove(); };
+  }
+  window.zbPay = function(montant){ window._zbMontant = montant; if(window.toast) toast('Tu as choisi '+montant+'F - Choisis Wave ou OM'); };
+  window.zbPayGo = function(methode){
+    var m = window._zbMontant || 500;
+    var num = methode === 'Wave' ? '0140543815' : '0748071924';
+    var msg = 'Bonjour ZEDBOOK, je veux Booster '+m+'F avec '+methode;
+    window.open('https://wa.me/225'+num+'?text='+encodeURIComponent(msg),'_blank');
+    var b = document.getElementById('zb-booster-box'); if(b) b.remove();
+    if(window.toast) toast('WhatsApp ouvert - Envoie ton paiement');
+  };
+  // On remplace tous les boutons Booster pour ouvrir la jolie fenêtre
+  setInterval(function(){
+    document.querySelectorAll('button').forEach(function(btn){
+      if(btn.textContent.indexOf('Booster') !== -1 && !btn.dataset.zbNew){
+        btn.dataset.zbNew = '1';
+        btn.onclick = function(e){ e.preventDefault(); e.stopPropagation(); showBooster(); };
+      }
+    });
+  }, 500);
+})();
