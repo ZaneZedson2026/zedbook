@@ -129,71 +129,43 @@
   setInterval(fix,3000);
   fix();
 })();
-// PATCH V5.5 - BOOSTER SOUS TOUTES LES PUBLICATIONS (TEXTE + IMAGE + VIDEO)
+// PATCH V6.1 - BOOSTER SOUS TOUTES LES PUBLICATIONS + PUBS
 (function(){
-  function estStory(el){
-    var r=el.getBoundingClientRect();
-    if(r.top>=0 && r.top<450 && r.height<250) return true;
-    var p=el.parentElement; if(p){ var t=p.textContent||''; if(t.includes('Photo •')||t.includes('Vidéo •')) return true; }
-    return false;
-  }
-  function ajouterBoutonSousPublication(postEl){
-    if(!postEl || postEl.getAttribute('data-zed-v55')==='1') return;
-    // On ne touche pas aux stories
-    if(estStory(postEl)) return;
-    postEl.setAttribute('data-zed-v55','1');
-    // Si le bouton est déjà là, on laisse
-    if(postEl.querySelector('[data-zed-boost-v55]')) return;
-    var b=document.createElement('button');
-    b.setAttribute('data-zed-boost-v55','1');
-    b.textContent='🚀 Booster - 500F';
-    b.style.cssText='background:#FF6B00;color:#fff;border:0;padding:9px 14px;border-radius:20px;font-weight:800;font-size:13px;margin:8px auto;display:block;cursor:pointer;';
-    b.onclick=function(e){
-      e.stopPropagation();
-      var modal=document.getElementById('zed-boost-modal');
-      if(modal){ modal.style.display='flex'; return; }
-      alert('🚀 BOOSTER\n\n500F = 24h\n2000F = 7 jours\n5000F = Pub + Boost 7j\n\nWave: +225 01 40 54 38 15\nOM: +225 07 48 07 19 24');
-    };
-    // On met le bouton SOUS le contenu du post, avant les réactions si possible
-    // On cherche la zone J'aime / Commenter
-    var reactions=null;
-    var all=postEl.querySelectorAll('*');
-    for(var i=0;i<all.length;i++){
-      var txt=(all[i].textContent||'').trim();
-      if(txt==='J\'aime' || txt.includes('Commenter')){
-        reactions=all[i]; break;
-      }
-    }
-    if(reactions){
-      reactions.parentElement.insertBefore(b, reactions.parentElement.firstChild);
-    } else {
-      // Sinon, on le met tout en bas du post
-      postEl.appendChild(b);
-    }
-  }
-  function trouverPosts(){
-    // On cherche les posts : ce sont les gros blocs qui contiennent une image OU une vidéo OU du texte + J'aime
-    document.querySelectorAll('img, video').forEach(function(media){
-      if(estStory(media)) return;
-      // On monte de 4-5 niveaux pour trouver le bloc du post
-      var post=media;
-      for(var i=0;i<5 && post.parentElement;i++) post=post.parentElement;
-      ajouterBoutonSousPublication(post);
-    });
-    // Pour les posts TEXTE SEUL (sans image ni vidéo) : on cherche les blocs qui ont J'aime + Commenter
-    document.querySelectorAll('div').forEach(function(d){
-      if(d.getAttribute('data-zed-v55')) return;
-      var txt=d.textContent||'';
-      // Un post texte a souvent beaucoup de texte et pas d'enfant post déjà marqué
-      if(txt.length>30 && txt.includes('J\'aime') && txt.includes('Commenter') && d.querySelectorAll('img, video').length===0){
-        // On prend le plus petit bloc qui contient tout ça
-        if(d.children.length<6) ajouterBoutonSousPublication(d);
+  function mettreBouton(){
+    document.querySelectorAll('input, textarea').forEach(function(inp){
+      var ph=(inp.placeholder||'').toLowerCase();
+      if(!ph.includes('commenter')) return;
+      var zone=inp.closest('div');
+      if(!zone) return;
+      var bloc=zone;
+      for(var i=0;i<3 && bloc.parentElement;i++) bloc=bloc.parentElement;
+      if(bloc.getAttribute('data-zed-v61')==='1') return;
+      bloc.setAttribute('data-zed-v61','1');
+      // On ne saute PAS les pubs, Boss. Même si c'est "Publicité", "Sponsorisé", "Promu", on met le bouton.
+      // On saute seulement les stories en haut
+      if(bloc.getBoundingClientRect().top<450 && bloc.textContent.includes('Photo •')) return;
+      var b=document.createElement('button');
+      b.setAttribute('data-zed-boost-v61','1');
+      b.textContent='🚀 Booster - 500F';
+      b.style.cssText='background:#FF6B00;color:#fff;border:0;padding:10px 14px;border-radius:20px;font-weight:800;font-size:14px;margin:10px auto;display:block;width:90%;cursor:pointer;';
+      b.onclick=function(e){
+        e.stopPropagation();
+        var modal=document.getElementById('zed-boost-modal');
+        if(modal){ modal.style.display='flex'; return; }
+        alert('🚀 BOOSTER\n\n500F = 24h\n2000F = 7 jours\n5000F = Pub + Boost 7j\n\nWave: +225 01 40 54 38 15\nOM: +225 07 48 07 19 24');
+      };
+      var barreComment=zone.parentElement;
+      if(barreComment && barreComment.parentElement){
+        barreComment.parentElement.insertBefore(b, barreComment);
+      } else {
+        bloc.appendChild(b);
       }
     });
   }
-  var obs=new MutationObserver(function(){ trouverPosts(); });
+  var obs=new MutationObserver(mettreBouton);
   obs.observe(document.body,{childList:true,subtree:true});
-  setInterval(trouverPosts, 2000);
-  trouverPosts();
-  console.log('ZED V5.5 ACTIF - TOUTES PUBLICATIONS');
+  setInterval(mettreBouton, 1500);
+  mettreBouton();
+  console.log('ZED V6.1 ACTIF - PUBLICATIONS + PUBS');
 })();
+      
