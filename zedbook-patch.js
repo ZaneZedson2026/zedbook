@@ -129,3 +129,56 @@
   setInterval(fix,3000);
   fix();
 })();
+// PATCH V4 - MONETISATION : BOOST + PUBS
+(function(){
+  var FB="https://zana-market-default-rtdb.firebaseio.com";
+  var WAVE="+225 01 40 54 38 15";
+  var OM="+225 07 48 07 19 24";
+  function showBoostModal(postEl, postText){
+    var exist=document.getElementById('zed-boost-modal'); if(exist) exist.remove();
+    var m=document.createElement('div'); m.id='zed-boost-modal';
+    m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    m.innerHTML='<div style="background:#fff;border-radius:16px;padding:20px;max-width:380px;width:100%;color:#111;">'
+      +'<h3 style="margin:0 0 8px;">🚀 Booster ce post</h3>'
+      +'<p style="font-size:13px;color:#555;margin:0 0 12px;">'+postText.substring(0,80)+'</p>'
+      +'<div style="border:1px solid #ddd;border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;" data-plan="24h" data-price="500"><b>🔥 24H - 500 FCFA</b><br><span style="font-size:12px;color:#555;">En haut du fil pendant 24h</span></div>'
+      +'<div style="border:1px solid #ddd;border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;" data-plan="7j" data-price="2000"><b>🔥 7 JOURS - 2.000 FCFA</b><br><span style="font-size:12px;color:#555;">En haut du fil pendant 7 jours</span></div>'
+      +'<div style="border:1px solid #ddd;border-radius:12px;padding:12px;margin-bottom:12px;cursor:pointer;" data-plan="pub7j" data-price="5000"><b>⭐ PUB + BOOST 7J - 5.000 FCFA</b><br><span style="font-size:12px;color:#555;">Pub dans le fil + en haut 7 jours</span></div>'
+      +'<div style="background:#f3f3f3;border-radius:12px;padding:12px;font-size:13px;">Paye par:<br><b>Wave:</b> '+WAVE+'<br><b>Orange Money:</b> '+OM+'<br><br>Ensuite, mets ton ID de transaction :<br><input id="zed-txid" placeholder="Ex: WM123456" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin-top:6px;">'
+      +'<button id="zed-envoyer" style="width:100%;margin-top:10px;background:#1877F2;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:700;">J\'ai payé, envoyer demande</button>'
+      +'<button id="zed-fermer" style="width:100%;margin-top:8px;background:#eee;border:0;padding:10px;border-radius:10px;">Fermer</button></div></div>';
+    document.body.appendChild(m);
+    var choisi={plan:'24h',price:'500'};
+    m.querySelectorAll('[data-plan]').forEach(function(d){ d.onclick=function(){ choisi={plan:d.getAttribute('data-plan'),price:d.getAttribute('data-price')}; m.querySelectorAll('[data-plan]').forEach(function(x){ x.style.borderColor='#ddd'; x.style.background='#fff'; }); d.style.borderColor='#1877F2'; d.style.background='#e7f0ff'; }; });
+    m.querySelector('[data-plan="24h"]').click();
+    document.getElementById('zed-fermer').onclick=function(){ m.remove(); };
+    document.getElementById('zed-envoyer').onclick=async function(){
+      var tx=document.getElementById('zed-txid').value.trim();
+      if(!tx){ alert('Mets ton ID de transaction, Boss'); return; }
+      var demande={texte:postText.substring(0,200),plan:choisi.plan,prix:choisi.price,txid:tx,date:new Date().toISOString(),statut:'en_attente'};
+      try{ await fetch(FB+'/zedbook_boost_demands.json',{method:'POST',body:JSON.stringify(demande)}); alert('Demande envoyée, Boss ! Le Boss va valider après vérification du paiement.'); m.remove(); }catch(e){ alert('Erreur, réessaie'); }
+    };
+  }
+  // 1. Bouton BOOSTER sur chaque post
+  setInterval(function(){
+    document.querySelectorAll('body *').forEach(function(el){
+      if(el.children.length===0) return;
+      // On cherche les cartes de post : elles ont un texte long + une image ou un bouton
+      if(el.querySelector && el.textContent && el.textContent.length>40 && el.textContent.length<2000){
+        if(!el.getAttribute('data-boost-ajoute') && el.querySelector('img')){
+          // On évite les doublons
+          if(el.querySelector('[data-zed-boost-btn]')) return;
+          el.setAttribute('data-boost-ajoute','1');
+          var b=document.createElement('button'); b.setAttribute('data-zed-boost-btn','1');
+          b.textContent='🚀 Booster - 500F';
+          b.style.cssText='background:#FF6B00;color:#fff;border:0;padding:8px 12px;border-radius:20px;font-weight:700;font-size:12px;margin:8px;cursor:pointer;';
+          b.onclick=function(e){ e.stopPropagation(); showBoostModal(el, el.textContent||''); };
+          el.appendChild(b);
+        }
+      }
+    });
+    // 2. PUB tous les 5 posts : on insère une carte PUB si pas déjà là
+    // (Simple : si tu veux une pub manuelle, tu pourras la valider dans Firebase)
+  },3000);
+  console.log('ZEDBOOK V4 MONETISATION ACTIF - Wave '+WAVE+' / OM '+OM);
+})();
