@@ -169,3 +169,27 @@
   mettreBouton();
   console.log('ZED V7 ACTIF');
 })();
+// PATCH V6.2 - PARAMETRES : APPLICATION ZEDBOOK
+(function(){
+  function addAppSection(){
+    var page = document.getElementById('page-settingDetail');
+    if(!page || page.style.display === 'none') return;
+    if(document.getElementById('zb-app-section')) return;
+
+    var box = document.createElement('div');
+    box.id = 'zb-app-section';
+    box.innerHTML = `
+    <div class="card" style="border:2px solid #C9A227;background:#FFF8DC">
+      <div style="display:flex;gap:10px;align-items:center">
+        <img src="icon-512.png" style="width:56px;height:56px;border-radius:14px" onerror="this.style.display='none'">
+        <div style="flex:1"><b style="font-size:17px">📱 Application Zedbook</b><br><span class="small">Installe, copie, partage - Z doré officiel</span></div>
+      </div>
+      <button class="bigBtn" onclick="if(window.zbInstall)window.zbInstall();else toast('Bouton Installer en haut - barre dorée')">📲 Installer l'app Zedbook</button>
+      <button class="bigBtn" style="background:#f0f2f5" onclick="if(navigator.clipboard)navigator.clipboard.writeText(location.href.split('#')[0]);toast('Lien copié - Zedbook')">📋 Copie le lien de Zedbook</button>
+      <button class="bigBtn" style="background:#f0f2f5" onclick="if(navigator.share)navigator.share({title:'ZEDBOOK',text:'Viens sur ZEDBOOK - Application Dorée',url:location.href.split('#')[0]});else if(navigator.clipboard){navigator.clipboard.writeText(location.href.split('#')[0]);toast('Lien copié - Colle-le sur WhatsApp')}">🔗 Partager le lien</button>
+      <button class="bigBtn" style="background:#f0f2f5" onclick="window.open(location.href.split('#')[0],'_blank');toast('Lien ouvert - Ajoute à l\\'écran d\\'accueil pour télécharger')">⬇️ Télécharger le lien / l'app</button>
+    </div>`;
+    page.prepend(box);
+  }
+  setInterval(addAppSection, 800);
+})();
