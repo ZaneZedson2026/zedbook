@@ -11,17 +11,19 @@
     }catch(e){ return 'BOSS'; }
   }
 
-  // 1. UPLOAD PHOTO / VIDEO DANS STORAGE, PAS DANS LA BASE
+  // 1. UPLOAD DANS Photos OU Videos - PAS DANS media
   async function uploadMedia(file){
+    var isVideo = file.type.indexOf("video")===0;
+    var bucket = isVideo ? "Videos" : "Photos";
     var ext=file.name.split('.').pop().toLowerCase();
     var name=Date.now()+"_"+Math.random().toString(36).slice(2)+"."+ext;
-    var res=await fetch(U+"/storage/v1/object/media/"+name,{
+    var res=await fetch(U+"/storage/v1/object/"+bucket+"/"+name,{
       method:"POST",
       headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":file.type},
       body:file
     });
     if(!res.ok) throw new Error("upload fail");
-    return U+"/storage/v1/object/public/media/"+name;
+    return U+"/storage/v1/object/public/"+bucket+"/"+name;
   }
 
   // 2. CREER UN POST PROPRE
@@ -58,7 +60,6 @@
     var feed=document.querySelector('#feed')||document.querySelector('.feed')||document.querySelector('main');
     if(!feed) return;
     var posts=await chargerPosts();
-    // On ne touche pas au formulaire de publication, on remplace juste la liste
     var zone=document.getElementById('zb-feed-v5');
     if(!zone){ zone=document.createElement('div'); zone.id='zb-feed-v5'; feed.appendChild(zone); }
     zone.innerHTML="";
@@ -68,13 +69,17 @@
       var mediaHtml="";
       if(p.media_type==="video" && p.media_url) mediaHtml='<video src="'+p.media_url+'" controls playsinline style="width:100%;border-radius:10px;margin-top:8px"></video>';
       else if(p.media_type==="image" && p.media_url) mediaHtml='<img src="'+p.media_url+'" style="width:100%;border-radius:10px;margin-top:8px" />';
+      // Si ancien post a image_url au lieu de media_url, on l'affiche aussi
+      else if(p.image_url) {
+        if(p.image_url.indexOf('data:video')===0 || p.image_url.indexOf('.mp4')>-1) mediaHtml='<video src="'+p.image_url+'" controls playsinline style="width:100%;border-radius:10px;margin-top:8px"></video>';
+        else mediaHtml='<img src="'+p.image_url+'" style="width:100%;border-radius:10px;margin-top:8px" />';
+      }
       div.innerHTML='<b>'+(p.author_name||'ZEDBOOK')+'</b><div style="font-size:11px;color:#888">'+formatHeure(p.created_at)+' • Public</div><p style="margin:8px 0">'+(p.content||'')+'</p>'+mediaHtml+'<div style="font-size:12px;color:#666;margin-top:6px">👁 '+ (p.views||0) +' vues</div><button style="margin-top:8px;background:#ff3b30;color:#fff;border:none;padding:6px 12px;border-radius:8px;cursor:pointer">🗑 Supprimer</button>';
       div.querySelector('button').onclick=function(){ supprimerPost(p.id); };
       zone.appendChild(div);
     });
   }
 
-  // On expose pour que ton bouton Publier l'utilise
   window.ZB={creerPost:creerPost,afficherFeed:afficherFeed,uploadMedia:uploadMedia};
   setInterval(afficherFeed,4000);
   setTimeout(afficherFeed,1000);
