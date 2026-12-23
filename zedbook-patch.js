@@ -297,3 +297,46 @@
   chargerSupabase();
   setInterval(chargerSupabase, 10000);
 })();
+// PATCH SUPABASE POSTS - ENVOYER MES POSTS VERS SUPABASE
+(function(){
+  var SUPA_URL = "https://cifypzoizqqzediyaduy.supabase.co";
+  var SUPA_KEY = "sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
+  var dejaEnvoye = JSON.parse(localStorage.getItem('zb_posts_envoye')||'[]');
+
+  async function envoyerPostSupabase(p){
+    if(dejaEnvoye.indexOf(String(p.id)) !== -1) return;
+    try{
+      await fetch(SUPA_URL + "/rest/v1/posts", {
+        method: "POST",
+        headers: {
+          "apikey": SUPA_KEY,
+          "Authorization": "Bearer " + SUPA_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({
+          name: p.name || "BOSS",
+          username: p.username || "@boss",
+          text: p.text || "",
+          img: p.img || "",
+          likes: p.likes || 0,
+          views: p.views || 0
+        })
+      });
+      dejaEnvoye.push(String(p.id));
+      localStorage.setItem('zb_posts_envoye', JSON.stringify(dejaEnvoye));
+      console.log("Post envoyé Supabase ✅");
+    }catch(e){ console.log("Erreur envoi post", e); }
+  }
+
+  setInterval(function(){
+    try{
+      var mesPosts = JSON.parse(localStorage.getItem('zb_posts_light')||'[]');
+      mesPosts.forEach(function(p){
+        if(p.username === (window.user && window.user.username)){
+          envoyerPostSupabase(p);
+        }
+      });
+    }catch(e){}
+  }, 5000);
+})();
