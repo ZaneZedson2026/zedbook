@@ -340,12 +340,13 @@
     }catch(e){}
   }, 5000);
 })();
-// FIX V3 - LEGER - TEXTE SEUL
+// FIX FINAL - BONS NOMS COLONNES
 (function(){
   var U="https://cifypzoizqqzediyaduy.supabase.co";
   var K="sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
+  var H={"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json","Prefer":"return=minimal"};
   localStorage.removeItem('zb_posts_envoye');
-  function monNom(){ try{ return JSON.parse(localStorage.getItem('zb_user')||'{}').username||'@zedson'; }catch(e){ return '@zedson'; } }
+  function monNom(){ try{ var u=JSON.parse(localStorage.getItem('zb_user')||'{}'); return u.name||u.username||'BOSS'; }catch(e){ return 'BOSS'; } }
   async function lireDB(){
     return new Promise(function(res){
       try{
@@ -360,23 +361,13 @@
     var all=await lireDB();
     var envoyes=JSON.parse(localStorage.getItem('zb_posts_envoye')||'[]');
     for(var i=0;i<all.length;i++){
-      var p=all[i]; if(!p||!p.text) continue; if(p.username!==moi) continue;
+      var p=all[i]; if(!p||!p.text) continue;
       if(envoyes.indexOf(String(p.id))!==-1) continue;
       try{
-        var r=await fetch(U+"/rest/v1/posts",{method:"POST",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({name:p.name||"BOSS",username:moi,text:p.text,img:"",likes:0,views:0})});
-        if(r.ok){ envoyes.push(String(p.id)); localStorage.setItem('zb_posts_envoye',JSON.stringify(envoyes)); if(window.toast) toast("✅ Envoyé Supabase"); }
+        var r=await fetch(U+"/rest/v1/posts",{method:"POST",headers:H,body:JSON.stringify({author_name:p.name||moi,content:p.text,image_url:"",visibility:"public"})});
+        if(r.ok){ envoyes.push(String(p.id)); localStorage.setItem('zb_posts_envoye',JSON.stringify(envoyes)); }
       }catch(e){}
     }
   }
   setInterval(sync,5000); setTimeout(sync,3000);
-})();
-// DEBUG - TEST
-(function(){
-  setTimeout(function(){
-    var d=document.createElement('div');
-    d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:red;color:white;text-align:center;padding:12px;font-weight:bold;';
-    d.textContent='PATCH CHARGE ✅ - Test Supabase...';
-    document.body.appendChild(d);
-    fetch("https://cifypzoizqqzediyaduy.supabase.co/rest/v1/posts",{method:"POST",headers:{"apikey":"sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn","Authorization":"Bearer sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn","Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({name:"TEST",username:"@zedson",text:"TEST DEBUG "+Date.now(),img:"",likes:0,views:0})}).then(function(r){ d.textContent='PATCH OK - Supabase dit : '+r.status+' '+(r.ok?'ENVOYE ✅':'BLOQUE ❌'); d.style.background=r.ok?'green':'orange'; }).catch(function(e){ d.textContent='PATCH OK - ERREUR RESEAU : '+e.message; });
-  },2000);
 })();
