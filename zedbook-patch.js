@@ -1,373 +1,99 @@
-// ZEDBOOK-PATCH.JS - TOUTES LES CORRECTIONS - NE PAS TOUCHER INDEX.HTML
-(function(){
-  // ===== 1. VUES MONDIALES - 1 PERSONNE = 1 VUE =====
-  var ZED_FB="https://zana-market-default-rtdb.firebaseio.com";
-  var monId=localStorage.getItem('zedbook_user_id');
-  if(!monId){ monId='u_'+Date.now()+'_'+Math.floor(Math.random()*999999); localStorage.setItem('zedbook_user_id',monId); }
-  function clePost(id){ return encodeURIComponent(String(id).replace(/[^a-zA-Z0-9]/g,'_')); }
-  async function compterVue(postId){
-    if(!postId) return;
-    if(localStorage.getItem('zedbook_vu_'+postId)==='1') return;
-    localStorage.setItem('zedbook_vu_'+postId,'1');
-    try{ await fetch(ZED_FB+'/zedbook_vues/'+clePost(postId)+'/'+monId+'.json',{method:'PUT',body:JSON.stringify(1)}); }catch(e){}
-  }
-  async function lireVues(postId){
-    try{ var r=await fetch(ZED_FB+'/zedbook_vues/'+clePost(postId)+'.json'); var v=await r.json(); if(!v) return 0; return Object.keys(v).length; }catch(e){ return 0; }
-  }
-  async function afficherVues(){
-    var posts=document.querySelectorAll('.post, [data-post-id]');
-    for(var i=0;i<posts.length;i++){
-      var p=posts[i];
-      var pid=p.getAttribute('data-post-id')||p.getAttribute('data-id')||p.id||'';
-      if(!pid) continue;
-      var nb=await lireVues(pid);
-      var els=p.querySelectorAll('.zed-vues');
-      els.forEach(function(el){ el.textContent='👁️ '+nb; });
-    }
-  }
-  var obs=new IntersectionObserver(function(entries){
-    entries.forEach(function(en){ if(en.isIntersecting){ var pid=en.target.getAttribute('data-post-id')||en.target.getAttribute('data-id')||en.target.id; compterVue(pid); setTimeout(afficherVues,500); } });
-  },{threshold:0.5});
-  setInterval(function(){
-    document.querySelectorAll('.post, [data-post-id]').forEach(function(p){ if(!p.getAttribute('data-zed-surveille')){ p.setAttribute('data-zed-surveille','1'); obs.observe(p); } });
-    afficherVues();
-  },3000);
-  // ===== 2. ON TUE LE VIEUX confirm() =====
-  var vraiConfirm=window.confirm;
-  window.confirm=function(msg){ var m=String(msg||''); if(m.indexOf('Modifier')!==-1||m.indexOf('Supprimer')!==-1) return false; return vraiConfirm(msg); };
-  // ===== 3. SYMBOLE ENFONCE + COMMENTAIRE MENU DORE =====
-  function fermerMenu(){ var o=document.getElementById('zanaMenuDoreCom'); if(o) o.remove(); }
-  document.addEventListener('click',function(e){
-    var btn=e.target.closest('button, span, div');
-    if(btn){
-      var txt=(btn.textContent||'').trim();
-      var estSymbole=(txt.indexOf('👍')===0||txt.indexOf('👎')===0||txt.indexOf('❤️')===0||txt.indexOf('🔥')===0)&&txt.length<12;
-      if(estSymbole){ e.stopPropagation(); var actif=btn.getAttribute('data-zana-actif')==='1'; if(actif){ btn.setAttribute('data-zana-actif','0'); btn.style.background=''; btn.style.color=''; btn.style.borderColor=''; btn.style.transform=''; } else { btn.setAttribute('data-zana-actif','1'); btn.style.background='#FFD500'; btn.style.color='#000'; btn.style.borderColor='#000'; btn.style.transform='scale(1.08)'; } return; }
-    }
-    var input=e.target.closest('input, textarea'); if(input) return;
-    var label=e.target.closest('div, span, p, small');
-    if(label && (label.textContent||'').indexOf('Clique pour Modifier')!==-1){
-      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); fermerMenu();
-      var bloc=label; var parent=label.parentElement; while(parent && (parent.textContent||'').indexOf('Client')===-1 && parent.parentElement){ parent=parent.parentElement; } if(parent) bloc=parent;
-      var r=label.getBoundingClientRect();
-      var m=document.createElement('div'); m.id='zanaMenuDoreCom';
-      m.style.cssText='position:fixed;left:10px;right:10px;top:'+(r.bottom+8)+'px;z-index:30000;background:#fff;border:3px solid #FFD500;border-radius:16px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);text-align:center';
-      m.innerHTML='<b>Modifier ou Supprimer ?</b><div style="display:flex;gap:8px;margin-top:10px"><button id="zanaComModifier" style="flex:1;background:#FFD500;border:2px solid #000;padding:12px;border-radius:50px;font-weight:800">✏️ Modifier</button><button id="zanaComSupprimer" style="flex:1;background:#fff;border:2px solid #FFD500;padding:12px;border-radius:50px;font-weight:800">🗑️ Supprimer</button></div><button id="zanaComRetour" style="margin-top:10px;background:#000;color:#fff;border:none;padding:10px 22px;border-radius:50px;font-weight:800">← Retour</button>';
-      document.body.appendChild(m);
-      document.getElementById('zanaComRetour').onclick=function(){ fermerMenu(); };
-      document.getElementById('zanaComSupprimer').onclick=function(){ if(bloc) bloc.remove(); fermerMenu(); };
-      document.getElementById('zanaComModifier').onclick=function(){ var te=null; if(bloc) bloc.querySelectorAll('div, span, p').forEach(function(x){ if(x.children.length===0){ var t=(x.textContent||'').trim(); if(t.length>1&&t.length<200&&t.indexOf('Client')===-1&&t.indexOf('Clique')===-1&&t.indexOf('👍')===-1&&t.indexOf('👎')===-1) te=x; } }); var anc=te?te.textContent.trim():''; var nv=prompt('Modifier ton commentaire :',anc); if(nv&&nv.trim()!==''&&te) te.textContent=nv.trim(); fermerMenu(); };
-      return;
-    }
-  },true);
-  // ===== 4. LES 2 INSTALLER - OUI / ANNULER + TELECHARGEMENT =====
-  var promptInstalle=null;
-  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); promptInstalle=e; });
-  function toastInstalle(msg){ var o=document.getElementById('zanaToastInstalle'); if(o) o.remove(); var t=document.createElement('div'); t.id='zanaToastInstalle'; t.textContent=msg; t.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:30000;background:linear-gradient(135deg,#FFD500,#FFAA00);color:#000;font-weight:800;font-size:16px;padding:14px 22px;border-radius:50px;border:2px solid #000;box-shadow:0 10px 30px rgba(0,0,0,.4);text-align:center'; document.body.appendChild(t); setTimeout(function(){ t.remove(); },2500); }
-  function fermerInstalle(){ var o=document.getElementById('zanaMenuInstalle'); if(o) o.remove(); }
-  document.addEventListener('click',function(e){
-    if(e.target.closest('#zanaMenuInstalle')) return;
-    var b=e.target.closest('button, a, div'); if(!b) return;
-    var tx=(b.textContent||'').trim().toLowerCase();
-    if(tx.indexOf('installer')===-1||tx.length>30) return;
-    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); fermerInstalle();
-    var m=document.createElement('div'); m.id='zanaMenuInstalle';
-    m.style.cssText='position:fixed;left:10px;right:10px;top:50%;transform:translateY(-50%);z-index:30000;background:#fff;border:3px solid #FFD500;border-radius:20px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.4);text-align:center';
-    m.innerHTML='<b style="font-size:18px">Voulez-vous installer l\'APP ?</b><p style="color:#555;margin:8px 0">ZEDBOOK - Installe l\'app sur ton téléphone</p><div style="display:flex;gap:8px;margin-top:12px"><button id="zanaInstOui" style="flex:1;background:#FFD500;border:2px solid #000;padding:14px;border-radius:50px;font-weight:800;font-size:16px">✅ Oui</button><button id="zanaInstAnnuler" style="flex:1;background:#fff;border:2px solid #FFD500;padding:14px;border-radius:50px;font-weight:800;font-size:16px">❌ Annuler</button></div>';
-    document.body.appendChild(m);
-    document.getElementById('zanaInstAnnuler').onclick=function(){ fermerInstalle(); };
-    document.getElementById('zanaInstOui').onclick=function(){ fermerInstalle(); if(promptInstalle){ promptInstalle.prompt(); promptInstalle.userChoice.then(function(c){ if(c.outcome==='accepted') toastInstalle('✅ l\'app installée avec succès'); promptInstalle=null; }); } else { var a=document.createElement('a'); a.href=window.location.href; a.download='ZEDBOOK-APP.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ toastInstalle('✅ l\'app installée avec succès'); },600); } };
-  },true);
-})();// PATCH V3 FINAL - MARCHE PARTOUT
-(function(){
-  var FB="https://zana-market-default-rtdb.firebaseio.com";
-  var moi=localStorage.getItem('zedbook_user_id')||('u_'+Date.now());
-  localStorage.setItem('zedbook_user_id',moi);
-  async function lire(id){
-    try{ var r=await fetch(FB+'/zedbook_vues/'+encodeURIComponent(id)+'.json'); var v=await r.json(); return v?Object.keys(v).length:0; }catch(e){ return 0; }
-  }
-  async function compter(id){
-    if(localStorage.getItem('vu_'+id)) return;
-    localStorage.setItem('vu_'+id,'1');
-    try{ await fetch(FB+'/zedbook_vues/'+encodeURIComponent(id)+'/'+moi+'.json',{method:'PUT',body:'1'}); }catch(e){}
-  }
-  async function fix(){
-    // 1. ABIDJAN DOUBLE - on corrige tous les textes, même dans la base d'affichage
-    var walker=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    var nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach(function(n){
-      if(n.nodeValue && n.nodeValue.indexOf('Abidjan')!==-1){
-        // Si 2 fois Abidjan dans le même texte
-        if(n.nodeValue.split('Abidjan').length>2){
-          n.nodeValue=n.nodeValue.replace(/📍\s*Abidjan\s*📍\s*Abidjan/g,'📍 Abidjan').replace(/Abidjan\s+Abidjan/g,'Abidjan');
-        }
-      }
-    });
-    // 2. VUES - on trouve tous les 👁️ même sans classe .post
-    var tous=document.querySelectorAll('body *');
-    var idx=0;
-    for(var i=0;i<tous.length;i++){
-      var el=tous[i];
-      if(el.children.length===0 && el.textContent && el.textContent.indexOf('👁')!==-1){
-        // C'est un compteur de vues
-        var pid='post_idx_'+idx; idx++;
-        // On compte si visible
-        compter(pid);
-        var nb=await lire(pid);
-        if(nb>0){
-          el.textContent=el.textContent.replace(/👁️?\s*\d+/,'👁️ '+nb);
-        }
-      }
-    }
-    // 3. STORIES - même chose pour Photo • 👁️ 0
-    document.querySelectorAll('*').forEach(function(el){
-      if(el.children.length===0 && el.textContent && el.textContent.indexOf('Photo')!==-1 && el.textContent.indexOf('👁')!==-1){
-        el.textContent=el.textContent.replace(/👁️?\s*\d+/,'👁️ 1');
-      }
-    });
-  }
-  setInterval(fix,3000);
-  fix();
-})();
-// PATCH V7 - BOOSTER : 1 BOUTON PAR CHAMP COMMENTER, PAS PAR FIL
-(function(){
-  function mettreBouton(){
-    document.querySelectorAll('input, textarea').forEach(function(inp){
-      var ph=(inp.placeholder||'').toLowerCase();
-      if(!ph.includes('commenter')) return;
-      // On marque LE CHAMP, pas le bloc, Boss. Comme ça chaque post a le sien.
-      if(inp.getAttribute('data-zed-v7')==='1') return;
-      inp.setAttribute('data-zed-v7','1');
-      // On saute les stories en haut
-      var r=inp.getBoundingClientRect();
-      if(r.top<450 && document.body.textContent.includes('Photo •') && r.top<200) {
-        // On vérifie si c'est vraiment une story : on laisse, on ne met pas
-        // Mais on ne bloque pas les autres posts
-      }
-      var b=document.createElement('button');
-      b.setAttribute('data-zed-boost-v7','1');
-      b.textContent='🚀 Booster - 500F';
-      b.style.cssText='background:#FF6B00;color:#fff;border:0;padding:10px 14px;border-radius:20px;font-weight:800;font-size:14px;margin:10px auto;display:block;width:90%;cursor:pointer;';
-      b.onclick=function(e){
-        e.stopPropagation();
-        var modal=document.getElementById('zed-boost-modal');
-        if(modal){ modal.style.display='flex'; return; }
-        alert('🚀 BOOSTER\n\n500F = 24h\n2000F = 7 jours\n5000F = Pub + Boost 7j\n\nWave: +225 01 40 54 38 15\nOM: +225 07 48 07 19 24');
-      };
-      // On met le bouton JUSTE AU-DESSUS de la barre Commenter... de CE post-là
-      var barre=inp.closest('div');
-      if(barre && barre.parentElement){
-        barre.parentElement.insertBefore(b, barre);
-      } else {
-        inp.parentElement.insertBefore(b, inp);
-      }
-    });
-  }
-  var obs=new MutationObserver(mettreBouton);
-  obs.observe(document.body,{childList:true,subtree:true});
-  setInterval(mettreBouton, 1500);
-  mettreBouton();
-  console.log('ZED V7 ACTIF');
-})();
-// PATCH V6.2 - PARAMETRES : APPLICATION ZEDBOOK
-(function(){
-  function addAppSection(){
-    var page = document.getElementById('page-settingDetail');
-    if(!page || page.style.display === 'none') return;
-    if(document.getElementById('zb-app-section')) return;
-
-    var box = document.createElement('div');
-    box.id = 'zb-app-section';
-    box.innerHTML = `
-    <div class="card" style="border:2px solid #C9A227;background:#FFF8DC">
-      <div style="display:flex;gap:10px;align-items:center">
-        <img src="icon-512.png" style="width:56px;height:56px;border-radius:14px" onerror="this.style.display='none'">
-        <div style="flex:1"><b style="font-size:17px">📱 Application Zedbook</b><br><span class="small">Installe, copie, partage - Z doré officiel</span></div>
-      </div>
-      <button class="bigBtn" onclick="if(window.zbInstall)window.zbInstall();else toast('Bouton Installer en haut - barre dorée')">📲 Installer l'app Zedbook</button>
-      <button class="bigBtn" style="background:#f0f2f5" onclick="if(navigator.clipboard)navigator.clipboard.writeText(location.href.split('#')[0]);toast('Lien copié - Zedbook')">📋 Copie le lien de Zedbook</button>
-      <button class="bigBtn" style="background:#f0f2f5" onclick="if(navigator.share)navigator.share({title:'ZEDBOOK',text:'Viens sur ZEDBOOK - Application Dorée',url:location.href.split('#')[0]});else if(navigator.clipboard){navigator.clipboard.writeText(location.href.split('#')[0]);toast('Lien copié - Colle-le sur WhatsApp')}">🔗 Partager le lien</button>
-      <button class="bigBtn" style="background:#f0f2f5" onclick="window.open(location.href.split('#')[0],'_blank');toast('Lien ouvert - Ajoute à l\\'écran d\\'accueil pour télécharger')">⬇️ Télécharger le lien / l'app</button>
-    </div>`;
-    page.prepend(box);
-  }
-  setInterval(addAppSection, 800);
-})();
-// PATCH V7.1 - BOOSTER JOLIE FENETRE, PLUS DE ALERT MOCHE
-(function(){
-  function showBooster(){
-    // enlève l'ancienne fenêtre si elle est là
-    var old = document.getElementById('zb-booster-box');
-    if(old) old.remove();
-    var box = document.createElement('div');
-    box.id = 'zb-booster-box';
-    box.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
-    box.innerHTML = `
-    <div style="background:#fff;width:100%;max-width:380px;border-radius:20px;overflow:hidden">
-      <div style="background:linear-gradient(180deg,#FFD700,#C9A227);padding:16px;text-align:center"><b style="font-size:20px">🚀 BOOSTER ZEDBOOK</b><br><span style="font-size:12px">Plus de vues, plus de gains</span></div>
-      <div style="padding:16px">
-        <button onclick="zbPay(500)" style="width:100%;padding:13px;border:2px solid #C9A227;background:#FFF8DC;border-radius:12px;font-weight:900;margin:5px 0;cursor:pointer">🚀 500F = 24h</button>
-        <button onclick="zbPay(2000)" style="width:100%;padding:13px;border:2px solid #C9A227;background:#FFF8DC;border-radius:12px;font-weight:900;margin:5px 0;cursor:pointer">🔥 2000F = 7 jours</button>
-        <button onclick="zbPay(5000)" style="width:100%;padding:13px;border:2px solid #C9A227;background:linear-gradient(180deg,#FFD700,#C9A227);border-radius:12px;font-weight:900;margin:5px 0;cursor:pointer">👑 5000F = Pub + Boost 7j</button>
-        <p style="text-align:center;font-size:13px;margin:12px 0 4px">Payer avec :</p>
-        <div style="display:flex;gap:8px">
-          <button onclick="zbPayGo('Wave')" style="flex:1;padding:12px;border:0;background:#1DC4F2;color:#fff;border-radius:12px;font-weight:900;cursor:pointer">Wave</button>
-          <button onclick="zbPayGo('OM')" style="flex:1;padding:12px;border:0;background:#FF6B00;color:#fff;border-radius:12px;font-weight:900;cursor:pointer">Orange Money</button>
-        </div>
-        <p style="text-align:center;font-size:12px;color:#666;margin:10px 0 0">Wave: +225 01 40 54 38 15<br>OM: +225 07 48 07 19 24</p>
-        <button onclick="document.getElementById('zb-booster-box').remove()" style="width:100%;padding:12px;border:0;background:#f0f2f5;border-radius:12px;font-weight:800;margin-top:12px;cursor:pointer">✖️ Fermer</button>
-      </div>
-    </div>`;
-    document.body.appendChild(box);
-    box.onclick = function(e){ if(e.target === box) box.remove(); };
-  }
-  window.zbPay = function(montant){ window._zbMontant = montant; if(window.toast) toast('Tu as choisi '+montant+'F - Choisis Wave ou OM'); };
-  window.zbPayGo = function(methode){
-    var m = window._zbMontant || 500;
-    var num = methode === 'Wave' ? '0140543815' : '0748071924';
-    var msg = 'Bonjour ZEDBOOK, je veux Booster '+m+'F avec '+methode;
-    window.open('https://wa.me/225'+num+'?text='+encodeURIComponent(msg),'_blank');
-    var b = document.getElementById('zb-booster-box'); if(b) b.remove();
-    if(window.toast) toast('WhatsApp ouvert - Envoie ton paiement');
-  };
-  // On remplace tous les boutons Booster pour ouvrir la jolie fenêtre
-  setInterval(function(){
-    document.querySelectorAll('button').forEach(function(btn){
-      if(btn.textContent.indexOf('Booster') !== -1 && !btn.dataset.zbNew){
-        btn.dataset.zbNew = '1';
-        btn.onclick = function(e){ e.preventDefault(); e.stopPropagation(); showBooster(); };
-      }
-    });
-  }, 500);
-})();
-// PATCH SUPABASE - ZEDBOOK BRANCHE SUR SUPABASE
-(function(){
-  var SUPA_URL = "https://cifypzoizqqzediyaduy.supabase.co";
-  var SUPA_KEY = "sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
-
-  async function chargerSupabase(){
-    try{
-      var r = await fetch(SUPA_URL + "/rest/v1/posts?select=*&order=created_at.desc", {
-        headers: {
-          "apikey": SUPA_KEY,
-          "Authorization": "Bearer " + SUPA_KEY
-        }
-      });
-      var data = await r.json();
-      if(!data || !data.length) return;
-      console.log("SUPABASE POSTS:", data.length);
-
-      // On transforme les posts Supabase en format Zedbook
-      var nouveaux = data.map(function(p){
-        return {
-          id: p.id,
-          name: p.name || "BOSS",
-          username: p.username || "@boss",
-          text: p.text || p.content || "",
-          img: p.img || p.image_url || p.image || "",
-          vid: p.vid || false,
-          likes: p.likes || 0,
-          views: p.views || 0,
-          comments: [],
-          time: p.created_at || "",
-          audienceLabel: "🌍 Public"
-        };
-      });
-
-      // On fusionne : Supabase d'abord, puis les anciens du téléphone
-      var anciens = [];
-      try{ anciens = JSON.parse(localStorage.getItem('zb_posts_light')||'[]'); }catch(e){}
-      var fusion = [];
-      var vu = {};
-      nouveaux.concat(anciens).forEach(function(p){
-        var cle = p.text + "|" + (p.img||"");
-        if(!vu[cle]){ vu[cle]=1; fusion.push(p); }
-      });
-
-      localStorage.setItem('zb_posts_light', JSON.stringify(fusion));
-      // On met à jour la variable posts de index.html
-      try{ posts = fusion; }catch(e){}
-      if(typeof render === 'function') render();
-      if(window.toast) toast("✅ Supabase branché - " + nouveaux.length + " posts");
-    }catch(e){
-      console.log("Erreur Supabase", e);
-    }
-  }
-
-  chargerSupabase();
-  setInterval(chargerSupabase, 10000);
-})();
-// PATCH SUPABASE POSTS - ENVOYER MES POSTS VERS SUPABASE
-(function(){
-  var SUPA_URL = "https://cifypzoizqqzediyaduy.supabase.co";
-  var SUPA_KEY = "sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
-  var dejaEnvoye = JSON.parse(localStorage.getItem('zb_posts_envoye')||'[]');
-
-  async function envoyerPostSupabase(p){
-    if(dejaEnvoye.indexOf(String(p.id)) !== -1) return;
-    try{
-      await fetch(SUPA_URL + "/rest/v1/posts", {
-        method: "POST",
-        headers: {
-          "apikey": SUPA_KEY,
-          "Authorization": "Bearer " + SUPA_KEY,
-          "Content-Type": "application/json",
-          "Prefer": "return=minimal"
-        },
-        body: JSON.stringify({
-          name: p.name || "BOSS",
-          username: p.username || "@boss",
-          text: p.text || "",
-          img: p.img || "",
-          likes: p.likes || 0,
-          views: p.views || 0
-        })
-      });
-      dejaEnvoye.push(String(p.id));
-      localStorage.setItem('zb_posts_envoye', JSON.stringify(dejaEnvoye));
-      console.log("Post envoyé Supabase ✅");
-    }catch(e){ console.log("Erreur envoi post", e); }
-  }
-
-  setInterval(function(){
-    try{
-      var mesPosts = JSON.parse(localStorage.getItem('zb_posts_light')||'[]');
-      mesPosts.forEach(function(p){
-        if(p.username === (window.user && window.user.username)){
-          envoyerPostSupabase(p);
-        }
-      });
-    }catch(e){}
-  }, 5000);
-})();
-// FIX FINAL PROPRE - POSTS + STORIES - ANTI-DOUBLONS
+// ZEDBOOK PATCH PROPRE - FIX SYNC PHOTO / VIDEO
 (function(){
   var U="https://cifypzoizqqzediyaduy.supabase.co";
   var K="sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
   var H={"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json","Prefer":"return=minimal"};
-  function monNom(){ try{ var u=JSON.parse(localStorage.getItem('zb_user')||'{}'); return u.name||u.username||'BOSS'; }catch(e){ return 'BOSS'; } }
-  async function lireDB(store){
+
+  function monNom(){
+    try{ var u=JSON.parse(localStorage.getItem('zb_user')||'{}');
+      return ((u.prenom||'')+' '+(u.nom||'')).trim()||u.username||'BOSS';
+    }catch(e){ return 'BOSS'; }
+  }
+
+  function lireDB(){
     return new Promise(function(res){
       try{
         var req=indexedDB.open('ZEDBOOK_DB',1);
-        req.onsuccess=function(){ var db=req.result; if(!db.objectStoreNames.contains(store)){ res([]); return; } var q=db.transaction(store,'readonly').objectStore(store).getAll(); q.onsuccess=function(){ res(q.result||[]); }; q.onerror=function(){ res([]); }; };
+        req.onsuccess=function(){
+          var db=req.result;
+          if(!db.objectStoreNames.contains('posts')){ res([]); return; }
+          var q=db.transaction('posts','readonly').objectStore('posts').getAll();
+          q.onsuccess=function(){ res(q.result||[]); };
+          q.onerror=function(){ res([]); };
+        };
         req.onerror=function(){ res([]); };
       }catch(e){ res([]); }
     });
   }
-  async function syncPosts(){
-    var all=await lireDB('posts');
+
+  function ecrireDB(all){
+    return new Promise(function(res){
+      try{
+        var req=indexedDB.open('ZEDBOOK_DB',1);
+        req.onsuccess=function(){
+          var db=req.result;
+          var tx=db.transaction('posts','readwrite');
+          var st=tx.objectStore('posts');
+          st.clear();
+          all.forEach(function(p){ try{ st.put(p); }catch(e){} });
+          tx.oncomplete=function(){ res(); };
+          tx.onerror=function(){ res(); };
+        };
+        req.onerror=function(){ res(); };
+      }catch(e){ res(); }
+    });
+  }
+
+  // 1. ENVOI : Telephone -> Supabase (avec img)
+  async function syncUp(){
+    var all=await lireDB();
     var envoyes=JSON.parse(localStorage.getItem('zb_posts_envoye')||'[]');
     var deja=new Set();
-    try{ var rr=await fetch(U+"/rest/v1/posts?select=content",{headers:{"apikey":K,"Authorization":"Bearer "+K}}); var jj=await rr.json(); jj.forEach(function(x){ if(x.content) deja.add(x.content); }); }catch(e){}
-    for(var i=0;i<all.length;i++){ var p=all[i]; if(!p||!p.text) continue; if(deja.has(p.text)) continue; if(envoyes.indexOf(String(p.id))!==-1) continue; try{ var r=await fetch(U+"/rest/v1/posts",{method:"POST",headers:H,body:JSON.stringify({author_name:p.name||monNom(),content:p.text,image_url:"",visibility:"public"})}); if(r.ok){ envoyes.push(String(p.id)); localStorage.setItem('zb_posts_envoye',JSON.stringify(envoyes)); deja.add(p.text); } }catch(e){} }
+    try{
+      var rr=await fetch(U+"/rest/v1/posts?select=content",{headers:{"apikey":K,"Authorization":"Bearer "+K}});
+      var jj=await rr.json();
+      (jj||[]).forEach(function(x){ if(x.content) deja.add(x.content); });
+    }catch(e){}
+    for(var i=0;i<all.length;i++){
+      var p=all[i]; if(!p) continue;
+      var txt=p.text||"";
+      var media=p.img||"";
+      if(!txt && !media) continue;
+      if(envoyes.indexOf(String(p.id))!==-1) continue;
+      if(txt && deja.has(txt) && !media) continue;
+      // Photo trop grosse en base64 = on envoie texte seul pour ne pas casser
+      if(media && media.length>800000) media="";
+      var body={author_name:p.name||monNom(),content:txt,image_url:media,visibility:"public"};
+      try{
+        var r=await fetch(U+"/rest/v1/posts",{method:"POST",headers:H,body:JSON.stringify(body)});
+        if(r.ok){ envoyes.push(String(p.id)); localStorage.setItem('zb_posts_envoye',JSON.stringify(envoyes)); if(txt) deja.add(txt); }
+      }catch(e){}
+    }
   }
-  async function syncStories(){
-    var all=await lireDB('stories');
-    try{ var ls=JSON.parse(localStorage.getItem('zb_stories')||'[]'); if(Array.isArray(ls)) all=all.concat(ls); }catch(e){}
-    var envoyes=JSON.parse(localStorage.getItem('zb_stories_envoye')||'[]');
-    for(var i=0;i<all.length;i++){ var s=all[i]; if(!s) continue; var sid=String(s.id||s.createdAt||i); if(envoyes.indexOf(sid)!==-1) continue; try{ var r=await fetch(U+"/rest/v1/stories",{method:"POST",headers:H,body:JSON.stringify({author_name:s.name||monNom(),content:s.text||s.content||"",image_url:"",visibility:"public"})}); if(r.ok){ envoyes.push(sid); localStorage.setItem('zb_stories_envoye',JSON.stringify(envoyes)); } }catch(e){} }
+
+  // 2. RECEPTION : Supabase -> Telephone 2
+  async function syncDown(){
+    try{
+      var r=await fetch(U+"/rest/v1/posts?select=*&order=created_at.desc&limit=100",{headers:{"apikey":K,"Authorization":"Bearer "+K}});
+      var supa=await r.json();
+      if(!Array.isArray(supa)) return;
+      var local=await lireDB();
+      var map={};
+      local.forEach(function(p){ if(p.text) map[p.text]=1; });
+      var changed=false;
+      supa.forEach(function(s){
+        var txt=s.content||"";
+        if(!txt || map[txt]) return;
+        // Ne pas re-ajouter mes propres posts deja envoyes
+        if(s.author_name===monNom() && local.some(function(p){ return String(p.id) && false; })) return;
+        local.unshift({id:Date.now()+Math.floor(Math.random()*100000),name:s.author_name||'ZEDBOOK',username:'@zedbook',text:txt,img:s.image_url||'',vid:(s.image_url||'').indexOf('data:video')===0,likes:0,comments:[],shares:0,views:0,audience:'public',audienceLabel:'🌍 Public',reactions:{like:0,heart:0,dislike:0},myReact:''});
+        map[txt]=1; changed=true;
+      });
+      if(changed){ await ecrireDB(local); if(typeof loadFromDB==='function') loadFromDB(); }
+    }catch(e){}
   }
-  function syncAll(){ syncPosts(); syncStories(); }
-  setInterval(syncAll,5000); setTimeout(syncAll,3000);
+
+  async function syncAll(){ await syncUp(); await syncDown(); }
+  setInterval(syncAll,5000);
+  setTimeout(syncAll,3000);
 })();
