@@ -6,92 +6,121 @@
 <title>Zedbook</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#1877f2">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
 body{background:#f0f2f5}
-body.dark{background:#18191a;color:#eee}
-body.dark .card,body.dark header,body.dark .topnav{background:#242526;color:#eee}
-body.dark input,body.dark textarea{background:#3a3b3c;color:#fff}
-header{background:#fff;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:8px 10px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
-header b{color:#1877f2;font-size:24px}
-header input{flex:1;background:#f0f2f5;border:none;padding:9px 12px;border-radius:20px;outline:none}
-.iconbtn{width:38px;height:38px;border-radius:50%;background:#e4e6eb;border:none;font-size:18px;cursor:pointer;flex-shrink:0}
-.avatar{width:40px;height:40px;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
-.topnav{display:flex;background:#fff;position:sticky;top:54px;z-index:19;border-bottom:1px solid #ddd;overflow-x:auto}
-.topnav button{flex:1;min-width:60px;border:none;background:none;padding:12px 4px;font-size:20px;cursor:pointer}
-.topnav button.active{border-bottom:3px solid #1877f2;color:#1877f2}
+header{background:#fff;position:sticky;top:0;z-index:20;padding:10px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.top{display:flex;gap:10px;align-items:center}
+.top b{color:#1877f2;font-size:26px}
+.top input{flex:1;background:#f0f2f5;border:none;padding:9px 14px;border-radius:20px;outline:none}
+.avatar{width:40px;height:40px;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.nav{display:flex;justify-content:space-between;margin-top:10px}
+.nav button{border:none;background:none;font-size:20px;padding:8px;border-radius:8px}
+.nav button.on{background:#e7f3ff}
 .wrap{max-width:600px;margin:0 auto;padding:10px}
-.card{background:#fff;border-radius:10px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.card{background:#fff;border-radius:10px;padding:12px;margin-bottom:12px}
 .stories{display:flex;gap:8px;overflow-x:auto}
-.story{min-width:110px;height:170px;border-radius:10px;background:linear-gradient(#1877f2,#0a4db3);color:#fff;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;font-size:13px;font-weight:bold;cursor:pointer}
+.story{min-width:110px;height:170px;border-radius:10px;background:linear-gradient(#1877f2,#0a4db3);color:#fff;padding:10px;display:flex;align-items:flex-end;font-weight:bold}
 .composer{display:flex;gap:10px;align-items:center}
-.composer textarea{flex:1;border:none;outline:none;resize:none;background:#f0f2f5;border-radius:20px;padding:10px 14px;font-size:15px;min-height:44px}
-.actions{display:flex;justify-content:space-between;margin-top:10px;border-top:1px solid #eee;padding-top:10px;flex-wrap:wrap;gap:6px}
-.actions label,.actions span{cursor:pointer;font-size:14px}
-.btn{background:#1877f2;color:#fff;border:none;padding:9px 18px;border-radius:20px;font-weight:bold;cursor:pointer;width:100%;margin-top:8px}
-.btn2{background:#e4e6eb;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:bold}
+.composer textarea{flex:1;border:none;outline:none;resize:none;background:#f0f2f5;border-radius:20px;padding:10px;font-size:15px}
+.actions{display:flex;justify-content:space-between;margin-top:10px;border-top:1px solid #eee;padding-top:10px}
+.actions label{cursor:pointer;font-size:14px}
+.btn{background:#1877f2;color:#fff;border:none;padding:10px;border-radius:20px;font-weight:bold;width:100%;margin-top:8px;cursor:pointer}
 .post-head{display:flex;gap:10px;align-items:center}
 .post-head small{color:#777;font-size:12px;display:block}
-.post-text{margin:10px 0;font-size:15px;white-space:pre-wrap}
-.post-media{width:100%;border-radius:10px;margin-top:6px;max-height:500px;object-fit:cover}
-.post-actions{display:flex;justify-content:space-between;border-top:1px solid #eee;margin-top:10px;padding-top:8px;flex-wrap:wrap}
-.post-actions button{border:none;background:none;cursor:pointer;font-size:14px;padding:6px 8px;border-radius:6px}
-.post-actions button.active{color:#1877f2;font-weight:bold}
-.del{background:#ff3b30!important;color:#fff!important}
+.post-text{margin:10px 0;white-space:pre-wrap}
+.post-media{width:100%;border-radius:10px;max-height:500px;object-fit:cover}
+.post-actions{display:flex;justify-content:space-between;border-top:1px solid #eee;margin-top:10px;padding-top:8px}
+.post-actions button{border:none;background:none;cursor:pointer}
+.del{background:#ff3b30!important;color:#fff!important;border-radius:6px;padding:6px 10px}
 .comment-box{display:flex;gap:8px;margin-top:10px}
 .comment-box input{flex:1;background:#f0f2f5;border:none;border-radius:20px;padding:8px 12px;outline:none}
 .comment{font-size:13px;background:#f0f2f5;border-radius:10px;padding:6px 10px;margin-top:6px}
-.row{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eee}
-.row img{width:50px;height:50px;border-radius:10px;object-fit:cover;background:#ddd}
-.cover{height:150px;border-radius:10px;background:linear-gradient(135deg,#1877f2,#00c6ff);display:flex;align-items:flex-end;padding:10px;color:#fff;font-weight:bold}
+.row{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #f0f0f0}
+.row button{margin-left:auto;background:#1877f2;color:#fff;border:none;padding:7px 12px;border-radius:20px}
+.cover{height:150px;background:linear-gradient(#1877f2,#0a4db3);border-radius:10px;display:flex;align-items:flex-end;padding:10px;color:#fff;font-weight:bold}
 #login{max-width:400px;margin:40px auto;background:#fff;padding:20px;border-radius:12px}
-#login input,#login select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:8px}
-#login button{width:100%;padding:11px;background:#1877f2;color:#fff;border:none;border-radius:8px;font-weight:bold;margin-top:8px}
-select{padding:8px;border-radius:8px;border:1px solid #ddd;background:#f0f2f5}
-.badge{background:#ff3b30;color:#fff;font-size:11px;padding:2px 6px;border-radius:10px;margin-left:4px}
+#login input{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:8px}
+#login button{width:100%;padding:11px;background:#1877f2;color:#fff;border:none;border-radius:8px;font-weight:bold}
+.small{font-size:12px;color:#777}
+input.line{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin:6px 0}
 </style>
 </head>
 <body>
-<header><b>Zedbook</b><input id="search" placeholder="Rechercher sur Zedbook" oninput="rechercher(this.value)"><button class="iconbtn" onclick="showTab('notif')">🔔<span class="badge" id="notifCount">3</span></button><button class="iconbtn" onclick="showTab('messages')">💬</button><div class="avatar" id="topAvatar" onclick="showTab('profil')">Z</div></header>
-<div class="topnav">
-<button id="btn-accueil" class="active" onclick="showTab('accueil')">🏠</button>
-<button id="btn-amis" onclick="showTab('amis')">👥</button>
-<button id="btn-groupes" onclick="showTab('groupes')">👨‍👩‍👧‍👦</button>
-<button id="btn-market" onclick="showTab('market')">🛒</button>
-<button id="btn-reels" onclick="showTab('reels')">🎬</button>
-<button id="btn-profil" onclick="showTab('profil')">👤</button>
-<button onclick="showTab('menu')">☰</button>
+<header>
+<div class="top"><b>Zedbook</b><input placeholder="Rechercher sur Zedbook"><div class="avatar" id="topAvatar">Z</div></div>
+<div class="nav">
+<button class="on" onclick="showTab('accueil',this)">🏠</button>
+<button onclick="showTab('amis',this)">👥</button>
+<button onclick="showTab('groupes',this)">👨‍👩‍👧‍👦</button>
+<button onclick="showTab('market',this)">🛒</button>
+<button onclick="showTab('notif',this)">🔔</button>
+<button onclick="showTab('messages',this)">💬</button>
+<button onclick="showTab('profil',this)">👤</button>
 </div>
-
+</header>
 <div id="login" style="display:none">
 <h2 style="text-align:center;color:#1877f2">Zedbook</h2>
-<input id="prenom" placeholder="Prénom"><input id="nom" placeholder="Nom">
-<input id="bio" placeholder="Bio (ex: Boss de Zedbook)">
-<select id="ville"><option>Abidjan</option><option>Yamoussoukro</option><option>Bouaké</option><option>Autre</option></select>
+<input id="prenom" placeholder="Prénom">
+<input id="nom" placeholder="Nom">
 <button onclick="entrer()">Entrer sur Zedbook</button>
 </div>
-
 <div class="wrap" id="app" style="display:none">
-
 <div id="tab-accueil">
-<div class="card"><div class="stories"><div class="story" onclick="alert('Story créée !')">+ Créer une story</div><div class="story">Story Amis</div><div class="story">Story Zedbook</div><div class="story">Story Famille</div></div></div>
+<div class="card"><div class="stories"><div class="story">+ Créer une story</div><div class="story">Story Amis</div><div class="story">Story Zedbook</div></div></div>
 <div class="card">
 <div class="composer"><div class="avatar" id="myAvatar">Z</div><textarea id="texte" placeholder="Quoi de neuf, Boss ?"></textarea></div>
 <div id="preview"></div>
-<div style="display:flex;gap:6px;margin-top:8px"><select id="visibilite"><option value="Public">🌍 Public</option><option value="Amis">👥 Amis</option><option value="Moi">🔒 Moi seul</option></select><input id="humeur" placeholder="😊 Humeur / Sentiment" style="flex:1;padding:8px;border-radius:8px;border:1px solid #ddd"><input id="lieu" placeholder="📍 Lieu" style="flex:1;padding:8px;border-radius:8px;border:1px solid #ddd"></div>
-<div class="actions"><label>📷 Photo <input type="file" id="filePhoto" accept="image/*" hidden></label><label>🎥 Vidéo <input type="file" id="fileVideo" accept="video/*" hidden></label><span onclick="alert('Humeur ajoutée')">😊 Humeur</span><span onclick="alert('Lieu ajouté')">📍 Lieu</span></div>
-<button class="btn" id="btnPublier" onclick="publier()">Publier</button><div id="msg" style="font-size:13px;color:#1877f2;margin-top:6px"></div>
+<div class="actions"><label>📷 Photo <input type="file" id="filePhoto" accept="image/*" hidden></label><label>🎥 Vidéo <input type="file" id="fileVideo" accept="video/*" hidden></label><label>😊 Humeur</label><label>📍 Lieu</label></div>
+<button class="btn" id="btnPublier" onclick="publier()">Publier</button>
+<div id="msg" style="font-size:13px;color:#1877f2;margin-top:6px"></div>
 </div>
 <div id="feed"></div>
 </div>
+<div id="tab-amis" style="display:none"><div class="card"><h3>👥 Amis</h3><input class="line" id="amiNom" placeholder="Nom de l'ami"><button class="btn" onclick="ajouterAmi()">+ Ajouter ami</button><div id="listeAmis"></div></div></div>
+<div id="tab-groupes" style="display:none"><div class="card"><h3>👨‍👩‍👧‍👦 Groupes</h3><input class="line" id="groupeNom" placeholder="Nom du groupe"><button class="btn" onclick="creerGroupe()">+ Créer un groupe</button><div id="listeGroupes"></div></div></div>
+<div id="tab-market" style="display:none"><div class="card"><h3>🛒 Marketplace</h3><input class="line" id="artNom" placeholder="Nom de l'article"><input class="line" id="artPrix" placeholder="Prix ex: 5000 FCFA"><button class="btn" onclick="ajouterArticle()">+ Mettre en vente</button><div id="listeMarket"></div></div></div>
+<div id="tab-notif" style="display:none"><div class="card"><h3>🔔 Notifications</h3><div id="listeNotif"></div><button class="btn" onclick="effacerNotif()">Tout marquer comme lu</button></div></div>
+<div id="tab-messages" style="display:none"><div class="card"><h3>💬 Messages</h3><div id="listeMsg"></div><input class="line" id="msgTexte" placeholder="Écrire un message..."><button class="btn" onclick="envoyerMsg()">Envoyer</button></div></div>
+<div id="tab-profil" style="display:none"><div class="card"><div class="cover" id="coverNom">Zedbook</div><br><div style="display:flex;gap:10px;align-items:center"><div class="avatar" id="profilAvatar" style="width:60px;height:60px;font-size:24px">Z</div><div><b id="profilNom">BOSS</b><div class="small" id="profilStats">0 amis</div></div></div><br><textarea id="bio" class="line" placeholder="Écris ta bio..."></textarea><button class="btn" onclick="sauverBio()">Enregistrer ma bio</button><div id="bioAffichee" style="margin-top:10px"></div><h4 style="margin-top:12px">Mes publications</h4><div id="mesPosts"></div></div></div>
+</div><script>
+var U="https://cifypzoizqqzediyaduy.supabase.co";
+var K="sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
+var HEAD={"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json"};
+var GET={"apikey":K,"Authorization":"Bearer "+K};
+var user=JSON.parse(localStorage.getItem('zb_user')||'null');
+var fichierChoisi=null, typeChoisi="text";
+var amis=JSON.parse(localStorage.getItem('zb_amis')||'[]');
+var groupes=JSON.parse(localStorage.getItem('zb_groupes')||'[]');
+var market=JSON.parse(localStorage.getItem('zb_market')||'[]');
+var msgs=JSON.parse(localStorage.getItem('zb_msgs')||'[]');
+var notifs=JSON.parse(localStorage.getItem('zb_notifs')||'["Bienvenue sur Zedbook, Boss !"]');
 
-<div id="tab-amis" style="display:none">
-<div class="card"><h3>Demandes d'amis</h3><div class="row"><div class="avatar">A</div><div style="flex:1"><b>Awa Diallo</b><br><small>12 amis en commun</small></div><button class="btn2" onclick="accepter(this)">Accepter</button><button class="btn2" onclick="this.closest('.row').remove()">Refuser</button></div><div class="row"><div class="avatar">K</div><div style="flex:1"><b>Kofi Mensah</b><br><small>8 amis en commun</small></div><button class="btn2" onclick="accepter(this)">Accepter</button><button class="btn2" onclick="this.closest('.row').remove()">Refuser</button></div></div>
-<div class="card"><h3>Suggestions</h3><div id="suggestions"></div></div>
-<div class="card"><h3>Mes amis (<span id="nbAmis">0</span>)</h3><div id="mesAmis"></div></div>
-</div>
-
-<div id="tab-groupes" style="display:none">
-<div class="card"><h3>Mes groupes</h3><div class="row"><div class="avatar">G</div><div style="flex:1"><b>Entrepreneurs Abidjan</b><br><small
+function monNom(){ return user ? (user.prenom+" "+user.nom).trim() : "BOSS"; }
+function entrer(){ var p=document.getElementById('prenom').value.trim(); var n=document.getElementById('nom').value.trim(); if(!p||!n){alert("Mets ton prénom et ton nom");return;} user={prenom:p,nom:n}; localStorage.setItem('zb_user',JSON.stringify(user)); init(); }
+function init(){ if(!user){document.getElementById('login').style.display='block';return;} document.getElementById('login').style.display='none'; document.getElementById('app').style.display='block'; document.getElementById('myAvatar').textContent=user.prenom[0].toUpperCase(); document.getElementById('topAvatar').textContent=user.prenom[0].toUpperCase(); document.getElementById('profilAvatar').textContent=user.prenom[0].toUpperCase(); document.getElementById('profilNom').textContent=monNom(); document.getElementById('coverNom').textContent=monNom(); document.getElementById('bioAffichee').textContent=localStorage.getItem('zb_bio')||''; document.getElementById('bio').value=localStorage.getItem('zb_bio')||''; charger(); renderAll(); }
+function showTab(id,btn){ ['accueil','amis','groupes','market','notif','messages','profil'].forEach(function(t){document.getElementById('tab-'+t).style.display=(t===id?'block':'none');}); document.querySelectorAll('.nav button').forEach(function(b){b.classList.remove('on');}); if(btn) btn.classList.add('on'); }
+function timeAgo(iso){ var d=new Date(iso), diff=(Date.now()-d.getTime())/1000; if(diff<60) return "À l'instant"; if(diff<3600) return Math.floor(diff/60)+" min"; if(diff<86400) return Math.floor(diff/3600)+" h"; return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'})+" à "+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); }
+document.getElementById('filePhoto').onchange=function(e){ fichierChoisi=e.target.files[0]; typeChoisi="image"; var url=URL.createObjectURL(fichierChoisi); document.getElementById('preview').innerHTML='<img src="'+url+'" style="width:100%;border-radius:10px;margin-top:8px">'; };
+document.getElementById('fileVideo').onchange=function(e){ fichierChoisi=e.target.files[0]; typeChoisi="video"; var url=URL.createObjectURL(fichierChoisi); document.getElementById('preview').innerHTML='<video src="'+url+'" controls style="width:100%;border-radius:10px;margin-top:8px"></video>'; };
+async function uploadMedia(file){ var bucket=file.type.indexOf("video")===0?"Videos":"Photos"; var ext=file.name.split('.').pop().toLowerCase(); var name=Date.now()+"_"+Math.random().toString(36).slice(2)+"."+ext; var r=await fetch(U+"/storage/v1/object/"+bucket+"/"+name,{method:"POST",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":file.type},body:file}); if(!r.ok) throw new Error("Upload échoué"); return U+"/storage/v1/object/public/"+bucket+"/"+name; }
+async function publier(){ var texte=document.getElementById('texte').value.trim(); if(!texte && !fichierChoisi){alert("Écris quelque chose ou choisis une photo / vidéo");return;} var btn=document.getElementById('btnPublier'); btn.disabled=true; btn.textContent="Publication..."; try{ var media_url="", media_type="text"; if(fichierChoisi){media_url=await uploadMedia(fichierChoisi); media_type=typeChoisi;} var body={author_name:monNom(),content:texte,media_url:media_url,media_type:media_type,views:0}; var r=await fetch(U+"/rest/v1/posts",{method:"POST",headers:HEAD,body:JSON.stringify(body)}); if(!r.ok) throw new Error("Post échoué"); document.getElementById('texte').value=""; document.getElementById('preview').innerHTML=""; fichierChoisi=null; document.getElementById('msg').textContent="Publié !"; notifs.unshift("Tu as publié : "+(texte||"photo / vidéo")); localStorage.setItem('zb_notifs',JSON.stringify(notifs)); charger(); renderAll(); }catch(e){alert(e.message);} btn.disabled=false; btn.textContent="Publier"; }
+async function charger(){ var r=await fetch(U+"/rest/v1/posts?select=*&order=created_at.desc&limit=50",{headers:GET}); var posts=await r.json(); if(!Array.isArray(posts)) return; var feed=document.getElementById('feed'); feed.innerHTML=""; var mes=document.getElementById('mesPosts'); if(mes) mes.innerHTML=""; posts.forEach(function(p){ var div=document.createElement('div'); div.className='card'; var media=""; if(p.media_type==="video"&&p.media_url) media='<video src="'+p.media_url+'" controls playsinline class="post-media"></video>'; else if(p.media_type==="image"&&p.media_url) media='<img src="'+p.media_url+'" class="post-media">'; else if(p.image_url) media='<img src="'+p.image_url+'" class="post-media">'; var isMine=p.author_name===monNom(); div.innerHTML='<div class="post-head"><div class="avatar">'+(p.author_name||'Z')[0].toUpperCase()+'</div><div><b>'+(p.author_name||'ZEDBOOK')+'</b><small>'+timeAgo(p.created_at)+' • Public • 👁 '+(p.views||0)+' vues</small></div></div><div class="post-text">'+(p.content||'')+'</div>'+media+'<div class="post-actions"><button onclick="like(this)">👍 J\'aime</button><button onclick="focusComment(this)">💬 Commenter</button><button onclick="partager(\''+(p.content||'').replace(/\'/g,"")+'\')">↗ Partager</button>'+(isMine?'<button class="del" onclick="supprimer(\''+p.id+'\')">🗑 Supprimer</button>':'')+'</div><div class="comments"></div><div class="comment-box"><input placeholder="Écrire un commentaire..."><button onclick="commenter(this)">Envoyer</button></div>'; feed.appendChild(div); if(isMine && mes){ mes.appendChild(div.cloneNode(true)); } }); document.getElementById('profilStats').textContent=amis.length+" amis • "+posts.length+" publications"; }
+function like(b){ b.classList.toggle('active'); b.textContent=b.classList.contains('active')?'❤️ J\'aime':'👍 J\'aime'; }
+function focusComment(b){ b.closest('.card').querySelector('.comment-box input').focus(); }
+function commenter(b){ var inp=b.previousElementSibling; var txt=inp.value.trim(); if(!txt) return; var box=b.closest('.card').querySelector('.comments'); var d=document.createElement('div'); d.className='comment'; d.innerHTML='<b>'+monNom()+'</b> '+txt; box.appendChild(d); inp.value=""; }
+function partager(txt){ if(navigator.share){navigator.share({text:txt});} else {navigator.clipboard.writeText(txt); alert("Copié");} }
+async function supprimer(id){ if(!confirm("Supprimer cette publication ?")) return; await fetch(U+"/rest/v1/posts?id=eq."+id,{method:"DELETE",headers:HEAD}); charger(); }
+function ajouterAmi(){ var v=document.getElementById('amiNom').value.trim(); if(!v) return; amis.push(v); localStorage.setItem('zb_amis',JSON.stringify(amis)); document.getElementById('amiNom').value=""; notifs.unshift(v+" est maintenant ton ami"); localStorage.setItem('zb_notifs',JSON.stringify(notifs)); renderAll(); }
+function creerGroupe(){ var v=document.getElementById('groupeNom').value.trim(); if(!v) return; groupes.push(v); localStorage.setItem('zb_groupes',JSON.stringify(groupes)); document.getElementById('groupeNom').value=""; renderAll(); }
+function ajouterArticle(){ var n=document.getElementById('artNom').value.trim(); var p=document.getElementById('artPrix').value.trim(); if(!n) return; market.push(n+" - "+p); localStorage.setItem('zb_market',JSON.stringify(market)); document.getElementById('artNom').value=""; document.getElementById('artPrix').value=""; renderAll(); }
+function envoyerMsg(){ var v=document.getElementById('msgTexte').value.trim(); if(!v) return; msgs.push(monNom()+" : "+v); localStorage.setItem('zb_msgs',JSON.stringify(msgs)); document.getElementById('msgTexte').value=""; renderAll(); }
+function effacerNotif(){ notifs=[]; localStorage.setItem('zb_notifs',JSON.stringify(notifs)); renderAll(); }
+function sauverBio(){ var v=document.getElementById('bio').value; localStorage.setItem('zb_bio',v); document.getElementById('bioAffichee').textContent=v; alert("Bio enregistrée"); }
+function renderAll(){ var la=document.getElementById('listeAmis'); if(la) la.innerHTML=amis.map(function(a){return '<div class="row"><div class="avatar">'+a[0].toUpperCase()+'</div><b>'+a+'</b><button>Ami ✓</button></div>';}).join('')||'<p class="small">Pas encore d\'amis</p>'; var lg=document.getElementById('listeGroupes'); if(lg) lg.innerHTML=groupes.map(function(g){return '<div class="row"><b>'+g+'</b><button>Rejoindre</button></div>';}).join('')||'<p class="small">Pas encore de groupe</p>'; var lm=document.getElementById('listeMarket'); if(lm) lm.innerHTML=market.map(function(m){return '<div class="row"><b>'+m+'</b><button>Acheter</button></div>';}).join('')||'<p class="small">Rien en vente</p>'; var ln=document.getElementById('listeNotif'); if(ln) ln.innerHTML=notifs.map(function(n){return '<div class="row">🔔 '+n+'</div>';}).join('')||'<p class="small">Aucune notification</p>'; var lmsg=document.getElementById('listeMsg'); if(lmsg) lmsg.innerHTML=msgs.map(function(m){return '<div class="comment">'+m+'</div>';}).join('')||'<p class="small">Aucun message</p>'; }
+setInterval(function(){ if(user) charger(); },5000);
+init();
+</script>
+</body>
+</html>
