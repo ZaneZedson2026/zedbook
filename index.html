@@ -27,18 +27,24 @@ button{background:linear-gradient(135deg,#FFD700,#FF9D00);color:#1a1000;border:0
 video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:600px}
 .meta{color:#777;font-size:13px}.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .comment{background:#FFF8DC;padding:8px 10px;border-radius:12px;margin-top:6px;font-size:14px}.hidden{display:none}
-.tabs{display:flex;gap:8px;margin:12px 0}
-.tab{flex:1;padding:15px 8px;font-size:15px;border-radius:12px;background:#eee;color:#555;border:2px solid transparent}
-.tab.active{background:linear-gradient(135deg,#FFD700,#FF9D00);color:#1a1000;border-color:#B8860B;box-shadow:0 4px 14px #FFD70066}
 .dob{display:flex;gap:8px}.dob select{flex:1}
 .full{position:fixed;inset:0;background:#000;z-index:99;display:flex;align-items:center;justify-content:center}.full img,.full video{max-width:100%;max-height:100%;object-fit:contain}.full span{position:absolute;top:12px;right:18px;color:#fff;font-size:32px;cursor:pointer}
 .setbox{position:fixed;top:60px;right:12px;background:#fff;border-radius:16px;padding:14px;width:250px;box-shadow:0 10px 30px #0005;z-index:50}
 .setbox button{width:100%;margin:6px 0;padding:14px}
+.modal{position:fixed;inset:0;background:#0008;z-index:100;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px 10px}
+.modalBox{background:#fff;width:100%;max-width:480px;border-radius:20px;padding:22px;margin-top:20px;box-shadow:0 10px 40px #0008}
+.qg{background:#0f0f0f;min-height:100vh;color:#fff;padding:14px}
+.qg .card{color:#111}
+.qgDept{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.qgDept button{flex:1;min-width:110px}
+.stat{display:flex;gap:10px;flex-wrap:wrap}
+.stat div{flex:1;min-width:100px;background:#fff;color:#111;border-radius:14px;padding:14px;text-align:center}
+.stat b{font-size:22px;display:block;color:#B8860B}
 </style>
 </head>
 <body>
+<div id="normalSite">
 <div class="top"><b>ZEDBOOK</b><div style="display:flex;gap:8px;align-items:center"><span id="who"></span><button class="ghost" style="width:42px;height:42px;border-radius:50%;padding:0;font-size:20px" onclick="toggleSettings()">⚙️</button></div></div>
-
 <div id="settingsBox" class="setbox hidden">
 <h3 style="margin:0 0 8px">⚙️ Paramètres</h3>
 <button onclick="setupPush();toggleSettings()">🔔 Activer les notifications</button>
@@ -48,24 +54,10 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 
 <div id="authBox" class="auth">
 <div class="logo">Z</div><h2 style="text-align:center;margin:4px 0">Bienvenue sur <span class="gold">Zedbook</span></h2><p style="text-align:center;color:#777;margin:0 0 10px">Connecte-toi pour continuer</p>
-<div class="tabs">
-<button type="button" id="btnLogin" class="tab active" onclick="setMode(false)">Connexion</button>
-<button type="button" id="btnSignup" class="tab" onclick="setMode(true)">Créer un compte</button>
-</div>
-<h3 id="authTitle">Connexion</h3>
-<input id="name" placeholder="Ton nom complet" class="hidden">
-<div id="dobBox" class="hidden">
-<p style="margin:8px 0 2px;font-weight:bold;font-size:14px">Date de naissance</p>
-<div class="dob">
-<select id="dobDay"><option value="">Jour</option></select>
-<select id="dobMonth"><option value="">Mois</option></select>
-<select id="dobYear"><option value="">Année</option></select>
-</div>
-</div>
 <input id="email" placeholder="Adresse e-mail" type="email">
 <input id="pass" placeholder="Mot de passe" type="password">
-<input id="pass2" placeholder="Confirme ton mot de passe" type="password" class="hidden">
-<button style="width:100%;padding:15px;font-size:16px" onclick="authAction()">Continuer</button>
+<button style="width:100%;padding:15px;font-size:16px" onclick="loginAction()">Continuer</button>
+<button type="button" style="width:100%;margin-top:10px;padding:14px;background:#fff;border:2px solid #FFD700;color:#B8860B" onclick="openSignup()">Créer un compte Zedbook</button>
 <button type="button" class="ghost" style="width:100%;margin-top:10px;padding:14px;color:#B8860B" onclick="showForgot()">Mot de passe oublié ?</button>
 <p id="authMsg" style="color:red;text-align:center"></p>
 <div id="forgotBox" class="hidden" style="border-top:1px solid #eee;margin-top:12px;padding-top:12px">
@@ -81,17 +73,96 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 </div>
 </div>
 
+<div id="signupModal" class="modal hidden">
+<div class="modalBox">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Créer un compte <span class="gold">Zedbook</span></h2><button class="ghost" onclick="closeSignup()">✕</button></div>
+<p style="color:#777;margin:6px 0 12px">Remplis tes informations pour créer ton compte</p>
+<input id="sNom" placeholder="Nom">
+<input id="sPrenom" placeholder="Prénoms">
+<p style="margin:8px 0 2px;font-weight:bold;font-size:14px">Date de naissance</p>
+<div class="dob">
+<select id="dobDay"><option value="">Jour</option></select>
+<select id="dobMonth"><option value="">Mois</option></select>
+<select id="dobYear"><option value="">Année</option></select>
+</div>
+<input id="sEmail" placeholder="Adresse e-mail" type="email">
+<input id="sPass" placeholder="Créer un mot de passe" type="password">
+<input id="sPass2" placeholder="Confirme ton mot de passe" type="password">
+<button style="width:100%;padding:15px;font-size:16px" onclick="signupAction()">Créer mon compte</button>
+<p id="signupMsg" style="text-align:center"></p>
+<button class="ghost" style="width:100%;margin-top:8px" onclick="closeSignup()">Retour à la connexion</button>
+</div>
+</div>
+
 <div id="app" class="hidden">
 <div class="card"><div style="display:flex;gap:10px"><div class="avatar" id="myAvatar">Z</div><textarea id="content" placeholder="Quoi de neuf ?" rows="2"></textarea></div>
 <input type="file" id="file" accept="image/*,video/*"><button style="width:100%" onclick="publish()">Publier</button><p id="pubMsg"></p></div>
 <div id="feed"></div></div>
 <div id="fullBox" class="hidden"></div>
+</div>
+
+<div id="bossSite" class="qg hidden">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2>👑 BUREAU PATRON - <span class="gold">CŒUR DE ZEDBOOK</span></h2><button class="ghost" onclick="exitBoss()">Quitter QG</button></div>
+<p style="color:#FFD700">Lien secret actif - Toi seul tu vois ceci. Ne partage jamais.</p>
+<div class="stat">
+<div><b id="stPosts">0</b>Publications</div>
+<div><b id="stComments">0</b>Commentaires</div>
+<div><b id="stLikes">0</b>Likes</div>
+<div><b id="stUsers">0</b>Auteurs</div>
+</div>
+<div class="qgDept">
+<button onclick="showDept('users')">👥 Utilisateurs</button>
+<button onclick="showDept('posts')">📝 Publications</button>
+<button onclick="showDept('support')">💬 Support Client</button>
+<button onclick="showDept('modo')">🛡️ Modération</button>
+<button onclick="showDept('secu')">🔒 Sécurité</button>
+<button onclick="showDept('contenu')">🎬 Contenu / Vidéos</button>
+<button onclick="showDept('employes')">💼 Employés</button>
+</div>
+<div id="deptBox"></div>
+</div>
 
 <script>
 const SUPABASE_URL="https://cifypzoizqqzediyaduy.supabase.co";
 const SUPABASE_KEY="sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null,isSignup=false,forgotEmail='';
+let currentUser=null,forgotEmail='';
+function isBoss(){
+  const url=new URL(window.location.href);
+  if(url.searchParams.get('boss')==='zedbook-2026-secret') return true;
+  if(window.location.hash==='#patron-ZANA2026') return true;
+  return false;
+}
+function exitBoss(){window.location.href=window.location.origin+window.location.pathname;}
+function showDept(name){
+  const box=document.getElementById('deptBox');
+  if(name==='users'){box.innerHTML='<div class="card"><h3>👥 Utilisateurs</h3><div id="bossUsers">Chargement...</div></div>';loadBossUsers();}
+  if(name==='posts'){box.innerHTML='<div class="card"><h3>📝 Publications - Tu peux supprimer</h3><div id="bossPosts">Chargement...</div></div>';loadBossPosts();}
+  if(name==='support'){box.innerHTML='<div class="card"><h3>💬 Support Client</h3><p>Les clients t\'écrivent sur WhatsApp +225 07 48 07 19 24.</p></div>';}
+  if(name==='modo'){box.innerHTML='<div class="card"><h3>🛡️ Modération</h3><p>Vérifie les publications dans Publications. Si une publication est mauvaise, supprime-la.</p><button onclick="showDept(\'posts\')">Voir Publications à modérer</button></div>';}
+  if(name==='secu'){box.innerHTML='<div class="card"><h3>🔒 Sécurité</h3><p>Lien secret : <b>?boss=zedbook-2026-secret</b> + secours <b>#patron-ZANA2026</b></p><p>Clé publique dans le site : OK. Clé service_role : JAMAIS dans GitHub, seulement dans Supabase.</p></div>';}
+  if(name==='contenu'){box.innerHTML='<div class="card"><h3>🎬 Contenu / Vidéos</h3><button onclick="showDept(\'posts\')">Voir Contenu</button></div>';}
+  if(name==='employes'){box.innerHTML='<div class="card"><h3>💼 Employés - Bientôt</h3><p>Plus tard, tu pourras employer des gens. Chacun aura son département.</p><p>Employés actuels : <b>1 - Toi, le Patron</b></p></div>';}
+}
+async function loadBossUsers(){
+  const {data}=await sb.from('posts').select('author_name').limit(100);
+  const names=[...new Set((data||[]).map(p=>p.author_name||'Utilisateur'))];
+  document.getElementById('bossUsers').innerHTML=names.map(n=>'<div style="padding:8px;border-bottom:1px solid #eee">👤 '+n+'</div>').join('')||'Aucun utilisateur';
+  document.getElementById('stUsers').innerText=names.length;
+}
+async function loadBossPosts(){
+  const {data}=await sb.from('posts').select('*').order('created_at',{ascending:false}).limit(50);
+  document.getElementById('bossPosts').innerHTML=(data||[]).map(p=>'<div style="padding:10px;border-bottom:1px solid #eee"><b>'+(p.author_name||'Utilisateur')+'</b><br>'+(p.content||'').substring(0,120)+'<br><button class="ghost" onclick="deleteBossPost('+p.id+')">🗑️ Supprimer</button></div>').join('')||'Aucune publication';
+}
+async function deleteBossPost(id){if(!confirm('Supprimer cette publication ?')) return; await sb.from('posts').delete().eq('id',id); loadBossPosts(); loadBossStats();}
+async function loadBossStats(){
+  const {data:p}=await sb.from('posts').select('id');
+  const {data:c}=await sb.from('comments').select('id');
+  const {data:l}=await sb.from('likes').select('id');
+  document.getElementById('stPosts').innerText=(p||[]).length;
+  document.getElementById('stComments').innerText=(c||[]).length;
+  document.getElementById('stLikes').innerText=(l||[]).length;
+}
 function fillDOB(){
   const d=document.getElementById('dobDay'),m=document.getElementById('dobMonth'),y=document.getElementById('dobYear');
   if(d.options.length>1) return;
@@ -103,26 +174,34 @@ function fillDOB(){
 }
 fillDOB();
 function toggleSettings(){document.getElementById('settingsBox').classList.toggle('hidden');}
-function setMode(signup){isSignup=signup;document.getElementById('authTitle').innerText=isSignup?'Créer un compte':'Connexion';document.getElementById('name').classList.toggle('hidden',!isSignup);document.getElementById('pass2').classList.toggle('hidden',!isSignup);document.getElementById('dobBox').classList.toggle('hidden',!isSignup);document.getElementById('btnLogin').classList.toggle('active',!isSignup);document.getElementById('btnSignup').classList.toggle('active',isSignup);document.getElementById('authMsg').innerText='';}
+function openSignup(){document.getElementById('signupModal').classList.remove('hidden');document.getElementById('signupMsg').innerText='';document.getElementById('signupMsg').style.color='red';}
+function closeSignup(){document.getElementById('signupModal').classList.add('hidden');}
 function showForgot(){document.getElementById('forgotBox').classList.toggle('hidden');}
 function calcAge(y,m,d){const today=new Date(),birth=new Date(y,m-1,d);let age=today.getFullYear()-birth.getFullYear();const md=today.getMonth()-birth.getMonth();if(md<0||(md==0&&today.getDate()<birth.getDate())) age--;return age;}
-async function authAction(){
-  const email=document.getElementById('email').value.trim(),pass=document.getElementById('pass').value,pass2=document.getElementById('pass2').value,name=document.getElementById('name').value.trim();
-  if(isSignup && pass!==pass2){document.getElementById('authMsg').innerText='Les mots de passe ne correspondent pas';return;}
-  if(isSignup && pass.length<6){document.getElementById('authMsg').innerText='Mot de passe minimum 6 caractères';return;}
-  let birthdate=null,age=0;
-  if(isSignup){
-    const d=document.getElementById('dobDay').value,m=document.getElementById('dobMonth').value,y=document.getElementById('dobYear').value;
-    if(!d||!m||!y){document.getElementById('authMsg').innerText='Choisis ta date de naissance : jour, mois, année';return;}
-    age=calcAge(y,m,d);
-    if(age<13){document.getElementById('authMsg').innerText='Il faut avoir au moins 13 ans pour créer un compte';return;}
-    birthdate=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-  }
-  let r;
-  if(isSignup){ r=await sb.auth.signUp({email,password:pass,options:{data:[STRIPPED] }
-  else{ r=await sb.auth.signInWithPassword({email,password:pass}); }
-  if(r.error){document.getElementById('authMsg').innerText=r.error.message;return;}
+async function loginAction(){
+  const email=document.getElementById('email').value.trim(),pass=document.getElementById('pass').value;
+  document.getElementById('authMsg').innerText='';
+  if(!email||!pass){document.getElementById('authMsg').innerText='Mets ton e-mail et ton mot de passe';return;}
+  const r=await sb.auth.signInWithPassword({email,password:pass});
+  if(r.error){document.getElementById('authMsg').innerText='Ce compte est invalide. Veuillez créer un compte Zedbook';return;}
   checkUser();
+}
+async function signupAction(){
+  const nom=document.getElementById('sNom').value.trim(),prenom=document.getElementById('sPrenom').value.trim();
+  const email=document.getElementById('sEmail').value.trim(),pass=document.getElementById('sPass').value,pass2=document.getElementById('sPass2').value;
+  const d=document.getElementById('dobDay').value,m=document.getElementById('dobMonth').value,y=document.getElementById('dobYear').value;
+  const msg=document.getElementById('signupMsg');
+  if(!nom||!prenom){msg.style.color='red';msg.innerText='Mets ton Nom et tes Prénoms';return;}
+  if(!d||!m||!y){msg.style.color='red';msg.innerText='Choisis ta date de naissance : jour, mois, année';return;}
+  if(calcAge(y,m,d)<13){msg.style.color='red';msg.innerText='Il faut avoir au moins 13 ans pour créer un compte';return;}
+  if(pass!==pass2){msg.style.color='red';msg.innerText='Les mots de passe ne correspondent pas';return;}
+  if(pass.length<6){msg.style.color='red';msg.innerText='Mot de passe minimum 6 caractères';return;}
+  const fullName=prenom+' '+nom;
+  const birthdate=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  const r=await sb.auth.signUp({email,password:pass,options:{data:{full_name:fullName,birthdate:birthdate}}});
+  if(r.error){msg.style.color='red';msg.innerText=r.error.message;return;}
+  msg.style.color='green';
+  msg.innerText='Votre compte a été créé avec succès. Vérifier votre boîte mail pour la confirmation.';
 }
 async function sendCode(){forgotEmail=document.getElementById('fEmail').value.trim(); if(!forgotEmail) return; const {error}=await sb.auth.signInWithOtp({email:forgotEmail,options:{shouldCreateUser:false}}); document.getElementById('forgotMsg').innerText=error?error.message:'Code envoyé. Vérifie ton e-mail. Valable 10 min.'; if(!error) document.getElementById('codeBox').classList.remove('hidden');}
 async function resetPass(){
@@ -140,9 +219,6 @@ async function setupPush(){
     const pid = await OneSignal.User.PushSubscription.id;
     if(pid){ await sb.from('profiles').upsert({id: currentUser.id, onesignal_id: pid}, {onConflict:'id'}); }
   }catch(e){ console.log("Push", e); }
-}
-async function sendPushToUser(targetUserId, title, message){
-  try{ await sb.functions.invoke('send-push', { body: { user_id: targetUserId, title: title, message: message } }); }catch(e){ console.log(e); }
 }
 async function checkUser(){
   const {data}=await sb.auth.getUser(); currentUser=data.user;
@@ -195,7 +271,13 @@ async function likePost(id,liked){if(liked) await sb.from('likes').delete().eq('
 async function commentPost(id){const t=document.getElementById('in'+id).value.trim(); if(!t) return; await sb.from('comments').insert({post_id:id,user_id:currentUser.id,content:t}); loadFeed();}
 function openFull(url,type){document.getElementById('fullBox').innerHTML=`<div class="full" onclick="closeFull()"><span>✕</span>${type=='image'?`<img src="${url}">`:`<video src="${url}" controls autoplay></video>`}</div>`;document.getElementById('fullBox').classList.remove('hidden');}
 function closeFull(){document.getElementById('fullBox').classList.add('hidden');document.getElementById('fullBox').innerHTML='';}
-checkUser();
+if(isBoss()){
+  document.getElementById('normalSite').classList.add('hidden');
+  document.getElementById('bossSite').classList.remove('hidden');
+  loadBossStats(); showDept('users');
+} else {
+  checkUser();
+}
 </script>
 </body>
 </html>
