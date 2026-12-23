@@ -1,4 +1,4 @@
-// ZEDBOOK PATCH V4.1 - VUES + SYNC 2 TELEPHONES
+// ZEDBOOK PATCH V4.2 - ANTI-DOUBLON + NOUVEAUX EN HAUT
 (function(){
   var U="https://cifypzoizqqzediyaduy.supabase.co";
   var K="sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
@@ -44,6 +44,16 @@
       }catch(e){ res(); }
     });
   }
+  function dedupe(list){
+    var seen={}; var out=[];
+    list.forEach(function(p){
+      var key=(p.text||"")+"|"+(p.img||"");
+      if(!key || seen[key]) return;
+      seen[key]=true; out.push(p);
+    });
+    out.sort(function(a,b){ return (b.id||0)-(a.id||0); });
+    return out;
+  }
   function dejaVu(txt){
     var v=JSON.parse(localStorage.getItem('zb_vues_jour')||'{}');
     return v[txt+"|"+new Date().toDateString()]===true;
@@ -62,7 +72,6 @@
       if(r.ok) marquerVu(txt);
     }catch(e){}
   }
-  var timers={};
   function observer(){
     var cards=document.querySelectorAll('.card');
     cards.forEach(function(card){
@@ -97,27 +106,29 @@
     }catch(e){}
   }
   async function syncUp(){
-    var all=await lireDB();
-    var envoyes=JSON.parse(localStorage.getItem('zb_posts_envoye')||'[]');
+    var all=dedupe(await lireDB());
+    await ecrireDB(all);
+    var deja=new Set();
+    try{
+      var rr=await fetch(U+"/rest/v1/posts?select=content",{headers:GET});
+      var jj=await rr.json();
+      (jj||[]).forEach(function(x){ if(x.content) deja.add(x.content); });
+    }catch(e){}
     for(var i=0;i<all.length;i++){
       var p=all[i]; if(!p) continue;
       var txt=p.text||""; var media=p.img||"";
       if(!txt && !media) continue;
-      if(envoyes.indexOf(String(p.id))!==-1) continue;
+      if(txt && deja.has(txt)) continue;
       if(media && media.length>800000) media="";
       var body={author_name:p.name||monNom(),content:txt,image_url:media,visibility:"public",views:p.views||0};
-      try{
-        var rr=await fetch(U+"/rest/v1/posts",{method:"POST",headers:HEAD,body:JSON.stringify(body)});
-        if(rr.ok){ envoyes.push(String(p.id)); localStorage.setItem('zb_posts_envoye',JSON.stringify(envoyes)); }
-      }catch(e){}
+      try{ await fetch(U+"/rest/v1/posts",{method:"POST",headers:HEAD,body:JSON.stringify(body)}); }catch(e){}
     }
   }
-  // MANQUANT AVANT - TELECHARGE LES POSTS DES AUTRES
   async function syncDown(){
     try{
       var r=await fetch(U+"/rest/v1/posts?select=*&order=created_at.desc&limit=100",{headers:GET});
       var supa=await r.json(); if(!Array.isArray(supa)) return;
-      var local=await lireDB();
+      var local=dedupe(await lireDB());
       var map={}; local.forEach(function(p){ if(p.text) map[p.text]=p; });
       var changed=false;
       supa.forEach(function(s){
@@ -129,6 +140,7 @@
         local.unshift({id:Date.now()+Math.floor(Math.random()*100000),name:s.author_name||'ZEDBOOK',username:'@zedbook',text:txt,img:s.image_url||'',vid:(s.image_url||'').indexOf('data:video')===0,[STRIPPED]
         changed=true;
       });
+      local=dedupe(local);
       if(changed){ await ecrireDB(local); if(typeof loadFromDB==='function') loadFromDB(); }
     }catch(e){}
   }
