@@ -55,7 +55,7 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 <div id="authBox" class="auth">
 <div class="logo">Z</div><h2 style="text-align:center;margin:4px 0">Bienvenue sur <span class="gold">Zedbook</span></h2><p style="text-align:center;color:#777;margin:0 0 10px">Connecte-toi pour continuer</p>
 <input id="email" placeholder="Adresse e-mail" type="email">
-<div class="passRow"><input id="pass" placeholder="Mot de passe" type="password"><button type="button" class="eye" onclick="togglePass('pass')">👁️</button></div>
+<div class="passRow"><input id="pass" placeholder="Mot de passe" type="password"><button type="button" class="eye" id="eyeLogin" onclick="togglePass('pass','eyeLogin')">👁️</button></div>
 <button style="width:100%;padding:15px;font-size:16px" onclick="loginAction()">Continuer</button>
 <button type="button" style="width:100%;margin-top:10px;padding:14px;background:#fff;border:2px solid #FFD700;color:#B8860B" onclick="openSignup()">Créer un compte Zedbook</button>
 <button type="button" class="ghost" style="width:100%;margin-top:10px;padding:14px;color:#B8860B" onclick="showForgot()">Mot de passe oublié ?</button>
@@ -258,7 +258,7 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 <option value="+508">🇵🇲 +508 - Saint-Pierre-et-Miquelon</option>
 <option value="+1784">🇻🇨 +1784 - Saint-Vincent-et-les-Grenadines</option>
 <option value="+685">🇼🇸 +685 - Samoa</option>
-<option value="+685">🇦🇸 +1684 - Samoa Américaines</option>
+<option value="+1684">🇦🇸 +1684 - Samoa Américaines</option>
 <option value="+378">🇸🇲 +378 - Saint-Marin</option>
 <option value="+239">🇸🇹 +239 - Sao Tomé-et-Principe</option>
 <option value="+966">🇸🇦 +966 - Arabie Saoudite</option>
@@ -314,9 +314,9 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 <input id="sPhone" placeholder="Numéro de téléphone" inputmode="tel">
 </div>
 <input id="sEmail" placeholder="Adresse e-mail" type="email">
-<div class="passRow"><input id="sPass" placeholder="Créer un mot de passe" type="password"><button type="button" class="eye" onclick="togglePass('sPass')">👁️</button></div>
-<div class="passRow"><input id="sPass2" placeholder="Confirme ton mot de passe" type="password"><button type="button" class="eye" onclick="togglePass('sPass2')">👁️</button></div>
-<button style="width:100%;padding:15px;font-size:16px" onclick="signupAction()">Créer mon compte</button>
+<div class="passRow"><input id="sPass" placeholder="Créer un mot de passe" type="password"><button type="button" class="eye" id="eye1" onclick="togglePass('sPass','eye1')">👁️</button></div>
+<div class="passRow"><input id="sPass2" placeholder="Confirme ton mot de passe" type="password"><button type="button" class="eye" id="eye2" onclick="togglePass('sPass2','eye2')">👁️</button></div>
+<button id="btnCreate" type="button" style="width:100%;padding:15px;font-size:16px" onclick="signupAction()">Créer mon compte</button>
 <p id="signupMsg" style="text-align:center"></p>
 <button class="ghost" style="width:100%;margin-top:8px" onclick="closeSignup()">Retour à la connexion</button>
 </div>
@@ -359,7 +359,13 @@ function isBoss(){
   return false;
 }
 function exitBoss(){window.location.href=window.location.origin+window.location.pathname;}
-function togglePass(id){const el=document.getElementById(id); el.type=el.type==='password'?'text':'password';}
+function togglePass(inputId,eyeId){
+  const el=document.getElementById(inputId);
+  const eye=document.getElementById(eyeId);
+  if(!el) return;
+  if(el.type==='password'){el.type='text'; if(eye) eye.innerText='🙈';}
+  else {el.type='password'; if(eye) eye.innerText='👁️';}
+}
 function showDept(name){
   const box=document.getElementById('deptBox');
   if(name==='users'){box.innerHTML='<div class="card"><h3>👥 Utilisateurs</h3><div id="bossUsers">Chargement...</div></div>';loadBossUsers();}
@@ -403,24 +409,30 @@ async function loginAction(){
   checkUser();
 }
 async function signupAction(){
+  const msg=document.getElementById('signupMsg');
+  const btn=document.getElementById('btnCreate');
+  msg.style.color='black'; msg.innerText='Création... attends Boss';
+  if(btn) btn.innerText='Création...';
   const nom=document.getElementById('sNom').value.trim(),prenom=document.getElementById('sPrenom').value.trim();
   const email=document.getElementById('sEmail').value.trim(),pass=document.getElementById('sPass').value,pass2=document.getElementById('sPass2').value;
   const dob=document.getElementById('sDOB').value;
   const code=document.getElementById('sCode').value,phone=document.getElementById('sPhone').value.trim();
-  const msg=document.getElementById('signupMsg');
-  if(!nom||!prenom){msg.style.color='red';msg.innerText='Mets ton Nom et tes Prénoms';return;}
-  if(!dob){msg.style.color='red';msg.innerText='Choisis ta date de naissance dans le calendrier';return;}
-  if(calcAgeFromDate(dob)<13){msg.style.color='red';msg.innerText='Il faut avoir au moins 13 ans pour créer un compte';return;}
-  if(!phone){msg.style.color='red';msg.innerText='Mets ton numéro de téléphone';return;}
-  if(!email){msg.style.color='red';msg.innerText='Mets ton adresse e-mail';return;}
-  if(pass!==pass2){msg.style.color='red';msg.innerText='Les mots de passe ne correspondent pas';return;}
-  if(pass.length<6){msg.style.color='red';msg.innerText='Mot de passe minimum 6 caractères';return;}
+  if(!nom||!prenom){msg.style.color='red';msg.innerText='Mets ton Nom et tes Prénoms'; if(btn) btn.innerText='Créer mon compte'; return;}
+  if(!dob){msg.style.color='red';msg.innerText='Choisis ta date de naissance dans le calendrier'; if(btn) btn.innerText='Créer mon compte'; return;}
+  if(calcAgeFromDate(dob)<13){msg.style.color='red';msg.innerText='Il faut avoir au moins 13 ans pour créer un compte'; if(btn) btn.innerText='Créer mon compte'; return;}
+  if(!phone){msg.style.color='red';msg.innerText='Mets ton numéro de téléphone'; if(btn) btn.innerText='Créer mon compte'; return;}
+  if(!email){msg.style.color='red';msg.innerText='Mets ton adresse e-mail'; if(btn) btn.innerText='Créer mon compte'; return;}
+  if(pass!==pass2){msg.style.color='red';msg.innerText='Les mots de passe ne correspondent pas'; if(btn) btn.innerText='Créer mon compte'; return;}
+  if(pass.length<6){msg.style.color='red';msg.innerText='Mot de passe minimum 6 caractères'; if(btn) btn.innerText='Créer mon compte'; return;}
   const fullName=prenom+' '+nom;
   const fullPhone=code+' '+phone;
-  const r=await sb.auth.signUp({email,password:pass,options:{data:[STRIPPED]
-  if(r.error){msg.style.color='red';msg.innerText=r.error.message;return;}
-  msg.style.color='green';
-  msg.innerText='Votre compte a été créé avec succès. Vérifier votre boîte mail pour la confirmation.';
+  try{
+    const r=await sb.auth.signUp({email,password:pass,options:{data:[STRIPPED]
+    if(r.error){msg.style.color='red';msg.innerText=r.error.message; if(btn) btn.innerText='Créer mon compte'; return;}
+    msg.style.color='green';
+    msg.innerText='Votre compte a été créé avec succès. Vérifier votre boîte mail pour la confirmation.';
+    if(btn) btn.innerText='Créer mon compte';
+  }catch(e){msg.style.color='red';msg.innerText='Erreur : '+e.message; if(btn) btn.innerText='Créer mon compte';}
 }
 async function sendCode(){forgotEmail=document.getElementById('fEmail').value.trim(); if(!forgotEmail) return; const {error}=await sb.auth.signInWithOtp({email:forgotEmail,options:{shouldCreateUser:false}}); document.getElementById('forgotMsg').innerText=error?error.message:'Code envoyé. Vérifie ton e-mail. Valable 10 min.'; if(!error) document.getElementById('codeBox').classList.remove('hidden');}
 async function resetPass(){
