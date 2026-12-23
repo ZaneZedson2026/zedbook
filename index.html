@@ -9,9 +9,7 @@
 <script>
 window.OneSignalDeferred = window.OneSignalDeferred || [];
 OneSignalDeferred.push(async function(OneSignal) {
-  try {
-    await OneSignal.init({ appId: "18a1815a-ecde-475d-90bb-74235102250a", allowLocalhostAsSecureOrigin: true });
-  } catch(e){ console.log("OneSignal", e); }
+  try { await OneSignal.init({ appId: "18a1815a-ecde-475d-90bb-74235102250a", allowLocalhostAsSecureOrigin: true }); } catch(e){ console.log("OneSignal", e); }
 });
 </script>
 <style>
@@ -22,30 +20,53 @@ OneSignalDeferred.push(async function(OneSignal) {
 .card{background:#fff;margin:12px auto;max-width:620px;border-radius:16px;padding:14px;box-shadow:0 4px 20px #0002}
 .auth{max-width:430px;margin:30px auto;background:#fff;padding:22px;border-radius:20px;box-shadow:0 10px 40px #FFD70044}
 .logo{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#7a4d00);display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;color:#fff;margin:0 auto 8px;box-shadow:0 8px 25px #FFD70088;text-shadow:0 2px 8px #0005}
-input,textarea{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e8d27a;border-radius:10px;outline:none}input:focus,textarea:focus{border-color:#FFD700;box-shadow:0 0 0 3px #FFD70033}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e8d27a;border-radius:10px;outline:none;background:#fff}input:focus,textarea:focus,select:focus{border-color:#FFD700;box-shadow:0 0 0 3px #FFD70033}
 button{background:linear-gradient(135deg,#FFD700,#FF9D00);color:#1a1000;border:0;padding:11px 14px;border-radius:10px;font-weight:900;cursor:pointer}button:active{transform:scale(.98)}button.ghost{background:#f0f0f0;color:#111}
 .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#B8860B);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff;flex-shrink:0;box-shadow:0 3px 10px #FFD70066}
 .post-img{width:100%;border-radius:14px;margin-top:8px;cursor:zoom-in;display:block;object-fit:cover;max-height:600px}
 video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:600px}
 .meta{color:#777;font-size:13px}.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .comment{background:#FFF8DC;padding:8px 10px;border-radius:12px;margin-top:6px;font-size:14px}.hidden{display:none}
-.link{color:#B8860B;text-align:center;cursor:pointer;font-weight:bold;margin-top:8px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.tab{flex:1;padding:15px 8px;font-size:15px;border-radius:12px;background:#eee;color:#555;border:2px solid transparent}
+.tab.active{background:linear-gradient(135deg,#FFD700,#FF9D00);color:#1a1000;border-color:#B8860B;box-shadow:0 4px 14px #FFD70066}
+.dob{display:flex;gap:8px}.dob select{flex:1}
 .full{position:fixed;inset:0;background:#000;z-index:99;display:flex;align-items:center;justify-content:center}.full img,.full video{max-width:100%;max-height:100%;object-fit:contain}.full span{position:absolute;top:12px;right:18px;color:#fff;font-size:32px;cursor:pointer}
+.setbox{position:fixed;top:60px;right:12px;background:#fff;border-radius:16px;padding:14px;width:250px;box-shadow:0 10px 30px #0005;z-index:50}
+.setbox button{width:100%;margin:6px 0;padding:14px}
 </style>
 </head>
 <body>
-<div class="top"><b>ZEDBOOK</b><div style="display:flex;gap:8px;align-items:center"><span id="who"></span><button class="ghost" onclick="setupPush()">🔔 Activer notifs</button><button class="ghost" onclick="logout()">Déconnexion</button></div></div>
+<div class="top"><b>ZEDBOOK</b><div style="display:flex;gap:8px;align-items:center"><span id="who"></span><button class="ghost" style="width:42px;height:42px;border-radius:50%;padding:0;font-size:20px" onclick="toggleSettings()">⚙️</button></div></div>
+
+<div id="settingsBox" class="setbox hidden">
+<h3 style="margin:0 0 8px">⚙️ Paramètres</h3>
+<button onclick="setupPush();toggleSettings()">🔔 Activer les notifications</button>
+<button class="ghost" onclick="logout()">🚪 Déconnexion</button>
+<button class="ghost" onclick="toggleSettings()">Fermer</button>
+</div>
 
 <div id="authBox" class="auth">
 <div class="logo">Z</div><h2 style="text-align:center;margin:4px 0">Bienvenue sur <span class="gold">Zedbook</span></h2><p style="text-align:center;color:#777;margin:0 0 10px">Connecte-toi pour continuer</p>
+<div class="tabs">
+<button type="button" id="btnLogin" class="tab active" onclick="setMode(false)">Connexion</button>
+<button type="button" id="btnSignup" class="tab" onclick="setMode(true)">Créer un compte</button>
+</div>
 <h3 id="authTitle">Connexion</h3>
 <input id="name" placeholder="Ton nom complet" class="hidden">
+<div id="dobBox" class="hidden">
+<p style="margin:8px 0 2px;font-weight:bold;font-size:14px">Date de naissance</p>
+<div class="dob">
+<select id="dobDay"><option value="">Jour</option></select>
+<select id="dobMonth"><option value="">Mois</option></select>
+<select id="dobYear"><option value="">Année</option></select>
+</div>
+</div>
 <input id="email" placeholder="Adresse e-mail" type="email">
 <input id="pass" placeholder="Mot de passe" type="password">
 <input id="pass2" placeholder="Confirme ton mot de passe" type="password" class="hidden">
-<button style="width:100%" onclick="authAction()">Continuer</button>
-<p class="link" onclick="toggleAuth()">Créer un compte / Connexion</p>
-<p class="link" onclick="showForgot()">Mot de passe oublié ?</p>
+<button style="width:100%;padding:15px;font-size:16px" onclick="authAction()">Continuer</button>
+<button type="button" class="ghost" style="width:100%;margin-top:10px;padding:14px;color:#B8860B" onclick="showForgot()">Mot de passe oublié ?</button>
 <p id="authMsg" style="color:red;text-align:center"></p>
 <div id="forgotBox" class="hidden" style="border-top:1px solid #eee;margin-top:12px;padding-top:12px">
 <h3>Mot de passe oublié</h3>
@@ -71,12 +92,32 @@ const SUPABASE_URL="https://cifypzoizqqzediyaduy.supabase.co";
 const SUPABASE_KEY="sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null,isSignup=false,forgotEmail='';
-function toggleAuth(){isSignup=!isSignup;document.getElementById('authTitle').innerText=isSignup?'Créer un compte':'Connexion';document.getElementById('name').classList.toggle('hidden',!isSignup);document.getElementById('pass2').classList.toggle('hidden',!isSignup);}
+function fillDOB(){
+  const d=document.getElementById('dobDay'),m=document.getElementById('dobMonth'),y=document.getElementById('dobYear');
+  if(d.options.length>1) return;
+  for(let i=1;i<=31;i++) d.innerHTML+=`<option value="${i}">${i}</option>`;
+  const months=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  months.forEach((n,i)=> m.innerHTML+=`<option value="${i+1}">${n}</option>`);
+  const now=new Date().getFullYear();
+  for(let i=now;i>=now-100;i--) y.innerHTML+=`<option value="${i}">${i}</option>`;
+}
+fillDOB();
+function toggleSettings(){document.getElementById('settingsBox').classList.toggle('hidden');}
+function setMode(signup){isSignup=signup;document.getElementById('authTitle').innerText=isSignup?'Créer un compte':'Connexion';document.getElementById('name').classList.toggle('hidden',!isSignup);document.getElementById('pass2').classList.toggle('hidden',!isSignup);document.getElementById('dobBox').classList.toggle('hidden',!isSignup);document.getElementById('btnLogin').classList.toggle('active',!isSignup);document.getElementById('btnSignup').classList.toggle('active',isSignup);document.getElementById('authMsg').innerText='';}
 function showForgot(){document.getElementById('forgotBox').classList.toggle('hidden');}
+function calcAge(y,m,d){const today=new Date(),birth=new Date(y,m-1,d);let age=today.getFullYear()-birth.getFullYear();const md=today.getMonth()-birth.getMonth();if(md<0||(md==0&&today.getDate()<birth.getDate())) age--;return age;}
 async function authAction(){
   const email=document.getElementById('email').value.trim(),pass=document.getElementById('pass').value,pass2=document.getElementById('pass2').value,name=document.getElementById('name').value.trim();
   if(isSignup && pass!==pass2){document.getElementById('authMsg').innerText='Les mots de passe ne correspondent pas';return;}
   if(isSignup && pass.length<6){document.getElementById('authMsg').innerText='Mot de passe minimum 6 caractères';return;}
+  let birthdate=null,age=0;
+  if(isSignup){
+    const d=document.getElementById('dobDay').value,m=document.getElementById('dobMonth').value,y=document.getElementById('dobYear').value;
+    if(!d||!m||!y){document.getElementById('authMsg').innerText='Choisis ta date de naissance : jour, mois, année';return;}
+    age=calcAge(y,m,d);
+    if(age<13){document.getElementById('authMsg').innerText='Il faut avoir au moins 13 ans pour créer un compte';return;}
+    birthdate=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  }
   let r;
   if(isSignup){ r=await sb.auth.signUp({email,password:pass,options:{data:[STRIPPED] }
   else{ r=await sb.auth.signInWithPassword({email,password:pass}); }
@@ -112,7 +153,7 @@ async function checkUser(){
   document.getElementById('myAvatar').innerText=nm.charAt(0).toUpperCase();
   loadFeed(); setupPush();
 }
-async function logout(){await sb.auth.signOut();checkUser();}
+async function logout(){document.getElementById('settingsBox').classList.add('hidden');await sb.auth.signOut();checkUser();}
 async function publish(){
   const content=document.getElementById('content').value.trim();
   const file=document.getElementById('file').files[0];
