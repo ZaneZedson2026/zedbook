@@ -340,3 +340,41 @@
     }catch(e){}
   }, 5000);
 })();
+// FIX V2 - ENVOI VRAI - BOSS
+(function(){
+  var U="https://cifypzoizqqzediyaduy.supabase.co";
+  var K="sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
+  function monNom(){
+    try{ var u=JSON.parse(localStorage.getItem('zb_user')||'{}'); return u.username||'@zedson'; }catch(e){ return '@zedson'; }
+  }
+  function deja(){ try{ return JSON.parse(localStorage.getItem('zb_posts_envoye')||'[]'); }catch(e){ return []; } }
+  async function lireDB(){
+    return new Promise(function(res){
+      try{
+        var req=indexedDB.open('ZEDBOOK_DB',1);
+        req.onsuccess=function(){ var db=req.result; var tx=db.transaction('posts','readonly'); var q=tx.objectStore('posts').getAll(); q.onsuccess=function(){ res(q.result||[]); }; q.onerror=function(){ res([]); }; };
+        req.onerror=function(){ res([]); };
+      }catch(e){ res([]); }
+    });
+  }
+  async function envoyer(p){
+    var d=deja(); if(d.indexOf(String(p.id))!==-1) return;
+    try{
+      var r=await fetch(U+"/rest/v1/posts",{method:"POST",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({name:p.name||"BOSS",username:p.username||monNom(),text:p.text||"",img:p.img||"",likes:p.likes||0,views:p.views||0})});
+      if(r.ok){ d.push(String(p.id)); localStorage.setItem('zb_posts_envoye',JSON.stringify(d)); console.log("ENVOYE ✅",p.id); }
+      else{ console.log("BLOQUE",await r.text()); }
+    }catch(e){}
+  }
+  async function sync(){
+    var moi=monNom();
+    var dbPosts=await lireDB();
+    var light=[]; try{ light=JSON.parse(localStorage.getItem('zb_posts_light')||'[]'); }catch(e){}
+    var tout=dbPosts.concat(light);
+    var vu={};
+    for(var i=0;i<tout.length;i++){ var p=tout[i]; if(!p||!p.text) continue; if(p.username!==moi) continue; var cle=p.id; if(vu[cle]) continue; vu[cle]=1; await envoyer(p); }
+  }
+  setInterval(sync,5000); setTimeout(sync,3000);
+  // Quand tu publies un nouveau post, on envoie tout de suite
+  var oldSave=window.save;
+  if(typeof save==='function'){ window.save=function(){ try{ oldSave.apply(this,arguments); }catch(e){} setTimeout(sync,1000); }; }
+})();
