@@ -240,4 +240,60 @@
     });
   }, 500);
 })();
+// PATCH SUPABASE - ZEDBOOK BRANCHE SUR SUPABASE
+(function(){
+  var SUPA_URL = "https://cifypzoizqqzediyaduy.supabase.co";
+  var SUPA_KEY = "sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
 
+  async function chargerSupabase(){
+    try{
+      var r = await fetch(SUPA_URL + "/rest/v1/posts?select=*&order=created_at.desc", {
+        headers: {
+          "apikey": SUPA_KEY,
+          "Authorization": "Bearer " + SUPA_KEY
+        }
+      });
+      var data = await r.json();
+      if(!data || !data.length) return;
+      console.log("SUPABASE POSTS:", data.length);
+
+      // On transforme les posts Supabase en format Zedbook
+      var nouveaux = data.map(function(p){
+        return {
+          id: p.id,
+          name: p.name || "BOSS",
+          username: p.username || "@boss",
+          text: p.text || p.content || "",
+          img: p.img || p.image_url || p.image || "",
+          vid: p.vid || false,
+          likes: p.likes || 0,
+          views: p.views || 0,
+          comments: [],
+          time: p.created_at || "",
+          audienceLabel: "🌍 Public"
+        };
+      });
+
+      // On fusionne : Supabase d'abord, puis les anciens du téléphone
+      var anciens = [];
+      try{ anciens = JSON.parse(localStorage.getItem('zb_posts_light')||'[]'); }catch(e){}
+      var fusion = [];
+      var vu = {};
+      nouveaux.concat(anciens).forEach(function(p){
+        var cle = p.text + "|" + (p.img||"");
+        if(!vu[cle]){ vu[cle]=1; fusion.push(p); }
+      });
+
+      localStorage.setItem('zb_posts_light', JSON.stringify(fusion));
+      // On met à jour la variable posts de index.html
+      try{ posts = fusion; }catch(e){}
+      if(typeof render === 'function') render();
+      if(window.toast) toast("✅ Supabase branché - " + nouveaux.length + " posts");
+    }catch(e){
+      console.log("Erreur Supabase", e);
+    }
+  }
+
+  chargerSupabase();
+  setInterval(chargerSupabase, 10000);
+})();
