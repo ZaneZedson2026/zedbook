@@ -345,7 +345,6 @@
   var U="https://cifypzoizqqzediyaduy.supabase.co";
   var K="sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
   var H={"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json","Prefer":"return=minimal"};
-  localStorage.removeItem('zb_posts_envoye');
   function monNom(){ try{ var u=JSON.parse(localStorage.getItem('zb_user')||'{}'); return u.name||u.username||'BOSS'; }catch(e){ return 'BOSS'; } }
   async function lireDB(){
     return new Promise(function(res){
@@ -370,55 +369,4 @@
     }
   }
   setInterval(sync,5000); setTimeout(sync,3000);
-})();
-// DEBUG DB
-(function(){
-  setTimeout(async function(){
-    var msg="DB: ";
-    try{
-      var dbs=await indexedDB.databases();
-      msg+="bases="+dbs.map(function(d){return d.name;}).join(",")+" | ";
-      var req=indexedDB.open('ZEDBOOK_DB',1);
-      req.onsuccess=function(){
-        var db=req.result;
-        msg+="stores="+Array.from(db.objectStoreNames).join(",")+" | ";
-        try{
-          var q=db.transaction('posts','readonly').objectStore('posts').getAll();
-          q.onsuccess=function(){
-            var arr=q.result||[];
-            msg+="posts="+arr.length+" | ";
-            if(arr.length>0){ msg+="1er="+JSON.stringify(arr[0]).slice(0,200); }
-            var d=document.createElement('div');
-            d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:blue;color:white;padding:10px;font-size:12px;word-break:break-all;';
-            d.textContent=msg;
-            document.body.appendChild(d);
-          };
-          q.onerror=function(){ msg+="erreur lecture"; };
-        }catch(e){ msg+="err "+e.message; }
-      };
-      req.onerror=function(){ msg+="pas de ZEDBOOK_DB"; 
-        var d=document.createElement('div'); d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:blue;color:white;padding:10px;'; d.textContent=msg; document.body.appendChild(d);
-      };
-    }catch(e){ msg+="err "+e.message; }
-  },2000);
-})();
-// DEBUG SYNC 1 POST
-(function(){
-  setTimeout(async function(){
-    var U="https://cifypzoizqqzediyaduy.supabase.co";
-    var K="sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
-    var req=indexedDB.open('ZEDBOOK_DB',1);
-    req.onsuccess=function(){
-      var q=req.result.transaction('posts','readonly').objectStore('posts').getAll();
-      q.onsuccess=async function(){
-        var arr=q.result||[];
-        var p=arr[0];
-        var r=await fetch(U+"/rest/v1/posts",{method:"POST",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({author_name:p.name,content:p.text,image_url:"",visibility:"public"})});
-        var d=document.createElement('div');
-        d.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:99999;background:'+(r.ok?'green':'red')+';color:white;padding:12px;text-align:center;font-weight:bold;';
-        d.textContent='SYNC 1 POST : '+r.status+' '+(r.ok?'ENVOYE ✅':'BLOQUE ❌')+' - '+p.text.slice(0,30);
-        document.body.appendChild(d);
-      };
-    };
-  },3000);
 })();
