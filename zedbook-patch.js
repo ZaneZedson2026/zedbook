@@ -1,5 +1,17 @@
-// ZEDBOOK PATCH V4.2 - ANTI-DOUBLON + NOUVEAUX EN HAUT
+// ZEDBOOK PATCH V4.3 - RESET AUTO UNE FOIS
 (function(){
+  // RESET AUTO : efface les vieux doublons locaux une seule fois
+  if(!localStorage.getItem('zb_reset_v43')){
+    try{
+      localStorage.setItem('zb_reset_v43','1');
+      localStorage.removeItem('zb_posts_envoye');
+      localStorage.removeItem('zb_vues_jour');
+      localStorage.removeItem('zb_views_pushed');
+      indexedDB.deleteDatabase('ZEDBOOK_DB');
+      setTimeout(function(){ location.reload(); }, 500);
+      return;
+    }catch(e){}
+  }
   var U="https://cifypzoizqqzediyaduy.supabase.co";
   var K="sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
   var HEAD={"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json","Prefer":"return=minimal"};
