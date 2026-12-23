@@ -1,4 +1,4 @@
-// ZEDBOOK PATCH VRAI V2 - POSTS PUBLICS + VUES VRAIES
+// ZEDBOOK PATCH V4 - VUES MONETISABLES COMME TIKTOK
 (function(){
   var U="https://cifypzoizqqzediyaduy.supabase.co";
   var K="sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
@@ -9,6 +9,11 @@
     try{ var u=JSON.parse(localStorage.getItem('zb_user')||'{}');
       return ((u.prenom||'')+' '+(u.nom||'')).trim()||u.username||'BOSS';
     }catch(e){ return 'BOSS'; }
+  }
+  function monId(){
+    try{ var u=JSON.parse(localStorage.getItem('zb_user')||'{}');
+      return u.username||u.id||monNom();
+    }catch(e){ return monNom(); }
   }
   function lireDB(){
     return new Promise(function(res){
@@ -25,93 +30,92 @@
       }catch(e){ res([]); }
     });
   }
-  function ecrireDB(all){
-    return new Promise(function(res){
-      try{
-        var req=indexedDB.open('ZEDBOOK_DB',1);
-        req.onsuccess=function(){
-          var db=req.result;
-          var tx=db.transaction('posts','readwrite');
-          var st=tx.objectStore('posts'); st.clear();
-          all.forEach(function(p){ try{ st.put(p); }catch(e){} });
-          tx.oncomplete=function(){ res(); }; tx.onerror=function(){ res(); };
-        };
-        req.onerror=function(){ res(); };
-      }catch(e){ res(); }
-    });
+
+  // 1. ENVOI VUE VRAIE : 3 sec, pas mon post, 1 fois par jour
+  function dejaVu(txt){
+    var v=JSON.parse(localStorage.getItem('zb_vues_jour')||'{}');
+    var today=new Date().toDateString();
+    return v[txt+"|"+today]===true;
+  }
+  function marquerVu(txt){
+    var v=JSON.parse(localStorage.getItem('zb_vues_jour')||'{}');
+    var today=new Date().toDateString();
+    v[txt+"|"+today]=true;
+    localStorage.setItem('zb_vues_jour',JSON.stringify(v));
   }
 
-  // ENVOI - Toujours PUBLIC
+  async function envoyerVue(txt, duree){
+    if(!txt) return;
+    if(dejaVu(txt)) return;
+    // Anti-triche : pas mes propres posts
+    var all=await lireDB();
+    var moi=monNom();
+    for(var i=0;i<all.length;i++){
+      if(all[i].text===txt && all[i].name===moi) return;
+    }
+    try{
+      var r=await fetch(U+"/rest/v1/post_views",{method:"POST",headers:HEAD,body:JSON.stringify({post_content:txt,viewer_name:moi,viewer_id:String(monId()),duration_seconds:duree||3})});
+      if(r.ok) marquerVu(txt);
+    }catch(e){}
+  }
+
+  // 2. OBSERVE : si un post reste 3 sec a l'ecran = 1 vue
+  var timers={};
+  function observer(){
+    var cards=document.querySelectorAll('.card');
+    cards.forEach(function(card){
+      if(card.dataset.zbObs) return;
+      card.dataset.zbObs="1";
+      var txtEl=card.querySelector('p');
+      var txt=txtEl?txtEl.innerText:"";
+      if(!txt) return;
+      var seen=0;
+      var iv=setInterval(function(){
+        var rect=card.getBoundingClientRect();
+        var visible=rect.top<window.innerHeight && rect.bottom>0;
+        if(visible){ seen++; } else { seen=0; }
+        if(seen>=3){ clearInterval(iv); envoyerVue(txt,3); }
+      },1000);
+    });
+  }
+  setInterval(observer,2000);
+
+  // 3. COMPTE VRAI : compte les vues uniques depuis post_views, met a jour posts.views
+  async function recompter(){
+    try{
+      var r=await fetch(U+"/rest/v1/post_views?select=post_content,viewer_id",{headers:GET});
+      var rows=await r.json(); if(!Array.isArray(rows)) return;
+      var counts={};
+      var seenSet={};
+      rows.forEach(function(x){
+        var k=x.post_content+"|"+x.viewer_id;
+        if(seenSet[k]) return;
+        seenSet[k]=true;
+        counts[x.post_content]=(counts[x.post_content]||0)+1;
+      });
+      for(var txt in counts){
+        await fetch(U+"/rest/v1/posts?content=eq."+encodeURIComponent(txt),{method:"PATCH",headers:HEAD,body:JSON.stringify({views:counts[txt]})});
+      }
+    }catch(e){}
+  }
+  setInterval(recompter,10000);
+
+  // 4. SYNC POSTS (comme avant, creation seulement)
   async function syncUp(){
     var all=await lireDB();
     var envoyes=JSON.parse(localStorage.getItem('zb_posts_envoye')||'[]');
-    var deja=new Set();
-    try{
-      var rr=await fetch(U+"/rest/v1/posts?select=content",{headers:GET});
-      var jj=await rr.json();
-      (jj||[]).forEach(function(x){ if(x.content) deja.add(x.content); });
-    }catch(e){}
     for(var i=0;i<all.length;i++){
       var p=all[i]; if(!p) continue;
       var txt=p.text||""; var media=p.img||"";
       if(!txt && !media) continue;
       if(envoyes.indexOf(String(p.id))!==-1) continue;
-      if(txt && deja.has(txt) && !media) continue;
       if(media && media.length>800000) media="";
-      // VRAI : on force public, meme si dans l'app c'etait prive
       var body={author_name:p.name||monNom(),content:txt,image_url:media,visibility:"public",views:p.views||0};
       try{
-        var r=await fetch(U+"/rest/v1/posts",{method:"POST",headers:HEAD,body:JSON.stringify(body)});
-        if(r.ok){ envoyes.push(String(p.id)); localStorage.setItem('zb_posts_envoye',JSON.stringify(envoyes)); }
+        var rr=await fetch(U+"/rest/v1/posts",{method:"POST",headers:HEAD,body:JSON.stringify(body)});
+        if(rr.ok){ envoyes.push(String(p.id)); localStorage.setItem('zb_posts_envoye',JSON.stringify(envoyes)); }
       }catch(e){}
     }
   }
-
-  // RECEPTION - Vues vraies depuis Supabase
-  async function syncDown(){
-    try{
-      var r=await fetch(U+"/rest/v1/posts?select=*&order=created_at.desc&limit=100",{headers:GET});
-      var supa=await r.json(); if(!Array.isArray(supa)) return;
-      var local=await lireDB();
-      var map={}; local.forEach(function(p){ if(p.text) map[p.text]=p; });
-      var changed=false;
-      supa.forEach(function(s){
-        var txt=s.content||""; if(!txt) return;
-        if(map[txt]){
-          // VRAI : on met a jour les vues depuis Supabase
-          if(typeof s.views==='number' && map[txt].views!==s.views){ map[txt].views=s.views; changed=true; }
-          return;
-        }
-        local.unshift({id:Date.now()+Math.floor(Math.random()*100000),name:s.author_name||'ZEDBOOK',username:'@zedbook',text:txt,img:s.image_url||'',vid:(s.image_url||'').indexOf('data:video')===0,[STRIPPED] Public',reactions:{like:0,heart:0,dislike:0},myReact:''});
-        changed=true;
-      });
-      if(changed){ await ecrireDB(local); if(typeof loadFromDB==='function') loadFromDB(); }
-    }catch(e){}
-  }
-
-  // VUES VRAIES : quand tu regardes un post qui n'est pas a toi, +1 et envoi a Supabase
-  async function addRealView(txt,views){
-    try{
-      await fetch(U+"/rest/v1/posts?content=eq."+encodeURIComponent(txt),{method:"PATCH",headers:HEAD,body:JSON.stringify({views:views})});
-    }catch(e){}
-  }
-  // On compte les vues toutes les 5 sec pour les posts affiches
-  setInterval(async function(){
-    try{
-      var cards=document.querySelectorAll('.card');
-      // Simple : on ne touche pas au compteur local, on laisse l'app compter, on pousse juste les vues locales vers Supabase
-      var local=await lireDB();
-      for(var i=0;i<local.length;i++){
-        var p=local[i];
-        if(p && p.text && p.views>0 && p.username!==undefined){
-          // On pousse seulement si ce n'est pas mon post - deja gere par l'app
-        }
-      }
-    }catch(e){}
-  },10000);
-
-  async function syncAll(){ await syncUp(); await syncDown(); }
-  setInterval(syncAll,5000); setTimeout(syncAll,3000);
-  // Expose pour test
-  window.zbAddRealView=addRealView;
+  setInterval(syncUp,5000); setTimeout(syncUp,3000);
 })();
