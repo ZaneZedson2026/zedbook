@@ -27,12 +27,13 @@ button{background:linear-gradient(135deg,#FFD700,#FF9D00);color:#1a1000;border:0
 video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:600px}
 .meta{color:#777;font-size:13px}.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .comment{background:#FFF8DC;padding:8px 10px;border-radius:12px;margin-top:6px;font-size:14px}.hidden{display:none}
-.dob{display:flex;gap:8px}.dob select{flex:1}
 .full{position:fixed;inset:0;background:#000;z-index:99;display:flex;align-items:center;justify-content:center}.full img,.full video{max-width:100%;max-height:100%;object-fit:contain}.full span{position:absolute;top:12px;right:18px;color:#fff;font-size:32px;cursor:pointer}
 .setbox{position:fixed;top:60px;right:12px;background:#fff;border-radius:16px;padding:14px;width:250px;box-shadow:0 10px 30px #0005;z-index:50}
 .setbox button{width:100%;margin:6px 0;padding:14px}
 .modal{position:fixed;inset:0;background:#0008;z-index:100;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px 10px}
 .modalBox{background:#fff;width:100%;max-width:480px;border-radius:20px;padding:22px;margin-top:20px;box-shadow:0 10px 40px #0008}
+.phoneRow{display:flex;gap:8px}.phoneRow select{width:175px;flex-shrink:0}
+.passRow{display:flex;gap:8px;align-items:center}.passRow input{flex:1}.eye{width:48px;flex-shrink:0;background:#f0f0f0;color:#111}
 .qg{background:#0f0f0f;min-height:100vh;color:#fff;padding:14px}
 .qg .card{color:#111}
 .qgDept{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
@@ -51,11 +52,10 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 <button class="ghost" onclick="logout()">🚪 Déconnexion</button>
 <button class="ghost" onclick="toggleSettings()">Fermer</button>
 </div>
-
 <div id="authBox" class="auth">
 <div class="logo">Z</div><h2 style="text-align:center;margin:4px 0">Bienvenue sur <span class="gold">Zedbook</span></h2><p style="text-align:center;color:#777;margin:0 0 10px">Connecte-toi pour continuer</p>
 <input id="email" placeholder="Adresse e-mail" type="email">
-<input id="pass" placeholder="Mot de passe" type="password">
+<div class="passRow"><input id="pass" placeholder="Mot de passe" type="password"><button type="button" class="eye" onclick="togglePass('pass')">👁️</button></div>
 <button style="width:100%;padding:15px;font-size:16px" onclick="loginAction()">Continuer</button>
 <button type="button" style="width:100%;margin-top:10px;padding:14px;background:#fff;border:2px solid #FFD700;color:#B8860B" onclick="openSignup()">Créer un compte Zedbook</button>
 <button type="button" class="ghost" style="width:100%;margin-top:10px;padding:14px;color:#B8860B" onclick="showForgot()">Mot de passe oublié ?</button>
@@ -65,14 +65,13 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 <input id="fEmail" placeholder="Ton e-mail" type="email">
 <button style="width:100%" onclick="sendCode()">Envoyer le code par e-mail (10 min)</button>
 <div id="codeBox" class="hidden">
-<input id="otp" placeholder="Code à 6 chiffres reçu par e-mail">
+<input id="otp" placeholder="Code à 6 chiffres reçu par e-mail" inputmode="numeric">
 <input id="newPass" placeholder="Nouveau mot de passe" type="password">
 <input id="newPass2" placeholder="Confirme le nouveau mot de passe" type="password">
 <button style="width:100%" onclick="resetPass()">Changer mon mot de passe</button>
 </div><p id="forgotMsg" style="color:green;text-align:center"></p>
 </div>
 </div>
-
 <div id="signupModal" class="modal hidden">
 <div class="modalBox">
 <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Créer un compte <span class="gold">Zedbook</span></h2><button class="ghost" onclick="closeSignup()">✕</button></div>
@@ -80,27 +79,254 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 <input id="sNom" placeholder="Nom">
 <input id="sPrenom" placeholder="Prénoms">
 <p style="margin:8px 0 2px;font-weight:bold;font-size:14px">Date de naissance</p>
-<div class="dob">
-<select id="dobDay"><option value="">Jour</option></select>
-<select id="dobMonth"><option value="">Mois</option></select>
-<select id="dobYear"><option value="">Année</option></select>
+<input id="sDOB" type="date" min="1900-01-01" max="2013-12-31">
+<p style="margin:8px 0 2px;font-weight:bold;font-size:14px">Téléphone - Code pays + Pays</p>
+<div class="phoneRow">
+<select id="sCode">
+<option value="+225" selected>🇨🇮 +225 - Côte d'Ivoire</option>
+<option value="+93">🇦🇫 +93 - Afghanistan</option>
+<option value="+355">🇦🇱 +355 - Albanie</option>
+<option value="+213">🇩🇿 +213 - Algérie</option>
+<option value="+376">🇦🇩 +376 - Andorre</option>
+<option value="+244">🇦🇴 +244 - Angola</option>
+<option value="+1264">🇦🇮 +1264 - Anguilla</option>
+<option value="+1268">🇦🇬 +1268 - Antigua-et-Barbuda</option>
+<option value="+54">🇦🇷 +54 - Argentine</option>
+<option value="+374">🇦🇲 +374 - Arménie</option>
+<option value="+297">🇦🇼 +297 - Aruba</option>
+<option value="+61">🇦🇺 +61 - Australie</option>
+<option value="+43">🇦🇹 +43 - Autriche</option>
+<option value="+994">🇦🇿 +994 - Azerbaïdjan</option>
+<option value="+1242">🇧🇸 +1242 - Bahamas</option>
+<option value="+973">🇧🇭 +973 - Bahreïn</option>
+<option value="+880">🇧🇩 +880 - Bangladesh</option>
+<option value="+1246">🇧🇧 +1246 - Barbade</option>
+<option value="+375">🇧🇾 +375 - Biélorussie</option>
+<option value="+32">🇧🇪 +32 - Belgique</option>
+<option value="+501">🇧🇿 +501 - Belize</option>
+<option value="+229">🇧🇯 +229 - Bénin</option>
+<option value="+1441">🇧🇲 +1441 - Bermudes</option>
+<option value="+975">🇧🇹 +975 - Bhoutan</option>
+<option value="+591">🇧🇴 +591 - Bolivie</option>
+<option value="+599">🇧🇶 +599 - Bonaire</option>
+<option value="+387">🇧🇦 +387 - Bosnie-Herzégovine</option>
+<option value="+267">🇧🇼 +267 - Botswana</option>
+<option value="+55">🇧🇷 +55 - Brésil</option>
+<option value="+673">🇧🇳 +673 - Brunei</option>
+<option value="+359">🇧🇬 +359 - Bulgarie</option>
+<option value="+226">🇧🇫 +226 - Burkina Faso</option>
+<option value="+257">🇧🇮 +257 - Burundi</option>
+<option value="+855">🇰🇭 +855 - Cambodge</option>
+<option value="+237">🇨🇲 +237 - Cameroun</option>
+<option value="+1">🇨🇦 +1 - Canada</option>
+<option value="+238">🇨🇻 +238 - Cap-Vert</option>
+<option value="+1345">🇰🇾 +1345 - Îles Caïmans</option>
+<option value="+236">🇨🇫 +236 - République Centrafricaine</option>
+<option value="+56">🇨🇱 +56 - Chili</option>
+<option value="+86">🇨🇳 +86 - Chine</option>
+<option value="+57">🇨🇴 +57 - Colombie</option>
+<option value="+269">🇰🇲 +269 - Comores</option>
+<option value="+242">🇨🇬 +242 - Congo</option>
+<option value="+243">🇨🇩 +243 - Congo RDC</option>
+<option value="+682">🇨🇰 +682 - Îles Cook</option>
+<option value="+82">🇰🇷 +82 - Corée du Sud</option>
+<option value="+850">🇰🇵 +850 - Corée du Nord</option>
+<option value="+506">🇨🇷 +506 - Costa Rica</option>
+<option value="+385">🇭🇷 +385 - Croatie</option>
+<option value="+53">🇨🇺 +53 - Cuba</option>
+<option value="+599">🇨🇼 +599 - Curaçao</option>
+<option value="+357">🇨🇾 +357 - Chypre</option>
+<option value="+420">🇨🇿 +420 - Tchéquie</option>
+<option value="+45">🇩🇰 +45 - Danemark</option>
+<option value="+253">🇩🇯 +253 - Djibouti</option>
+<option value="+1767">🇩🇲 +1767 - Dominique</option>
+<option value="+1809">🇩🇴 +1809 - République Dominicaine</option>
+<option value="+593">🇪🇨 +593 - Équateur</option>
+<option value="+20">🇪🇬 +20 - Égypte</option>
+<option value="+503">🇸🇻 +503 - El Salvador</option>
+<option value="+971">🇦🇪 +971 - Émirats Arabes Unis</option>
+<option value="+291">🇪🇷 +291 - Érythrée</option>
+<option value="+34">🇪🇸 +34 - Espagne</option>
+<option value="+268">🇸🇿 +268 - Eswatini</option>
+<option value="+372">🇪🇪 +372 - Estonie</option>
+<option value="+251">🇪🇹 +251 - Éthiopie</option>
+<option value="+679">🇫🇯 +679 - Fidji</option>
+<option value="+358">🇫🇮 +358 - Finlande</option>
+<option value="+33">🇫🇷 +33 - France</option>
+<option value="+241">🇬🇦 +241 - Gabon</option>
+<option value="+220">🇬🇲 +220 - Gambie</option>
+<option value="+995">🇬🇪 +995 - Géorgie</option>
+<option value="+49">🇩🇪 +49 - Allemagne</option>
+<option value="+233">🇬🇭 +233 - Ghana</option>
+<option value="+350">🇬🇮 +350 - Gibraltar</option>
+<option value="+30">🇬🇷 +30 - Grèce</option>
+<option value="+299">🇬🇱 +299 - Groenland</option>
+<option value="+1473">🇬🇩 +1473 - Grenade</option>
+<option value="+590">🇬🇵 +590 - Guadeloupe</option>
+<option value="+1671">🇬🇺 +1671 - Guam</option>
+<option value="+502">🇬🇹 +502 - Guatemala</option>
+<option value="+224">🇬🇳 +224 - Guinée</option>
+<option value="+240">🇬🇶 +240 - Guinée Équatoriale</option>
+<option value="+245">🇬🇼 +245 - Guinée-Bissau</option>
+<option value="+592">🇬🇾 +592 - Guyana</option>
+<option value="+509">🇭🇹 +509 - Haïti</option>
+<option value="+504">🇭🇳 +504 - Honduras</option>
+<option value="+852">🇭🇰 +852 - Hong Kong</option>
+<option value="+36">🇭🇺 +36 - Hongrie</option>
+<option value="+91">🇮🇳 +91 - Inde</option>
+<option value="+62">🇮🇩 +62 - Indonésie</option>
+<option value="+98">🇮🇷 +98 - Iran</option>
+<option value="+964">🇮🇶 +964 - Irak</option>
+<option value="+353">🇮🇪 +353 - Irlande</option>
+<option value="+354">🇮🇸 +354 - Islande</option>
+<option value="+972">🇮🇱 +972 - Israël</option>
+<option value="+39">🇮🇹 +39 - Italie</option>
+<option value="+1876">🇯🇲 +1876 - Jamaïque</option>
+<option value="+81">🇯🇵 +81 - Japon</option>
+<option value="+962">🇯🇴 +962 - Jordanie</option>
+<option value="+7">🇰🇿 +7 - Kazakhstan</option>
+<option value="+254">🇰🇪 +254 - Kenya</option>
+<option value="+996">🇰🇬 +996 - Kirghizistan</option>
+<option value="+686">🇰🇮 +686 - Kiribati</option>
+<option value="+383">🇽🇰 +383 - Kosovo</option>
+<option value="+965">🇰🇼 +965 - Koweït</option>
+<option value="+856">🇱🇦 +856 - Laos</option>
+<option value="+371">🇱🇻 +371 - Lettonie</option>
+<option value="+961">🇱🇧 +961 - Liban</option>
+<option value="+266">🇱🇸 +266 - Lesotho</option>
+<option value="+231">🇱🇷 +231 - Liberia</option>
+<option value="+218">🇱🇾 +218 - Libye</option>
+<option value="+423">🇱🇮 +423 - Liechtenstein</option>
+<option value="+370">🇱🇹 +370 - Lituanie</option>
+<option value="+352">🇱🇺 +352 - Luxembourg</option>
+<option value="+853">🇲🇴 +853 - Macao</option>
+<option value="+389">🇲🇰 +389 - Macédoine du Nord</option>
+<option value="+261">🇲🇬 +261 - Madagascar</option>
+<option value="+60">🇲🇾 +60 - Malaisie</option>
+<option value="+265">🇲🇼 +265 - Malawi</option>
+<option value="+960">🇲🇻 +960 - Maldives</option>
+<option value="+223">🇲🇱 +223 - Mali</option>
+<option value="+356">🇲🇹 +356 - Malte</option>
+<option value="+692">🇲🇭 +692 - Îles Marshall</option>
+<option value="+596">🇲🇶 +596 - Martinique</option>
+<option value="+222">🇲🇷 +222 - Mauritanie</option>
+<option value="+230">🇲🇺 +230 - Maurice</option>
+<option value="+269">🇾🇹 +269 - Mayotte</option>
+<option value="+52">🇲🇽 +52 - Mexique</option>
+<option value="+691">🇫🇲 +691 - Micronésie</option>
+<option value="+373">🇲🇩 +373 - Moldavie</option>
+<option value="+377">🇲🇨 +377 - Monaco</option>
+<option value="+976">🇲🇳 +976 - Mongolie</option>
+<option value="+382">🇲🇪 +382 - Monténégro</option>
+<option value="+1664">🇲🇸 +1664 - Montserrat</option>
+<option value="+212">🇲🇦 +212 - Maroc</option>
+<option value="+258">🇲🇿 +258 - Mozambique</option>
+<option value="+95">🇲🇲 +95 - Myanmar</option>
+<option value="+264">🇳🇦 +264 - Namibie</option>
+<option value="+674">🇳🇷 +674 - Nauru</option>
+<option value="+977">🇳🇵 +977 - Népal</option>
+<option value="+505">🇳🇮 +505 - Nicaragua</option>
+<option value="+227">🇳🇪 +227 - Niger</option>
+<option value="+234">🇳🇬 +234 - Nigeria</option>
+<option value="+683">🇳🇺 +683 - Niue</option>
+<option value="+47">🇳🇴 +47 - Norvège</option>
+<option value="+687">🇳🇨 +687 - Nouvelle-Calédonie</option>
+<option value="+64">🇳🇿 +64 - Nouvelle-Zélande</option>
+<option value="+968">🇴🇲 +968 - Oman</option>
+<option value="+92">🇵🇰 +92 - Pakistan</option>
+<option value="+680">🇵🇼 +680 - Palaos</option>
+<option value="+970">🇵🇸 +970 - Palestine</option>
+<option value="+507">🇵🇦 +507 - Panama</option>
+<option value="+675">🇵🇬 +675 - Papouasie-Nouvelle-Guinée</option>
+<option value="+595">🇵🇾 +595 - Paraguay</option>
+<option value="+31">🇳🇱 +31 - Pays-Bas</option>
+<option value="+51">🇵🇪 +51 - Pérou</option>
+<option value="+63">🇵🇭 +63 - Philippines</option>
+<option value="+48">🇵🇱 +48 - Pologne</option>
+<option value="+689">🇵🇫 +689 - Polynésie Française</option>
+<option value="+1787">🇵🇷 +1787 - Porto Rico</option>
+<option value="+351">🇵🇹 +351 - Portugal</option>
+<option value="+974">🇶🇦 +974 - Qatar</option>
+<option value="+262">🇷🇪 +262 - La Réunion</option>
+<option value="+40">🇷🇴 +40 - Roumanie</option>
+<option value="+7">🇷🇺 +7 - Russie</option>
+<option value="+250">🇷🇼 +250 - Rwanda</option>
+<option value="+590">🇧🇱 +590 - Saint-Barthélemy</option>
+<option value="+1869">🇰🇳 +1869 - Saint-Christophe-et-Niévès</option>
+<option value="+1758">🇱🇨 +1758 - Sainte-Lucie</option>
+<option value="+590">🇲🇫 +590 - Saint-Martin</option>
+<option value="+508">🇵🇲 +508 - Saint-Pierre-et-Miquelon</option>
+<option value="+1784">🇻🇨 +1784 - Saint-Vincent-et-les-Grenadines</option>
+<option value="+685">🇼🇸 +685 - Samoa</option>
+<option value="+685">🇦🇸 +1684 - Samoa Américaines</option>
+<option value="+378">🇸🇲 +378 - Saint-Marin</option>
+<option value="+239">🇸🇹 +239 - Sao Tomé-et-Principe</option>
+<option value="+966">🇸🇦 +966 - Arabie Saoudite</option>
+<option value="+221">🇸🇳 +221 - Sénégal</option>
+<option value="+381">🇷🇸 +381 - Serbie</option>
+<option value="+248">🇸🇨 +248 - Seychelles</option>
+<option value="+232">🇸🇱 +232 - Sierra Leone</option>
+<option value="+65">🇸🇬 +65 - Singapour</option>
+<option value="+1721">🇸🇽 +1721 - Saint-Martin Néerlandais</option>
+<option value="+421">🇸🇰 +421 - Slovaquie</option>
+<option value="+386">🇸🇮 +386 - Slovénie</option>
+<option value="+677">🇸🇧 +677 - Îles Salomon</option>
+<option value="+252">🇸🇴 +252 - Somalie</option>
+<option value="+27">🇿🇦 +27 - Afrique du Sud</option>
+<option value="+211">🇸🇸 +211 - Soudan du Sud</option>
+<option value="+249">🇸🇩 +249 - Soudan</option>
+<option value="+94">🇱🇰 +94 - Sri Lanka</option>
+<option value="+46">🇸🇪 +46 - Suède</option>
+<option value="+41">🇨🇭 +41 - Suisse</option>
+<option value="+597">🇸🇷 +597 - Suriname</option>
+<option value="+963">🇸🇾 +963 - Syrie</option>
+<option value="+886">🇹🇼 +886 - Taïwan</option>
+<option value="+992">🇹🇯 +992 - Tadjikistan</option>
+<option value="+255">🇹🇿 +255 - Tanzanie</option>
+<option value="+235">🇹🇩 +235 - Tchad</option>
+<option value="+66">🇹🇭 +66 - Thaïlande</option>
+<option value="+670">🇹🇱 +670 - Timor-Leste</option>
+<option value="+228">🇹🇬 +228 - Togo</option>
+<option value="+690">🇹🇰 +690 - Tokelau</option>
+<option value="+676">🇹🇴 +676 - Tonga</option>
+<option value="+1868">🇹🇹 +1868 - Trinité-et-Tobago</option>
+<option value="+216">🇹🇳 +216 - Tunisie</option>
+<option value="+90">🇹🇷 +90 - Turquie</option>
+<option value="+993">🇹🇲 +993 - Turkménistan</option>
+<option value="+1649">🇹🇨 +1649 - Îles Turques-et-Caïques</option>
+<option value="+688">🇹🇻 +688 - Tuvalu</option>
+<option value="+256">🇺🇬 +256 - Ouganda</option>
+<option value="+380">🇺🇦 +380 - Ukraine</option>
+<option value="+598">🇺🇾 +598 - Uruguay</option>
+<option value="+1">🇺🇸 +1 - États-Unis</option>
+<option value="+998">🇺🇿 +998 - Ouzbékistan</option>
+<option value="+678">🇻🇺 +678 - Vanuatu</option>
+<option value="+379">🇻🇦 +379 - Vatican</option>
+<option value="+58">🇻🇪 +58 - Venezuela</option>
+<option value="+84">🇻🇳 +84 - Vietnam</option>
+<option value="+1284">🇻🇬 +1284 - Îles Vierges Britanniques</option>
+<option value="+1340">🇻🇮 +1340 - Îles Vierges Américaines</option>
+<option value="+681">🇼🇫 +681 - Wallis-et-Futuna</option>
+<option value="+967">🇾🇪 +967 - Yémen</option>
+<option value="+260">🇿🇲 +260 - Zambie</option>
+<option value="+263">🇿🇼 +263 - Zimbabwe</option>
+</select>
+<input id="sPhone" placeholder="Numéro de téléphone" inputmode="tel">
 </div>
 <input id="sEmail" placeholder="Adresse e-mail" type="email">
-<input id="sPass" placeholder="Créer un mot de passe" type="password">
-<input id="sPass2" placeholder="Confirme ton mot de passe" type="password">
+<div class="passRow"><input id="sPass" placeholder="Créer un mot de passe" type="password"><button type="button" class="eye" onclick="togglePass('sPass')">👁️</button></div>
+<div class="passRow"><input id="sPass2" placeholder="Confirme ton mot de passe" type="password"><button type="button" class="eye" onclick="togglePass('sPass2')">👁️</button></div>
 <button style="width:100%;padding:15px;font-size:16px" onclick="signupAction()">Créer mon compte</button>
 <p id="signupMsg" style="text-align:center"></p>
 <button class="ghost" style="width:100%;margin-top:8px" onclick="closeSignup()">Retour à la connexion</button>
 </div>
 </div>
-
 <div id="app" class="hidden">
 <div class="card"><div style="display:flex;gap:10px"><div class="avatar" id="myAvatar">Z</div><textarea id="content" placeholder="Quoi de neuf ?" rows="2"></textarea></div>
 <input type="file" id="file" accept="image/*,video/*"><button style="width:100%" onclick="publish()">Publier</button><p id="pubMsg"></p></div>
 <div id="feed"></div></div>
 <div id="fullBox" class="hidden"></div>
 </div>
-
 <div id="bossSite" class="qg hidden">
 <div style="display:flex;justify-content:space-between;align-items:center"><h2>👑 BUREAU PATRON - <span class="gold">CŒUR DE ZEDBOOK</span></h2><button class="ghost" onclick="exitBoss()">Quitter QG</button></div>
 <p style="color:#FFD700">Lien secret actif - Toi seul tu vois ceci. Ne partage jamais.</p>
@@ -121,7 +347,6 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 </div>
 <div id="deptBox"></div>
 </div>
-
 <script>
 const SUPABASE_URL="https://cifypzoizqqzediyaduy.supabase.co";
 const SUPABASE_KEY="sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
@@ -134,15 +359,16 @@ function isBoss(){
   return false;
 }
 function exitBoss(){window.location.href=window.location.origin+window.location.pathname;}
+function togglePass(id){const el=document.getElementById(id); el.type=el.type==='password'?'text':'password';}
 function showDept(name){
   const box=document.getElementById('deptBox');
   if(name==='users'){box.innerHTML='<div class="card"><h3>👥 Utilisateurs</h3><div id="bossUsers">Chargement...</div></div>';loadBossUsers();}
   if(name==='posts'){box.innerHTML='<div class="card"><h3>📝 Publications - Tu peux supprimer</h3><div id="bossPosts">Chargement...</div></div>';loadBossPosts();}
-  if(name==='support'){box.innerHTML='<div class="card"><h3>💬 Support Client</h3><p>Les clients t\'écrivent sur WhatsApp +225 07 48 07 19 24.</p></div>';}
-  if(name==='modo'){box.innerHTML='<div class="card"><h3>🛡️ Modération</h3><p>Vérifie les publications dans Publications. Si une publication est mauvaise, supprime-la.</p><button onclick="showDept(\'posts\')">Voir Publications à modérer</button></div>';}
-  if(name==='secu'){box.innerHTML='<div class="card"><h3>🔒 Sécurité</h3><p>Lien secret : <b>?boss=zedbook-2026-secret</b> + secours <b>#patron-ZANA2026</b></p><p>Clé publique dans le site : OK. Clé service_role : JAMAIS dans GitHub, seulement dans Supabase.</p></div>';}
+  if(name==='support'){box.innerHTML='<div class="card"><h3>💬 Support Client</h3><p>Messages et demandes des utilisateurs, à traiter par le département Support.</p></div>';}
+  if(name==='modo'){box.innerHTML='<div class="card"><h3>🛡️ Modération</h3><button onclick="showDept(\'posts\')">Voir Publications à modérer</button></div>';}
+  if(name==='secu'){box.innerHTML='<div class="card"><h3>🔒 Sécurité</h3><p>Lien secret : <b>?boss=zedbook-2026-secret</b> + secours <b>#patron-ZANA2026</b></p><p>Clé service_role : JAMAIS dans GitHub.</p></div>';}
   if(name==='contenu'){box.innerHTML='<div class="card"><h3>🎬 Contenu / Vidéos</h3><button onclick="showDept(\'posts\')">Voir Contenu</button></div>';}
-  if(name==='employes'){box.innerHTML='<div class="card"><h3>💼 Employés - Bientôt</h3><p>Plus tard, tu pourras employer des gens. Chacun aura son département.</p><p>Employés actuels : <b>1 - Toi, le Patron</b></p></div>';}
+  if(name==='employes'){box.innerHTML='<div class="card"><h3>💼 Employés - Bientôt</h3><p>Employés actuels : <b>1 - Toi, le Patron</b></p></div>';}
 }
 async function loadBossUsers(){
   const {data}=await sb.from('posts').select('author_name').limit(100);
@@ -163,21 +389,11 @@ async function loadBossStats(){
   document.getElementById('stComments').innerText=(c||[]).length;
   document.getElementById('stLikes').innerText=(l||[]).length;
 }
-function fillDOB(){
-  const d=document.getElementById('dobDay'),m=document.getElementById('dobMonth'),y=document.getElementById('dobYear');
-  if(d.options.length>1) return;
-  for(let i=1;i<=31;i++) d.innerHTML+=`<option value="${i}">${i}</option>`;
-  const months=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
-  months.forEach((n,i)=> m.innerHTML+=`<option value="${i+1}">${n}</option>`);
-  const now=new Date().getFullYear();
-  for(let i=now;i>=now-100;i--) y.innerHTML+=`<option value="${i}">${i}</option>`;
-}
-fillDOB();
 function toggleSettings(){document.getElementById('settingsBox').classList.toggle('hidden');}
-function openSignup(){document.getElementById('signupModal').classList.remove('hidden');document.getElementById('signupMsg').innerText='';document.getElementById('signupMsg').style.color='red';}
+function openSignup(){document.getElementById('signupModal').classList.remove('hidden');document.getElementById('signupMsg').innerText='';}
 function closeSignup(){document.getElementById('signupModal').classList.add('hidden');}
 function showForgot(){document.getElementById('forgotBox').classList.toggle('hidden');}
-function calcAge(y,m,d){const today=new Date(),birth=new Date(y,m-1,d);let age=today.getFullYear()-birth.getFullYear();const md=today.getMonth()-birth.getMonth();if(md<0||(md==0&&today.getDate()<birth.getDate())) age--;return age;}
+function calcAgeFromDate(dateStr){const today=new Date(),birth=new Date(dateStr);let age=today.getFullYear()-birth.getFullYear();const md=today.getMonth()-birth.getMonth();if(md<0||(md==0&&today.getDate()<birth.getDate())) age--;return age;}
 async function loginAction(){
   const email=document.getElementById('email').value.trim(),pass=document.getElementById('pass').value;
   document.getElementById('authMsg').innerText='';
@@ -189,16 +405,19 @@ async function loginAction(){
 async function signupAction(){
   const nom=document.getElementById('sNom').value.trim(),prenom=document.getElementById('sPrenom').value.trim();
   const email=document.getElementById('sEmail').value.trim(),pass=document.getElementById('sPass').value,pass2=document.getElementById('sPass2').value;
-  const d=document.getElementById('dobDay').value,m=document.getElementById('dobMonth').value,y=document.getElementById('dobYear').value;
+  const dob=document.getElementById('sDOB').value;
+  const code=document.getElementById('sCode').value,phone=document.getElementById('sPhone').value.trim();
   const msg=document.getElementById('signupMsg');
   if(!nom||!prenom){msg.style.color='red';msg.innerText='Mets ton Nom et tes Prénoms';return;}
-  if(!d||!m||!y){msg.style.color='red';msg.innerText='Choisis ta date de naissance : jour, mois, année';return;}
-  if(calcAge(y,m,d)<13){msg.style.color='red';msg.innerText='Il faut avoir au moins 13 ans pour créer un compte';return;}
+  if(!dob){msg.style.color='red';msg.innerText='Choisis ta date de naissance dans le calendrier';return;}
+  if(calcAgeFromDate(dob)<13){msg.style.color='red';msg.innerText='Il faut avoir au moins 13 ans pour créer un compte';return;}
+  if(!phone){msg.style.color='red';msg.innerText='Mets ton numéro de téléphone';return;}
+  if(!email){msg.style.color='red';msg.innerText='Mets ton adresse e-mail';return;}
   if(pass!==pass2){msg.style.color='red';msg.innerText='Les mots de passe ne correspondent pas';return;}
   if(pass.length<6){msg.style.color='red';msg.innerText='Mot de passe minimum 6 caractères';return;}
   const fullName=prenom+' '+nom;
-  const birthdate=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-  const r=await sb.auth.signUp({email,password:pass,options:{data:{full_name:fullName,birthdate:birthdate}}});
+  const fullPhone=code+' '+phone;
+  const r=await sb.auth.signUp({email,password:pass,options:{data:[STRIPPED]
   if(r.error){msg.style.color='red';msg.innerText=r.error.message;return;}
   msg.style.color='green';
   msg.innerText='Votre compte a été créé avec succès. Vérifier votre boîte mail pour la confirmation.';
