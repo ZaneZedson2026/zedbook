@@ -370,3 +370,42 @@
   }
   setInterval(sync,5000); setTimeout(sync,3000);
 })();
+// FIX STORIES - ENVOI
+(function(){
+  var U="https://cifypzoizqqzediyaduy.supabase.co";
+  var K="sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
+  var H={"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json","Prefer":"return=minimal"};
+  function monNom(){ try{ var u=JSON.parse(localStorage.getItem('zb_user')||'{}'); return u.name||u.username||'BOSS'; }catch(e){ return 'BOSS'; } }
+  async function lireStoriesDB(){
+    return new Promise(function(res){
+      try{
+        var req=indexedDB.open('ZEDBOOK_DB',1);
+        req.onsuccess=function(){
+          var db=req.result;
+          if(!db.objectStoreNames.contains('stories')){ res([]); return; }
+          var q=db.transaction('stories','readonly').objectStore('stories').getAll();
+          q.onsuccess=function(){ res(q.result||[]); };
+          q.onerror=function(){ res([]); };
+        };
+        req.onerror=function(){ res([]); };
+      }catch(e){ res([]); }
+    });
+  }
+  async function syncStories(){
+    var all=await lireStoriesDB();
+    // aussi les stories en localStorage
+    try{ var ls=JSON.parse(localStorage.getItem('zb_stories')||'[]'); if(Array.isArray(ls)) all=all.concat(ls); }catch(e){}
+    var envoyes=JSON.parse(localStorage.getItem('zb_stories_envoye')||'[]');
+    for(var i=0;i<all.length;i++){
+      var s=all[i]; if(!s) continue;
+      var sid=String(s.id||s.createdAt||s.time||i);
+      if(envoyes.indexOf(sid)!==-1) continue;
+      var txt=s.text||s.content||s.caption||"";
+      try{
+        var r=await fetch(U+"/rest/v1/stories",{method:"POST",headers:H,body:JSON.stringify({author_name:s.name||monNom(),content:txt,image_url:"",visibility:"public"})});
+        if(r.ok){ envoyes.push(sid); localStorage.setItem('zb_stories_envoye',JSON.stringify(envoyes)); }
+      }catch(e){}
+    }
+  }
+  setInterval(syncStories,5000); setTimeout(syncStories,3000);
+})();
