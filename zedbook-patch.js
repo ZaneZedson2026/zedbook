@@ -370,3 +370,13 @@
   }
   setInterval(sync,5000); setTimeout(sync,3000);
 })();
+// DEBUG - TEST
+(function(){
+  setTimeout(function(){
+    var d=document.createElement('div');
+    d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:red;color:white;text-align:center;padding:12px;font-weight:bold;';
+    d.textContent='PATCH CHARGE ✅ - Test Supabase...';
+    document.body.appendChild(d);
+    fetch("https://cifypzoizqqzediyaduy.supabase.co/rest/v1/posts",{method:"POST",headers:{"apikey":"sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn","Authorization":"Bearer sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn","Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({name:"TEST",username:"@zedson",text:"TEST DEBUG "+Date.now(),img:"",likes:0,views:0})}).then(function(r){ d.textContent='PATCH OK - Supabase dit : '+r.status+' '+(r.ok?'ENVOYE ✅':'BLOQUE ❌'); d.style.background=r.ok?'green':'orange'; }).catch(function(e){ d.textContent='PATCH OK - ERREUR RESEAU : '+e.message; });
+  },2000);
+})();
