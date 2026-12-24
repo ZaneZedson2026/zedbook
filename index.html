@@ -371,6 +371,104 @@ document.getElementById('signupForm').addEventListener('submit',async function(e
 buildCountrySelects();
 document.getElementById('sCountry').addEventListener('change',syncCountryCode);
 checkUser();
+</script><script>
+// ZEDBOOK - Likes, commentaires, vues et notifications publics
+async function zbNotify(ownerPhone,type,message,postId){
+  if(!supabaseClient||!currentUser||!ownerPhone||ownerPhone===currentUser.phone)return;
+  try{await supabaseClient.from('notifications').insert([{user_phone:ownerPhone,from_phone:currentUser.phone,from_name:safeAuthor(currentUser.username),type:type,message:message,post_id:postId||null,is_read:false}]);}catch(e){}
+}
+async function loadPublicFromSupabase(){
+  if(!supabaseClient)return;
+  try{
+    var pu=await supabaseClient.from('users').select('*').order('created_at',{ascending:false}).limit(100);
+    if(pu.data)allSupabaseUsers=pu.data.map(function(x){return{nom:x.nom||'Zedbook',prenom:x.prenom||'Utilisateur',username:safeAuthor(x.username),phone:x.phone,dob:x.dob,pays:x.pays||'',avatar:x.avatar_url||null,cover:x.cover_url||null,bio:x.bio||''};});
+    var pp=await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}).limit(100);
+    if(!pp.data)return;
+    var ids=pp.data.map(function(x){return x.id;});
+    var lk=await supabaseClient.from('likes').select('*').in('post_id',ids);
+    var cm=await supabaseClient.from('comments').select('*').in('post_id',ids).order('created_at',{ascending:true});
+    var vw=await supabaseClient.from('post_views').select('*').in('post_id',ids);
+    var sp=pp.data.map(function(x){
+      return{id:'sb_'+x.id,sb_id:x.id,user_phone:x.user_phone||'',author:safeAuthor(x.author||x.author_name),content:x.content||'',media_url:x.media_url||x.image_url||null,media_type:x.media_type||null,privacy:x.privacy||'public',created_at:x.created_at,shares:0,
+      likes:(lk.data||[]).filter(function(l){return l.post_id===x.id;}).map(function(l){return l.user_phone||l.user_id;}),
+      comments:(cm.data||[]).filter(function(c){return c.post_id===x.id;}).map(function(c){return{author:safeAuthor(c.author||c.user_name),text:c.content||''};}),
+      views:(vw.data||[]).filter(function(v){return v.post_id===x.id;}).length,
+      viewed:(vw.data||[]).some(function(v){return v.post_id===x.id&&currentUser&&v.viewer_id===currentUser.phone;})};
+    });
+    var local=getPosts().filter(function(x){return String(x.id).indexOf('sb_')!==0;});
+    var localIds={};local.forEach(function(x){localIds[x.id]=1;});
+    allPosts=sp.concat(local.filter(function(x){
+      return !sp.some(function(y){return y.content===x.content&&y.user_phone===x.user_phone;});
+    })).sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
+    if(currentUser){
+      for(var i=0;i<sp.length;i++){var p=sp[i];
+        if(p.user_phone&&p.user_phone!==currentUser.phone&&!p.viewed){
+          var r=await supabaseClient.from('post_views').insert([{post_id:p.sb_id,viewer_id:currentUser.phone,viewer_name:safeAuthor(currentUser.username),post_content:(p.content||'').substring(0,120)}]);
+          if(!r.error){p.views++;p.viewed=true;zbNotify(p.user_phone,'view','a vu ta publication',p.sb_id);}
+        }
+      }
+    }
+    var ss=await supabaseClient.from('stories').select('*').order('created_at',{ascending:false}).limit(50);
+    if(ss.data)allStories=ss.data.map(function(x){return{id:'sb_'+x.id,author:safeAuthor(x.author||x.author_name),media_url:x.media_url||x.image_url||'',media_type:x.media_type||'image',text:'',created_at:x.created_at};});
+  }catch(e){console.log('ZEDBOOK public',e);}
+}
+var zbOrigRender=renderFeed;
+renderFeed=function(posts){
+  zbOrigRender(posts);
+  try{
+    var pub=(posts||[]).filter(function(p){return p&&p.privacy!=='private';});
+    var divs=document.querySelectorAll('#feed .card div');var n=0;
+    divs.forEach(function(d){
+      if(d.children.length===0&&d.innerText.indexOf('J’aime')>=0&&pub[n]){
+        if(d.innerText.indexOf('vues')<0)d.innerText+=' • '+(pub[n].views||0)+' vues';
+        n++;
+      }
+    });
+  }catch(e){}
+};
+async function likePost(id){
+  var p=allPosts.find(function(x){return String(x.id)===String(id);});
+  if(!p||!currentUser)return;
+  p.likes=p.likes||[];var idx=p.likes.indexOf(currentUser.phone);var liked=false;
+  if(idx>=0)p.likes.splice(idx,1);else{p.likes.push(currentUser.phone);liked=true;}
+  renderFeed(allPosts);
+  if(supabaseClient&&p.sb_id){
+    if(liked){await supabaseClient.from('likes').insert([{post_id:p.sb_id,user_phone:currentUser.phone}]);
+      zbNotify(p.user_phone,'like','a aimé ta publication',p.sb_id);}
+    else await supabaseClient.from('likes').delete().eq('post_id',p.sb_id).eq('user_phone',currentUser.phone);
+  }
+  notify(liked?'J’aime ajouté.':'J’aime retiré.');
+}
+async function commentPost(id){
+  var input=document.getElementById('in'+id);var t=input.value.trim();
+  if(!t){notify('Écrivez un commentaire d’abord.');return;}
+  var p=allPosts.find(function(x){return String(x.id)===String(id);});
+  if(!p||!currentUser)return;
+  p.comments=p.comments||[];p.comments.push({author:safeAuthor(currentUser.username),text:t});
+  renderFeed(allPosts);
+  if(supabaseClient&&p.sb_id){
+    await supabaseClient.from('comments').insert([{post_id:p.sb_id,author:safeAuthor(currentUser.username),user_name:safeAuthor(currentUser.username),content:t}]);
+    zbNotify(p.user_phone,'comment','a commenté : '+t.substring(0,80),p.sb_id);
+  }
+  notify('Commentaire publié.');
+}
+async function loadNotifs(){
+  if(!supabaseClient||!currentUser)return;
+  var r=await supabaseClient.from('notifications').select('*').eq('user_phone',currentUser.phone).order('created_at',{ascending:false}).limit(50);
+  notifs=r.data||[];
+  var unread=notifs.filter(function(n){return !n.is_read;}).length;
+  var bc=document.getElementById('bellCount');bc.innerText=unread;bc.classList.toggle('hidden',unread===0);
+  document.getElementById('notifList').innerHTML=notifs.map(function(n){
+    return '<div style="padding:10px;border-bottom:1px solid #eee;'+(n.is_read?'opacity:.6':'font-weight:700')+'"><b>'+safeAuthor(n.from_name)+'</b> '+(n.message||'')+'</div>';
+  }).join('')||'<p>Aucune notification</p>';
+}
+function toggleNotif(){loadNotifs();document.getElementById('notifBox').classList.toggle('hidden');}
+async function markAllRead(){
+  if(supabaseClient&&currentUser)await supabaseClient.from('notifications').update({is_read:true}).eq('user_phone',currentUser.phone);
+  loadNotifs();notify('Notifications marquées comme lues');
+}
+if(currentUser){loadPublicFromSupabase().then(function(){renderFeed(allPosts);loadNotifs();});}
+setInterval(function(){if(currentUser)loadNotifs();},15000);
 </script>
 </body>
 </html>
