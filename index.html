@@ -50,11 +50,11 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 <div id="settingsBox" class="setbox hidden"><h3 style="margin:0 0 8px">⚙️ Paramètres</h3><button onclick="setupPush();toggleSettings()">🔔 Activer les notifications</button><button class="ghost" onclick="logout()">🚪 Déconnexion</button><button class="ghost" onclick="toggleSettings()">Fermer</button></div>
 <div id="authBox" class="auth">
 <div class="logo">Z</div><h2 style="text-align:center;margin:4px 0">Bienvenue sur <span class="gold">Zedbook</span></h2><p style="text-align:center;color:#777;margin:0 0 10px">Connecte-toi pour continuer</p>
-<form id="loginForm" novalidate><input id="email" placeholder="Adresse e-mail" type="email"><div class="passRow"><input id="pass" placeholder="Mot de passe" type="password"><button type="button" class="eye" onclick="var e=document.getElementById('pass');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div><button type="submit" style="width:100%;padding:15px;font-size:16px">Continuer</button></form>
+<form id="loginForm" novalidate autocomplete="off"><input type="text" style="display:none" autocomplete="username"><input type="password" style="display:none" autocomplete="new-password"><input id="email" name="zedbook-login-email" placeholder="Adresse e-mail" type="email" autocomplete="off"><div class="passRow"><input id="pass" name="zedbook-login-pass" placeholder="Mot de passe" type="password" autocomplete="new-password"><button type="button" class="eye" onclick="var e=document.getElementById('pass');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div><button type="submit" style="width:100%;padding:15px;font-size:16px">Continuer</button></form>
 <button type="button" style="width:100%;margin-top:10px;padding:14px;background:#fff;border:2px solid #FFD700;color:#B8860B" onclick="openSignup()">Créer un compte Zedbook</button>
 <button type="button" class="ghost" style="width:100%;margin-top:10px;padding:14px;color:#B8860B" onclick="showForgot()">Mot de passe oublié ?</button>
 <p id="authMsg" style="color:red;text-align:center"></p>
-<div id="forgotBox" class="hidden" style="border-top:1px solid #eee;margin-top:12px;padding-top:12px"><h3>Mot de passe oublié</h3><input id="fEmail" placeholder="Ton e-mail" type="email"><button style="width:100%" onclick="sendCode()">Envoyer le code par e-mail (10 min)</button><div id="codeBox" class="hidden"><input id="otp" placeholder="Code à 6 chiffres" inputmode="numeric"><input id="newPass" placeholder="Nouveau mot de passe" type="password"><input id="newPass2" placeholder="Confirme le nouveau mot de passe" type="password"><button style="width:100%" onclick="resetPass()">Changer mon mot de passe</button></div><p id="forgotMsg" style="color:green;text-align:center"></p></div>
+<div id="forgotBox" class="hidden" style="border-top:1px solid #eee;margin-top:12px;padding-top:12px"><h3>Mot de passe oublié</h3><input id="fEmail" placeholder="Ton e-mail" type="email" autocomplete="off"><button style="width:100%" onclick="sendCode()">Envoyer le code par e-mail (10 min)</button><div id="codeBox" class="hidden"><input id="otp" placeholder="Code à 6 chiffres" inputmode="numeric" autocomplete="off"><input id="newPass" placeholder="Nouveau mot de passe" type="password" autocomplete="new-password"><input id="newPass2" placeholder="Confirme le nouveau mot de passe" type="password" autocomplete="new-password"><button style="width:100%" onclick="resetPass()">Changer mon mot de passe</button></div><p id="forgotMsg" style="color:green;text-align:center"></p></div>
 </div>
 <div id="app" class="hidden">
 <div class="card"><div style="display:flex;gap:10px"><div class="avatar" id="myAvatar">Z</div><textarea id="content" placeholder="Quoi de neuf ?" rows="2"></textarea></div>
@@ -65,14 +65,15 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 <div id="signupModal" class="wall hidden">
 <div class="wallTop"><h2 style="margin:0">Créer un compte <span class="gold">Zedbook</span></h2><p style="color:#777;margin:6px 0 0">Remplis tes informations pour créer ton compte</p><p id="signupMsgTop" class="topMsg"></p></div>
 <div class="wallBody"><div class="wallBox">
-<form id="signupForm" novalidate>
-<input id="sNom" placeholder="Nom"><p id="errNom" class="errMsg"></p>
-<input id="sPrenom" placeholder="Prénoms"><p id="errPrenom" class="errMsg"></p>
+<form id="signupForm" novalidate autocomplete="off">
+<input type="text" style="display:none" autocomplete="username" tabindex="-1"><input type="password" style="display:none" autocomplete="new-password" tabindex="-1">
+<input id="sNom" name="zedbook-nom" placeholder="Nom" autocomplete="off"><p id="errNom" class="errMsg"></p>
+<input id="sPrenom" name="zedbook-prenom" placeholder="Prénoms" autocomplete="off"><p id="errPrenom" class="errMsg"></p>
 <p style="margin:8px 0 2px;font-weight:bold;font-size:14px">Date de naissance</p>
-<input id="sDOB" type="date" min="1900-01-01" max="2013-12-31"><p id="errDOB" class="errMsg"></p>
+<input id="sDOB" name="zedbook-dob" type="date" min="1900-01-01" max="2013-12-31" autocomplete="off"><p id="errDOB" class="errMsg"></p>
 <p style="margin:8px 0 2px;font-weight:bold;font-size:14px">Téléphone - Code pays + Pays</p>
 <div class="phoneRow">
-<select id="sCode">
+<select id="sCode" autocomplete="off">
 <option value="+225" selected>🇨🇮 +225 - Côte d'Ivoire</option>
 <option value="+93">🇦🇫 +93 - Afghanistan</option>
 <option value="+355">🇦🇱 +355 - Albanie</option>
@@ -301,11 +302,11 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 <option value="+260">🇿🇲 +260 - Zambie</option>
 <option value="+263">🇿🇼 +263 - Zimbabwe</option>
 </select>
-<input id="sPhone" placeholder="Numéro de téléphone" inputmode="tel">
+<input id="sPhone" name="zedbook-phone" placeholder="Numéro de téléphone" inputmode="tel" autocomplete="off">
 </div><p id="errPhone" class="errMsg"></p>
-<input id="sEmail" placeholder="Adresse e-mail" type="email"><p id="errEmail" class="errMsg"></p>
-<div class="passRow"><input id="sPass" placeholder="Créer un mot de passe" type="password"><button type="button" class="eye" onclick="var e=document.getElementById('sPass');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div><p id="errPass" class="errMsg"></p>
-<div class="passRow"><input id="sPass2" placeholder="Confirme ton mot de passe" type="password"><button type="button" class="eye" onclick="var e=document.getElementById('sPass2');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div><p id="errPass2" class="errMsg"></p>
+<input id="sEmail" name="zedbook-new-email" placeholder="Adresse e-mail" type="email" autocomplete="off"><p id="errEmail" class="errMsg"></p>
+<div class="passRow"><input id="sPass" name="zedbook-new-pass1" placeholder="Créer un mot de passe" type="password" autocomplete="new-password"><button type="button" class="eye" onclick="var e=document.getElementById('sPass');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div><p id="errPass" class="errMsg"></p>
+<div class="passRow"><input id="sPass2" name="zedbook-new-pass2" placeholder="Confirme ton mot de passe" type="password" autocomplete="new-password"><button type="button" class="eye" onclick="var e=document.getElementById('sPass2');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div><p id="errPass2" class="errMsg"></p>
 <button id="btnCreate" type="submit" style="width:100%;padding:15px;font-size:16px">Créer mon compte</button>
 <p id="signupMsg" style="text-align:center"></p>
 </form>
@@ -350,7 +351,7 @@ function closeFull(){document.getElementById('fullBox').classList.add('hidden');
 if(isBoss()){ document.getElementById('normalSite').classList.add('hidden'); document.getElementById('bossSite').classList.remove('hidden'); loadBossStats(); showDept('users'); } else { checkUser(); }
 </script>
 <script>
-// MUR IMMOBILE - MESSAGE EN HAUT VISIBLE + CREER QUI PASSE
+// MUR IMMOBILE - ANTI-GOOGLE + MESSAGE EN HAUT
 (function(){
   function showMsg(txt,color){ var t=document.getElementById('signupMsgTop'), b=document.getElementById('signupMsg'); if(t){ t.innerText=txt; t.style.color=color; } if(b){ b.innerText=txt; b.style.color=color; } }
   var loginForm=document.getElementById('loginForm');
@@ -377,7 +378,7 @@ if(isBoss()){ document.getElementById('normalSite').classList.add('hidden'); doc
     else if(pass!==pass2){ setErr('sPass2','errPass2','Les mots de passe ne correspondent pas'); ok=false; }
     if(!ok){ showMsg('Remplis les champs en rouge','red'); btn.innerText='Créer mon compte'; btn.disabled=false; return; }
     try{
-      var r=await sb.auth.signUp({email:email,password:pass,options:{data:[STRIPPED]
+      var r=await sb.auth.signUp({email:email,password:pass,options:{data:{full_name:prenom+' '+nom,birthdate:dob,phone:code+' '+phone}}});
       btn.disabled=false; btn.innerText='Créer mon compte';
       if(r.error){
         var m=r.error.message||'Erreur';
