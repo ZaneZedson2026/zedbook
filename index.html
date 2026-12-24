@@ -31,7 +31,6 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 .full{position:fixed;inset:0;background:#000;z-index:99;display:flex;align-items:center;justify-content:center}.full img,.full video{max-width:100%;max-height:100%;object-fit:contain}.full span{position:absolute;top:12px;right:18px;color:#fff;font-size:32px;cursor:pointer}
 .setbox{position:fixed;top:60px;right:12px;background:#fff;border-radius:16px;padding:14px;width:250px;box-shadow:0 10px 30px #0005;z-index:50}
 .setbox button{width:100%;margin:6px 0;padding:14px}
-/* MUR IMMOBILE - FIXE, NE BOUGE PAS, S'OUVRE SEUL */
 .wall{position:fixed;inset:0;background:#fff;z-index:300;display:flex;flex-direction:column;overflow:hidden}
 .wallTop{background:#fff;padding:16px 14px 10px;text-align:center;border-bottom:2px solid #FFD700;flex-shrink:0}
 .wallBody{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 14px 30px}
@@ -39,6 +38,7 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 .phoneRow{display:flex;gap:8px}.phoneRow select{width:175px;flex-shrink:0}
 .passRow{display:flex;gap:8px;align-items:center}.passRow input{flex:1}.eye{width:48px;flex-shrink:0;background:#f0f0f0;color:#111}
 .errMsg{color:red;font-size:13px;margin:0 0 6px;min-height:16px}
+.topMsg{font-weight:900;font-size:16px;min-height:22px;margin:8px 0 0}
 .qg{background:#0f0f0f;min-height:100vh;color:#fff;padding:14px}.qg .card{color:#111}
 .qgDept{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.qgDept button{flex:1;min-width:110px}
 .stat{display:flex;gap:10px;flex-wrap:wrap}.stat div{flex:1;min-width:100px;background:#fff;color:#111;border-radius:14px;padding:14px;text-align:center}.stat b{font-size:22px;display:block;color:#B8860B}
@@ -63,7 +63,7 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 <div id="fullBox" class="hidden"></div>
 </div>
 <div id="signupModal" class="wall hidden">
-<div class="wallTop"><h2 style="margin:0">Créer un compte <span class="gold">Zedbook</span></h2><p style="color:#777;margin:6px 0 0">Remplis tes informations pour créer ton compte</p></div>
+<div class="wallTop"><h2 style="margin:0">Créer un compte <span class="gold">Zedbook</span></h2><p style="color:#777;margin:6px 0 0">Remplis tes informations pour créer ton compte</p><p id="signupMsgTop" class="topMsg"></p></div>
 <div class="wallBody"><div class="wallBox">
 <form id="signupForm" novalidate>
 <input id="sNom" placeholder="Nom"><p id="errNom" class="errMsg"></p>
@@ -332,7 +332,7 @@ async function loadBossPosts(){ const {data}=await sb.from('posts').select('*').
 async function deleteBossPost(id){if(!confirm('Supprimer ?')) return; await sb.from('posts').delete().eq('id',id); loadBossPosts(); loadBossStats();}
 async function loadBossStats(){ const {data:p}=await sb.from('posts').select('id'); const {data:c}=await sb.from('comments').select('id'); const {data:l}=await sb.from('likes').select('id'); document.getElementById('stPosts').innerText=(p||[]).length; document.getElementById('stComments').innerText=(c||[]).length; document.getElementById('stLikes').innerText=(l||[]).length; }
 function toggleSettings(){document.getElementById('settingsBox').classList.toggle('hidden');}
-function openSignup(){document.getElementById('signupModal').classList.remove('hidden');document.getElementById('signupMsg').innerText='';document.body.style.overflow='hidden';}
+function openSignup(){document.getElementById('signupModal').classList.remove('hidden');var t=document.getElementById('signupMsgTop'); if(t){t.innerText='';} document.getElementById('signupMsg').innerText='';document.body.style.overflow='hidden';}
 function closeSignup(){document.getElementById('signupModal').classList.add('hidden');document.body.style.overflow='';}
 function showForgot(){document.getElementById('forgotBox').classList.toggle('hidden');}
 function calcAge(d){var t=new Date(),b=new Date(d),a=t.getFullYear()-b.getFullYear(),m=t.getMonth()-b.getMonth(); if(m<0||(m===0&&t.getDate()<b.getDate())) a--; return a;}
@@ -350,15 +350,16 @@ function closeFull(){document.getElementById('fullBox').classList.add('hidden');
 if(isBoss()){ document.getElementById('normalSite').classList.add('hidden'); document.getElementById('bossSite').classList.remove('hidden'); loadBossStats(); showDept('users'); } else { checkUser(); }
 </script>
 <script>
-// MUR IMMOBILE - OEIL DANS BOUTON + CREER SANS SAUT
+// MUR IMMOBILE - MESSAGE EN HAUT VISIBLE + CREER QUI PASSE
 (function(){
+  function showMsg(txt,color){ var t=document.getElementById('signupMsgTop'), b=document.getElementById('signupMsg'); if(t){ t.innerText=txt; t.style.color=color; } if(b){ b.innerText=txt; b.style.color=color; } }
   var loginForm=document.getElementById('loginForm');
   if(loginForm){ loginForm.addEventListener('submit', async function(e){ e.preventDefault(); var email=document.getElementById('email').value.trim(), pass=document.getElementById('pass').value; if(!email||!pass){document.getElementById('authMsg').innerText='Mets ton e-mail et ton mot de passe'; return;} var r=await sb.auth.signInWithPassword({email:email,password:pass}); if(r.error){document.getElementById('authMsg').innerText='Ce compte est invalide. Veuillez créer un compte Zedbook'; return;} checkUser(); }); }
   var form=document.getElementById('signupForm');
   if(!form) return;
   form.addEventListener('submit', async function(e){
     e.preventDefault();
-    var msg=document.getElementById('signupMsg'); msg.style.color='black'; msg.innerText='Création... attends Boss';
+    showMsg('Création... attends Boss','black');
     var btn=document.getElementById('btnCreate'); btn.innerText='Création...'; btn.disabled=true;
     var nom=document.getElementById('sNom').value.trim(), prenom=document.getElementById('sPrenom').value.trim(), dob=document.getElementById('sDOB').value, phone=document.getElementById('sPhone').value.trim(), email=document.getElementById('sEmail').value.trim(), pass=document.getElementById('sPass').value, pass2=document.getElementById('sPass2').value, code=document.getElementById('sCode').value;
     function setErr(inputId,errId,txt){ var inp=document.getElementById(inputId), el=document.getElementById(errId); if(el) el.innerText=txt||''; if(inp){ if(txt) inp.classList.add('err'); else inp.classList.remove('err'); } }
@@ -374,15 +375,18 @@ if(isBoss()){ document.getElementById('normalSite').classList.add('hidden'); doc
     else if(pass.length<6){ setErr('sPass','errPass','Mot de passe minimum 6 caractères'); ok=false; }
     if(!pass2){ setErr('sPass2','errPass2','Ce champ est obligatoire'); ok=false; }
     else if(pass!==pass2){ setErr('sPass2','errPass2','Les mots de passe ne correspondent pas'); ok=false; }
-    if(!ok){ msg.style.color='red'; msg.innerText='Remplis les champs en rouge'; btn.innerText='Créer mon compte'; btn.disabled=false; return; }
+    if(!ok){ showMsg('Remplis les champs en rouge','red'); btn.innerText='Créer mon compte'; btn.disabled=false; return; }
     try{
       var r=await sb.auth.signUp({email:email,password:pass,options:{data:[STRIPPED]
-      btn.disabled=false;
-      if(r.error){ msg.style.color='red'; msg.innerText=r.error.message; btn.innerText='Créer mon compte'; return; }
-      msg.style.color='green'; msg.innerText='Votre compte a été créé avec succès. Vérifier votre boîte mail pour la confirmation.';
-      btn.innerText='Créer mon compte';
+      btn.disabled=false; btn.innerText='Créer mon compte';
+      if(r.error){
+        var m=r.error.message||'Erreur';
+        if(m.toLowerCase().indexOf('already')>=0 || m.toLowerCase().indexOf('existe')>=0 || m.toLowerCase().indexOf('registered')>=0){ showMsg('Cet e-mail existe déjà, retourne à la connexion et connecte-toi','red'); setTimeout(function(){ closeSignup(); document.getElementById('authMsg').innerText='Cet e-mail existe déjà. Connecte-toi.'; document.getElementById('email').value=email; }, 2000); return; }
+        showMsg(m,'red'); return;
+      }
+      showMsg('Compte créé avec succès. Vérifie ta boîte mail pour la confirmation.','green');
       setTimeout(function(){ closeSignup(); document.getElementById('authMsg').innerText='Compte créé. Vérifie ta boîte mail, puis connecte-toi.'; }, 2000);
-    }catch(err){ btn.disabled=false; msg.style.color='red'; msg.innerText='Erreur : '+err.message; btn.innerText='Créer mon compte'; }
+    }catch(err){ btn.disabled=false; btn.innerText='Créer mon compte'; showMsg('Erreur : '+err.message,'red'); }
   });
 })();
 </script>
