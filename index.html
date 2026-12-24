@@ -28,7 +28,7 @@ button.tab{flex:1;padding:13px;background:#f0f0f0;color:#111}button.tab.on{backg
 .post-img{width:100%;border-radius:14px;margin-top:8px;cursor:zoom-in;display:block;object-fit:cover;max-height:600px}
 video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:600px}
 .meta{color:#777;font-size:13px}.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.comment{background:#FFF8DC;padding:8px 10px;border-radius:12px;margin-top:6px;font-size:14px}.hidden{display:none}
+.comment{background:#FFF8DC;padding:8px 10px;border-radius:12px;margin-top:6px;font-size:14px}.hidden{display:none!important}
 .full{position:fixed;inset:0;background:#000;z-index:99;display:flex;align-items:center;justify-content:center}.full img,.full video{max-width:100%;max-height:100%;object-fit:contain}.full span{position:absolute;top:12px;right:18px;color:#fff;font-size:32px;cursor:pointer}
 .setbox{position:fixed;top:60px;right:12px;background:#fff;border-radius:16px;padding:14px;width:250px;box-shadow:0 10px 30px #0005;z-index:50}
 .setbox button{width:100%;margin:6px 0;padding:14px}
@@ -49,6 +49,8 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 <div id="normalSite">
 <div class="top"><b>ZEDBOOK</b><div style="display:flex;gap:8px;align-items:center"><span id="who"></span><button class="ghost" style="width:42px;height:42px;border-radius:50%;padding:0;font-size:20px" onclick="toggleSettings()">⚙️</button></div></div>
 <div id="settingsBox" class="setbox hidden"><h3 style="margin:0 0 8px">⚙️ Paramètres</h3><button onclick="setupPush();toggleSettings()">🔔 Activer les notifications</button><button class="ghost" onclick="logout()">🚪 Déconnexion</button><button class="ghost" onclick="toggleSettings()">Fermer</button></div>
+
+<!-- PAGE CONNEXION - VISIBLE EN PREMIER -->
 <div id="authBox" class="auth">
 <div class="logo">Z</div><h2 style="text-align:center;margin:4px 0">Bienvenue sur <span class="gold">Zedbook</span></h2><p style="text-align:center;color:#777;margin:0 0 10px">Connectez-vous avec votre e-mail ou votre numéro de téléphone</p>
 <form id="loginForm" novalidate autocomplete="off"><input type="text" style="display:none" autocomplete="username"><input type="password" style="display:none" autocomplete="new-password"><input id="email" name="zedbook-login-email" placeholder="E-mail ou numéro de téléphone" type="text" autocomplete="off"><div class="passRow"><input id="pass" name="zedbook-login-pass" placeholder="Mot de passe" type="password" autocomplete="new-password"><button type="button" class="eye" onclick="var e=document.getElementById('pass');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div><button type="submit" style="width:100%;padding:15px;font-size:16px">Continuer</button></form>
@@ -57,12 +59,15 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 <p id="authMsg" style="color:green;text-align:center"></p>
 <div id="forgotBox" class="hidden" style="border-top:1px solid #eee;margin-top:12px;padding-top:12px"><h3>Mot de passe oublié</h3><input id="fEmail" placeholder="Votre e-mail" type="email" autocomplete="off"><button style="width:100%" onclick="sendCode()">Envoyer le code par e-mail (10 min)</button><div id="codeBox" class="hidden"><input id="otp" placeholder="Code à 6 chiffres" inputmode="numeric" autocomplete="off"><input id="newPass" placeholder="Nouveau mot de passe" type="password" autocomplete="new-password"><input id="newPass2" placeholder="Confirmez le nouveau mot de passe" type="password" autocomplete="new-password"><button style="width:100%" onclick="resetPass()">Changer mon mot de passe</button></div><p id="forgotMsg" style="color:green;text-align:center"></p></div>
 </div>
+
 <div id="app" class="hidden">
 <div class="card"><div style="display:flex;gap:10px"><div class="avatar" id="myAvatar">Z</div><textarea id="content" placeholder="Quoi de neuf ?" rows="2"></textarea></div>
 <input type="file" id="file" accept="image/*,video/*"><button style="width:100%" onclick="publish()">Publier</button><p id="pubMsg"></p></div>
 <div id="feed"></div></div>
 <div id="fullBox" class="hidden"></div>
 </div>
+
+<!-- PAGE INSCRIPTION - CACHEE AU DEBUT, ON L'OUVRE SEULEMENT SI ON CLIQUE CREER UN COMPTE -->
 <div id="signupModal" class="wall hidden">
 <div class="wallTop"><h2 style="margin:0">Créer un compte <span class="gold">Zedbook</span></h2><p style="color:#555;margin:6px 0 0">Veuillez remplir ce formulaire pour créer votre compte Zedbook</p>
 <button type="button" onclick="goToLogin('','')" style="width:100%;margin-top:10px;padding:13px;background:#fff;border:2px solid #FFD700;color:#B8860B">Déjà inscrit ? Se connecter →</button>
@@ -347,7 +352,7 @@ function setSignupMode(m){ signupMode=m; document.getElementById('tabEmail').cla
 async function sendCode(){forgotEmail=document.getElementById('fEmail').value.trim(); if(!forgotEmail) return; const {error}=await sb.auth.signInWithOtp({email:forgotEmail,options:{shouldCreateUser:false}}); document.getElementById('forgotMsg').innerText=error?error.message:'Code envoyé. Veuillez vérifier votre e-mail. Valable 10 min.'; if(!error) document.getElementById('codeBox').classList.remove('hidden');}
 async function resetPass(){ const code=document.getElementById('otp').value.trim(),np=document.getElementById('newPass').value,np2=document.getElementById('newPass2').value; if(np!==np2){document.getElementById('forgotMsg').innerText='Les mots de passe ne correspondent pas';return;} const {error}=await sb.auth.verifyOtp({email:forgotEmail,token:code,type:'email'}); if(error){document.getElementById('forgotMsg').innerText='Code invalide ou expiré';return;} const u=await sb.auth.updateUser({password:np}); if(u.error){document.getElementById('forgotMsg').innerText=u.error.message;return;} document.getElementById('forgotMsg').innerText='Mot de passe modifié. Veuillez vous connecter.'; checkUser(); }
 async function setupPush(){ try{ const OneSignal=window.OneSignal; if(!OneSignal||!currentUser) return; await OneSignal.Slidedown.promptPush(); const pid=await OneSignal.User.PushSubscription.id; if(pid){ await sb.from('profiles').upsert({id:currentUser.id,onesignal_id:pid},{onConflict:'id'}); } }catch(e){} }
-async function checkUser(){ const {data}=await sb.auth.getUser(); currentUser=data.user; if(!currentUser){document.getElementById('authBox').classList.remove('hidden');document.getElementById('app').classList.add('hidden'); return;} document.getElementById('authBox').classList.add('hidden');document.getElementById('app').classList.remove('hidden'); const nm=currentUser.user_metadata?.full_name||currentUser.user_metadata?.phone||currentUser.email||'Utilisateur'; document.getElementById('who').innerText=nm; document.getElementById('myAvatar').innerText=nm.charAt(0).toUpperCase(); loadFeed(); setupPush(); }
+async function checkUser(){ const {data}=await sb.auth.getUser(); currentUser=data.user; if(!currentUser){document.getElementById('authBox').classList.remove('hidden');document.getElementById('app').classList.add('hidden'); document.getElementById('signupModal').classList.add('hidden'); document.body.style.overflow=''; return;} document.getElementById('authBox').classList.add('hidden');document.getElementById('signupModal').classList.add('hidden');document.body.style.overflow='';document.getElementById('app').classList.remove('hidden'); const nm=currentUser.user_metadata?.full_name||currentUser.user_metadata?.phone||currentUser.email||'Utilisateur'; document.getElementById('who').innerText=nm; document.getElementById('myAvatar').innerText=nm.charAt(0).toUpperCase(); loadFeed(); setupPush(); }
 async function logout(){document.getElementById('settingsBox').classList.add('hidden');await sb.auth.signOut();checkUser();}
 async function publish(){ const content=document.getElementById('content').value.trim(); const file=document.getElementById('file').files[0]; if(!content&&!file){document.getElementById('pubMsg').innerText='Veuillez écrire quelque chose ou choisir un média';return;} document.getElementById('pubMsg').innerText='Envoi en cours...'; let media_url=null,media_type=null; if(file){ const path=currentUser.id+'/'+Date.now()+'.'+file.name.split('.').pop(); const up=await sb.storage.from('media').upload(path,file); if(up.error){document.getElementById('pubMsg').innerText='Échec de l’envoi : '+up.error.message;return;} media_url=sb.storage.from('media').getPublicUrl(path).data.publicUrl; media_type=file.type.startsWith('video')?'video':'image'; } const {error}=await sb.from('posts').insert({user_id:currentUser.id,content,media_url,media_type,author_name:currentUser.user_metadata?.full_name||currentUser.user_metadata?.phone||currentUser.email}); if(error){document.getElementById('pubMsg').innerText=error.message;return;} document.getElementById('content').value='';document.getElementById('file').value='';document.getElementById('pubMsg').innerText='Publié !'; loadFeed(); }
 async function loadFeed(){ const {data:posts}=await sb.from('posts').select('*').order('created_at',{ascending:false}).limit(50); if(!posts) return; for(const p of posts){await sb.from('post_views').insert({post_id:p.id,user_id:currentUser.id}).catch(()=>{});} const {data:likes}=await sb.from('likes').select('*'); const {data:comments}=await sb.from('comments').select('*'); const {data:views}=await sb.from('post_views').select('*'); let html=''; for(const p of posts){ const lk=(likes||[]).filter(l=>l.post_id==p.id); const cm=(comments||[]).filter(c=>c.post_id==p.id); const vw=(views||[]).filter(v=>v.post_id==p.id).length; const liked=lk.some(l=>l.user_id==currentUser.id); const init=(p.author_name||'Z').charAt(0).toUpperCase(); let media=''; if(p.media_url){media=p.media_type=='video'?`<video src="${p.media_url}" controls preload="metadata" playsinline></video>`:`<img class="post-img" loading="lazy" src="${p.media_url}" onclick="openFull('${p.media_url}','image')">`;} html+=`<div class="card"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">${init}</div><div><b>${p.author_name||'Utilisateur'}</b><div class="meta">${new Date(p.created_at).toLocaleString()} • ${vw} vues</div></div></div><p>${(p.content||'').replace(/</g,'&lt;')}</p>${media}<div class="actions"><button onclick="likePost(${p.id},${liked})">${liked?'❤️':'🤍'} ${lk.length}</button><button class="ghost" onclick="document.getElementById('c${p.id}').classList.toggle('hidden')">💬 ${cm.length} Commentaires</button></div><div id="c${p.id}" class="hidden">${cm.map(c=>`<div class="comment">${c.content}</div>`).join('')}<input id="in${p.id}" placeholder="Écrire un commentaire..."><button onclick="commentPost(${p.id})">Envoyer</button></div></div>`; } document.getElementById('feed').innerHTML=html||'<p style="text-align:center">Aucune publication</p>'; }
@@ -358,15 +363,24 @@ function closeFull(){document.getElementById('fullBox').classList.add('hidden');
 if(isBoss()){ document.getElementById('normalSite').classList.add('hidden'); document.getElementById('bossSite').classList.remove('hidden'); loadBossStats(); showDept('users'); } else { checkUser(); }
 </script>
 <script>
-// FINAL PUBLIC - SANS V - CASES NE S'EFFACENT PLUS EN CAS D'ERREUR - COTE D'IVOIRE EN ENTIER
+// FIX ACCES - CONNEXION D'ABORD, INSCRIPTION CACHEE, PAS D'EFFACEMENT
 (function(){
+  // Au chargement : on force Connexion visible, Inscription cachee
+  var sm=document.getElementById('signupModal');
+  if(sm) sm.classList.add('hidden');
+  var ab=document.getElementById('authBox');
+  if(ab) ab.classList.remove('hidden');
+  document.body.style.overflow='';
   function showMsg(txt,color){ var t=document.getElementById('signupMsgTop'), b=document.getElementById('signupMsg'); if(t){ t.innerText=txt; t.style.color=color; } if(b){ b.innerText=txt; b.style.color=color; } }
   async function goToLogin(prefill,msg){
     try{ await sb.auth.signOut(); }catch(e){}
-    document.getElementById('signupModal').classList.add('hidden');
+    var sm2=document.getElementById('signupModal');
+    if(sm2) sm2.classList.add('hidden');
     document.body.style.overflow='';
-    document.getElementById('authBox').classList.remove('hidden');
-    document.getElementById('app').classList.add('hidden');
+    var auth=document.getElementById('authBox');
+    if(auth) auth.classList.remove('hidden');
+    var app=document.getElementById('app');
+    if(app) app.classList.add('hidden');
     if(prefill){
       var inp=document.getElementById('email');
       if(inp) inp.value=prefill;
@@ -379,11 +393,12 @@ if(isBoss()){ document.getElementById('normalSite').classList.add('hidden'); doc
   }
   window.goToLogin=goToLogin;
   var loginForm=document.getElementById('loginForm');
-  if(loginForm){ loginForm.addEventListener('submit', async function(e){ e.preventDefault(); var raw=document.getElementById('email').value.trim(), pass=document.getElementById('pass').value; if(!raw||!pass){document.getElementById('authMsg').style.color='red';document.getElementById('authMsg').innerText='Veuillez saisir votre numéro et votre mot de passe'; return;} var email=loginToEmail(raw); var r=await sb.auth.signInWithPassword({email:email,password:pass}); if(r.error){ document.getElementById('authMsg').style.color='red'; document.getElementById('authMsg').innerText='Compte invalide. Veuillez vérifier votre numéro exactement comme lors de l’inscription ainsi que votre mot de passe.'; return;} document.getElementById('authMsg').innerText=''; checkUser(); }); }
+  if(loginForm){ loginForm.addEventListener('submit', async function(e){ e.preventDefault(); e.stopPropagation(); var raw=document.getElementById('email').value.trim(), pass=document.getElementById('pass').value; if(!raw||!pass){document.getElementById('authMsg').style.color='red';document.getElementById('authMsg').innerText='Veuillez saisir votre numéro et votre mot de passe'; return;} var email=loginToEmail(raw); var r=await sb.auth.signInWithPassword({email:email,password:pass}); if(r.error){ document.getElementById('authMsg').style.color='red'; document.getElementById('authMsg').innerText='Compte invalide. Veuillez vérifier votre numéro exactement comme lors de l’inscription ainsi que votre mot de passe.'; return;} document.getElementById('authMsg').innerText=''; checkUser(); }); }
   var form=document.getElementById('signupForm');
   if(!form) return;
   form.addEventListener('submit', async function(e){
     e.preventDefault();
+    e.stopPropagation();
     showMsg('Création en cours, veuillez patienter...','black');
     var btn=document.getElementById('btnCreate'); btn.innerText='Création en cours...'; btn.disabled=true;
     var nom=document.getElementById('sNom').value.trim(), prenom=document.getElementById('sPrenom').value.trim(), dob=document.getElementById('sDOB').value, phone=document.getElementById('sPhone').value.trim(), email=document.getElementById('sEmail').value.trim(), pass=document.getElementById('sPass').value, pass2=document.getElementById('sPass2').value, code=document.getElementById('sCode').value;
@@ -400,7 +415,10 @@ if(isBoss()){ document.getElementById('normalSite').classList.add('hidden'); doc
     else if(pass.length<6){ setErr('sPass','errPass','Le mot de passe doit contenir au minimum 6 caractères'); ok=false; }
     if(!pass2){ setErr('sPass2','errPass2','Ce champ est obligatoire'); ok=false; }
     else if(pass!==pass2){ setErr('sPass2','errPass2','Les mots de passe ne correspondent pas'); ok=false; }
-    if(!ok){ showMsg('Veuillez remplir les champs en rouge','red'); btn.innerText='Créer mon compte'; btn.disabled=false; return; }
+    if(!ok){
+      // NE PAS EFFACER LES CASES - ON GARDE TOUT, ON MONTRE JUSTE LES ERREURS EN ROUGE
+      showMsg('Veuillez remplir les champs en rouge','red'); btn.innerText='Créer mon compte'; btn.disabled=false; return;
+    }
     try{
       var finalEmail, finalData, loginPrefill;
       if(signupMode==='phone'){
@@ -413,11 +431,12 @@ if(isBoss()){ document.getElementById('normalSite').classList.add('hidden'); doc
         finalData={full_name:prenom+' '+nom,birthdate:dob,phone:code+' '+phone};
         loginPrefill=email;
       }
-      var r=await sb.auth.signUp({email:finalEmail,password:pass,options:{data:[STRIPPED]
+      var r=await sb.auth.signUp({email:finalEmail,password:pass,options:{data:finalData}});
       btn.disabled=false; btn.innerText='Créer mon compte';
       if(r.error){
         var m=r.error.message||'Erreur';
         if(m.toLowerCase().indexOf('already')>=0 || m.toLowerCase().indexOf('existe')>=0 || m.toLowerCase().indexOf('registered')>=0){ showMsg('Ce numéro existe déjà. Vous allez être redirigé vers la page de connexion.','red'); setTimeout(function(){ goToLogin(loginPrefill,'Ce numéro existe déjà. Veuillez vous connecter.'); }, 1000); return; }
+        // NE PAS EFFACER - GARDER LES CASES
         showMsg(m,'red'); return;
       }
       showMsg('Compte créé. Ouverture automatique de la page de connexion...','green');
