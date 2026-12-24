@@ -21,6 +21,7 @@ OneSignalDeferred.push(async function(OneSignal) {
 .auth{max-width:430px;margin:30px auto;background:#fff;padding:22px;border-radius:20px;box-shadow:0 10px 40px #FFD70044}
 .logo{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#7a4d00);display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;color:#fff;margin:0 auto 8px;box-shadow:0 8px 25px #FFD70088;text-shadow:0 2px 8px #0005}
 input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e8d27a;border-radius:10px;outline:none;background:#fff}input:focus,textarea:focus,select:focus{border-color:#FFD700;box-shadow:0 0 0 3px #FFD70033}
+input.err{border-color:red;box-shadow:0 0 0 2px #ff000033}
 button{background:linear-gradient(135deg,#FFD700,#FF9D00);color:#1a1000;border:0;padding:11px 14px;border-radius:10px;font-weight:900;cursor:pointer}button:active{transform:scale(.98)}button.ghost{background:#f0f0f0;color:#111}
 .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#B8860B);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff;flex-shrink:0;box-shadow:0 3px 10px #FFD70066}
 .post-img{width:100%;border-radius:14px;margin-top:8px;cursor:zoom-in;display:block;object-fit:cover;max-height:600px}
@@ -34,6 +35,7 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 .modalBox{background:#fff;width:100%;max-width:480px;border-radius:20px;padding:22px;margin-top:20px;box-shadow:0 10px 40px #0008}
 .phoneRow{display:flex;gap:8px}.phoneRow select{width:175px;flex-shrink:0}
 .passRow{display:flex;gap:8px;align-items:center}.passRow input{flex:1}.eye{width:48px;flex-shrink:0;background:#f0f0f0;color:#111}
+.errMsg{color:red;font-size:13px;margin:0 0 6px;min-height:16px}
 .qg{background:#0f0f0f;min-height:100vh;color:#fff;padding:14px}
 .qg .card{color:#111}
 .qgDept{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
@@ -55,7 +57,7 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 <div id="authBox" class="auth">
 <div class="logo">Z</div><h2 style="text-align:center;margin:4px 0">Bienvenue sur <span class="gold">Zedbook</span></h2><p style="text-align:center;color:#777;margin:0 0 10px">Connecte-toi pour continuer</p>
 <input id="email" placeholder="Adresse e-mail" type="email">
-<div class="passRow"><input id="pass" placeholder="Mot de passe" type="password"><button type="button" class="eye" id="eyeLogin" onclick="togglePass('pass','eyeLogin')">👁️</button></div>
+<div class="passRow"><input id="pass" placeholder="Mot de passe" type="password"><button type="button" class="eye" id="eyeLogin">👁️</button></div>
 <button style="width:100%;padding:15px;font-size:16px" onclick="loginAction()">Continuer</button>
 <button type="button" style="width:100%;margin-top:10px;padding:14px;background:#fff;border:2px solid #FFD700;color:#B8860B" onclick="openSignup()">Créer un compte Zedbook</button>
 <button type="button" class="ghost" style="width:100%;margin-top:10px;padding:14px;color:#B8860B" onclick="showForgot()">Mot de passe oublié ?</button>
@@ -76,10 +78,10 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 <div class="modalBox">
 <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Créer un compte <span class="gold">Zedbook</span></h2><button class="ghost" onclick="closeSignup()">✕</button></div>
 <p style="color:#777;margin:6px 0 12px">Remplis tes informations pour créer ton compte</p>
-<input id="sNom" placeholder="Nom">
-<input id="sPrenom" placeholder="Prénoms">
+<input id="sNom" placeholder="Nom"><p id="errNom" class="errMsg"></p>
+<input id="sPrenom" placeholder="Prénoms"><p id="errPrenom" class="errMsg"></p>
 <p style="margin:8px 0 2px;font-weight:bold;font-size:14px">Date de naissance</p>
-<input id="sDOB" type="date" min="1900-01-01" max="2013-12-31">
+<input id="sDOB" type="date" min="1900-01-01" max="2013-12-31"><p id="errDOB" class="errMsg"></p>
 <p style="margin:8px 0 2px;font-weight:bold;font-size:14px">Téléphone - Code pays + Pays</p>
 <div class="phoneRow">
 <select id="sCode">
@@ -312,11 +314,11 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 <option value="+263">🇿🇼 +263 - Zimbabwe</option>
 </select>
 <input id="sPhone" placeholder="Numéro de téléphone" inputmode="tel">
-</div>
-<input id="sEmail" placeholder="Adresse e-mail" type="email">
-<div class="passRow"><input id="sPass" placeholder="Créer un mot de passe" type="password"><button type="button" class="eye" id="eye1" onclick="togglePass('sPass','eye1')">👁️</button></div>
-<div class="passRow"><input id="sPass2" placeholder="Confirme ton mot de passe" type="password"><button type="button" class="eye" id="eye2" onclick="togglePass('sPass2','eye2')">👁️</button></div>
-<button id="btnCreate" type="button" style="width:100%;padding:15px;font-size:16px" onclick="signupAction()">Créer mon compte</button>
+</div><p id="errPhone" class="errMsg"></p>
+<input id="sEmail" placeholder="Adresse e-mail" type="email"><p id="errEmail" class="errMsg"></p>
+<div class="passRow"><input id="sPass" placeholder="Créer un mot de passe" type="password"><button type="button" class="eye" id="eye1">👁️</button></div><p id="errPass" class="errMsg"></p>
+<div class="passRow"><input id="sPass2" placeholder="Confirme ton mot de passe" type="password"><button type="button" class="eye" id="eye2">👁️</button></div><p id="errPass2" class="errMsg"></p>
+<button id="btnCreate" type="button" style="width:100%;padding:15px;font-size:16px">Créer mon compte</button>
 <p id="signupMsg" style="text-align:center"></p>
 <button class="ghost" style="width:100%;margin-top:8px" onclick="closeSignup()">Retour à la connexion</button>
 </div>
@@ -359,32 +361,25 @@ function isBoss(){
   return false;
 }
 function exitBoss(){window.location.href=window.location.origin+window.location.pathname;}
-function togglePass(inputId,eyeId){
-  const el=document.getElementById(inputId);
-  const eye=document.getElementById(eyeId);
-  if(!el) return;
-  if(el.type==='password'){el.type='text'; if(eye) eye.innerText='🙈';}
-  else {el.type='password'; if(eye) eye.innerText='👁️';}
-}
 function showDept(name){
   const box=document.getElementById('deptBox');
-  if(name==='users'){box.innerHTML='<div class="card"><h3>👥 Utilisateurs</h3><div id="bossUsers">Chargement...</div></div>';loadBossUsers();}
-  if(name==='posts'){box.innerHTML='<div class="card"><h3>📝 Publications - Tu peux supprimer</h3><div id="bossPosts">Chargement...</div></div>';loadBossPosts();}
-  if(name==='support'){box.innerHTML='<div class="card"><h3>💬 Support Client</h3><p>Messages et demandes des utilisateurs, à traiter par le département Support.</p></div>';}
-  if(name==='modo'){box.innerHTML='<div class="card"><h3>🛡️ Modération</h3><button onclick="showDept(\'posts\')">Voir Publications à modérer</button></div>';}
-  if(name==='secu'){box.innerHTML='<div class="card"><h3>🔒 Sécurité</h3><p>Lien secret : <b>?boss=zedbook-2026-secret</b> + secours <b>#patron-ZANA2026</b></p><p>Clé service_role : JAMAIS dans GitHub.</p></div>';}
-  if(name==='contenu'){box.innerHTML='<div class="card"><h3>🎬 Contenu / Vidéos</h3><button onclick="showDept(\'posts\')">Voir Contenu</button></div>';}
-  if(name==='employes'){box.innerHTML='<div class="card"><h3>💼 Employés - Bientôt</h3><p>Employés actuels : <b>1 - Toi, le Patron</b></p></div>';}
+  if(name==='users'){box.innerHTML='<div class="card"><h3>Utilisateurs</h3><div id="bossUsers">Chargement...</div></div>';loadBossUsers();}
+  if(name==='posts'){box.innerHTML='<div class="card"><h3>Publications</h3><div id="bossPosts">Chargement...</div></div>';loadBossPosts();}
+  if(name==='support'){box.innerHTML='<div class="card"><h3>Support Client</h3><p>Messages et demandes des utilisateurs.</p></div>';}
+  if(name==='modo'){box.innerHTML='<div class="card"><h3>Moderation</h3><button onclick="showDept(\'posts\')">Voir Publications</button></div>';}
+  if(name==='secu'){box.innerHTML='<div class="card"><h3>Securite</h3><p>Lien secret actif.</p></div>';}
+  if(name==='contenu'){box.innerHTML='<div class="card"><h3>Contenu / Videos</h3><button onclick="showDept(\'posts\')">Voir Contenu</button></div>';}
+  if(name==='employes'){box.innerHTML='<div class="card"><h3>Employes</h3><p>Employes actuels : 1 - Toi, le Patron</p></div>';}
 }
 async function loadBossUsers(){
   const {data}=await sb.from('posts').select('author_name').limit(100);
   const names=[...new Set((data||[]).map(p=>p.author_name||'Utilisateur'))];
-  document.getElementById('bossUsers').innerHTML=names.map(n=>'<div style="padding:8px;border-bottom:1px solid #eee">👤 '+n+'</div>').join('')||'Aucun utilisateur';
+  document.getElementById('bossUsers').innerHTML=names.map(n=>'<div style="padding:8px;border-bottom:1px solid #eee">'+n+'</div>').join('')||'Aucun utilisateur';
   document.getElementById('stUsers').innerText=names.length;
 }
 async function loadBossPosts(){
   const {data}=await sb.from('posts').select('*').order('created_at',{ascending:false}).limit(50);
-  document.getElementById('bossPosts').innerHTML=(data||[]).map(p=>'<div style="padding:10px;border-bottom:1px solid #eee"><b>'+(p.author_name||'Utilisateur')+'</b><br>'+(p.content||'').substring(0,120)+'<br><button class="ghost" onclick="deleteBossPost('+p.id+')">🗑️ Supprimer</button></div>').join('')||'Aucune publication';
+  document.getElementById('bossPosts').innerHTML=(data||[]).map(p=>'<div style="padding:10px;border-bottom:1px solid #eee"><b>'+(p.author_name||'Utilisateur')+'</b><br>'+(p.content||'').substring(0,120)+'<br><button class="ghost" onclick="deleteBossPost('+p.id+')">Supprimer</button></div>').join('')||'Aucune publication';
 }
 async function deleteBossPost(id){if(!confirm('Supprimer cette publication ?')) return; await sb.from('posts').delete().eq('id',id); loadBossPosts(); loadBossStats();}
 async function loadBossStats(){
@@ -407,32 +402,6 @@ async function loginAction(){
   const r=await sb.auth.signInWithPassword({email,password:pass});
   if(r.error){document.getElementById('authMsg').innerText='Ce compte est invalide. Veuillez créer un compte Zedbook';return;}
   checkUser();
-}
-async function signupAction(){
-  const msg=document.getElementById('signupMsg');
-  const btn=document.getElementById('btnCreate');
-  msg.style.color='black'; msg.innerText='Création... attends Boss';
-  if(btn) btn.innerText='Création...';
-  const nom=document.getElementById('sNom').value.trim(),prenom=document.getElementById('sPrenom').value.trim();
-  const email=document.getElementById('sEmail').value.trim(),pass=document.getElementById('sPass').value,pass2=document.getElementById('sPass2').value;
-  const dob=document.getElementById('sDOB').value;
-  const code=document.getElementById('sCode').value,phone=document.getElementById('sPhone').value.trim();
-  if(!nom||!prenom){msg.style.color='red';msg.innerText='Mets ton Nom et tes Prénoms'; if(btn) btn.innerText='Créer mon compte'; return;}
-  if(!dob){msg.style.color='red';msg.innerText='Choisis ta date de naissance dans le calendrier'; if(btn) btn.innerText='Créer mon compte'; return;}
-  if(calcAgeFromDate(dob)<13){msg.style.color='red';msg.innerText='Il faut avoir au moins 13 ans pour créer un compte'; if(btn) btn.innerText='Créer mon compte'; return;}
-  if(!phone){msg.style.color='red';msg.innerText='Mets ton numéro de téléphone'; if(btn) btn.innerText='Créer mon compte'; return;}
-  if(!email){msg.style.color='red';msg.innerText='Mets ton adresse e-mail'; if(btn) btn.innerText='Créer mon compte'; return;}
-  if(pass!==pass2){msg.style.color='red';msg.innerText='Les mots de passe ne correspondent pas'; if(btn) btn.innerText='Créer mon compte'; return;}
-  if(pass.length<6){msg.style.color='red';msg.innerText='Mot de passe minimum 6 caractères'; if(btn) btn.innerText='Créer mon compte'; return;}
-  const fullName=prenom+' '+nom;
-  const fullPhone=code+' '+phone;
-  try{
-    const r=await sb.auth.signUp({email,password:pass,options:{data:[STRIPPED]
-    if(r.error){msg.style.color='red';msg.innerText=r.error.message; if(btn) btn.innerText='Créer mon compte'; return;}
-    msg.style.color='green';
-    msg.innerText='Votre compte a été créé avec succès. Vérifier votre boîte mail pour la confirmation.';
-    if(btn) btn.innerText='Créer mon compte';
-  }catch(e){msg.style.color='red';msg.innerText='Erreur : '+e.message; if(btn) btn.innerText='Créer mon compte';}
 }
 async function sendCode(){forgotEmail=document.getElementById('fEmail').value.trim(); if(!forgotEmail) return; const {error}=await sb.auth.signInWithOtp({email:forgotEmail,options:{shouldCreateUser:false}}); document.getElementById('forgotMsg').innerText=error?error.message:'Code envoyé. Vérifie ton e-mail. Valable 10 min.'; if(!error) document.getElementById('codeBox').classList.remove('hidden');}
 async function resetPass(){
@@ -509,6 +478,72 @@ if(isBoss()){
 } else {
   checkUser();
 }
+</script>
+<script>
+// FIX PROPRE - OEIL + CREER MON COMPTE - CODE SEPARE, TOUJOURS ACTIF
+(function(){
+  function bindEye(btnId, inputId){
+    var btn=document.getElementById(btnId);
+    var inp=document.getElementById(inputId);
+    if(!btn||!inp) return;
+    btn.addEventListener('click', function(){
+      if(inp.type==='password'){ inp.type='text'; btn.innerText='🙈'; }
+      else { inp.type='password'; btn.innerText='👁️'; }
+    });
+  }
+  bindEye('eyeLogin','pass');
+  bindEye('eye1','sPass');
+  bindEye('eye2','sPass2');
+  function setErr(inputId, errId, msg){
+    var inp=document.getElementById(inputId);
+    var e=document.getElementById(errId);
+    if(e) e.innerText=msg||'';
+    if(inp){ if(msg) inp.classList.add('err'); else inp.classList.remove('err'); }
+    return !msg;
+  }
+  function clearAll(){
+    ['errNom','errPrenom','errDOB','errPhone','errEmail','errPass','errPass2'].forEach(function(id){ var el=document.getElementById(id); if(el) el.innerText=''; });
+    ['sNom','sPrenom','sDOB','sPhone','sEmail','sPass','sPass2'].forEach(function(id){ var el=document.getElementById(id); if(el) el.classList.remove('err'); });
+  }
+  function calcAge(d){ var t=new Date(), b=new Date(d), a=t.getFullYear()-b.getFullYear(), m=t.getMonth()-b.getMonth(); if(m<0||(m===0&&t.getDate()<b.getDate())) a--; return a; }
+  var btn=document.getElementById('btnCreate');
+  if(!btn) return;
+  btn.addEventListener('click', async function(){
+    var msg=document.getElementById('signupMsg');
+    msg.style.color='black'; msg.innerText='Création... attends Boss';
+    btn.innerText='Création...';
+    clearAll();
+    var nom=document.getElementById('sNom').value.trim();
+    var prenom=document.getElementById('sPrenom').value.trim();
+    var dob=document.getElementById('sDOB').value;
+    var phone=document.getElementById('sPhone').value.trim();
+    var email=document.getElementById('sEmail').value.trim();
+    var pass=document.getElementById('sPass').value;
+    var pass2=document.getElementById('sPass2').value;
+    var code=document.getElementById('sCode').value;
+    var ok=true;
+    if(!nom){ setErr('sNom','errNom','Ce champ est obligatoire'); ok=false; }
+    if(!prenom){ setErr('sPrenom','errPrenom','Ce champ est obligatoire'); ok=false; }
+    if(!dob){ setErr('sDOB','errDOB','Ce champ est obligatoire'); ok=false; }
+    else if(calcAge(dob)<13){ setErr('sDOB','errDOB','Il faut avoir au moins 13 ans'); ok=false; }
+    if(!phone){ setErr('sPhone','errPhone','Ce champ est obligatoire'); ok=false; }
+    if(!email){ setErr('sEmail','errEmail','Ce champ est obligatoire'); ok=false; }
+    if(!pass){ setErr('sPass','errPass','Ce champ est obligatoire'); ok=false; }
+    else if(pass.length<6){ setErr('sPass','errPass','Mot de passe minimum 6 caractères'); ok=false; }
+    if(!pass2){ setErr('sPass2','errPass2','Ce champ est obligatoire'); ok=false; }
+    else if(pass!==pass2){ setErr('sPass2','errPass2','Les mots de passe ne correspondent pas'); ok=false; }
+    if(!ok){ msg.style.color='red'; msg.innerText='Remplis les champs en rouge'; btn.innerText='Créer mon compte'; return; }
+    try{
+      var fullName=prenom+' '+nom;
+      var fullPhone=code+' '+phone;
+      var r=await sb.auth.signUp({email:email,password:pass,options:{data:[STRIPPED]
+      if(r.error){ msg.style.color='red'; msg.innerText=r.error.message; btn.innerText='Créer mon compte'; return; }
+      msg.style.color='green';
+      msg.innerText='Votre compte a été créé avec succès. Vérifier votre boîte mail pour la confirmation.';
+      btn.innerText='Créer mon compte';
+    }catch(e){ msg.style.color='red'; msg.innerText='Erreur : '+e.message; btn.innerText='Créer mon compte'; }
+  });
+})();
 </script>
 </body>
 </html>
