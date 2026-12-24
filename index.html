@@ -8,441 +8,178 @@
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
 window.OneSignalDeferred = window.OneSignalDeferred || [];
-OneSignalDeferred.push(async function(OneSignal) {
-  try { await OneSignal.init({ appId: "18a1815a-ecde-475d-90bb-74235102250a", allowLocalhostAsSecureOrigin: true }); } catch(e){}
-});
+OneSignalDeferred.push(async function(OneSignal){ try{ await OneSignal.init({appId:"18a1815a-ecde-475d-90bb-74235102250a",allowLocalhostAsSecureOrigin:true}); }catch(e){} });
 </script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#fff;color:#111}
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f0f2f5;color:#111;padding-bottom:78px}
 .gold{background:linear-gradient(135deg,#FFF3A3,#FFD700 30%,#FF9D00 55%,#B8860B 80%,#FFD700);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.top{background:linear-gradient(135deg,#2b1a00,#6b4a00,#FFD700,#FF9D00,#2b1a00);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
-.top b{font-size:26px}
-.card{background:#fff;margin:12px auto;max-width:620px;border-radius:16px;padding:14px;box-shadow:0 4px 20px #0002}
-.auth{max-width:430px;margin:30px auto;background:#fff;padding:22px;border-radius:20px;box-shadow:0 10px 40px #FFD70044}
+.hidden{display:none!important}
+button{cursor:pointer}
+/* HEADER VRAI SITE */
+.header{background:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px;position:sticky;top:0;z-index:50;box-shadow:0 1px 6px #0001}
+.logoZ{width:44px;height:44px;min-width:44px;border-radius:50%;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#7a4d00);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#fff}
+.header b{font-size:22px;letter-spacing:.5px}
+.search{flex:1;background:#f0f2f5;border:0;border-radius:20px;padding:10px 12px;font-size:14px;outline:none}
+.iconBtn{width:42px;height:42px;border-radius:50%;border:0;background:#f0f2f5;font-size:19px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.iconBtn.goldBtn{background:linear-gradient(135deg,#FFD700,#FF9D00);color:#1a1000}
+.topBar{background:#fff;padding:0 10px 8px;display:flex;gap:8px}
+.topBar button{flex:1;padding:10px;border-radius:20px;border:0;background:#f0f2f5;font-weight:700;font-size:13px}
+.topBar button.on{background:linear-gradient(135deg,#FFD700,#FF9D00);color:#1a1000}
+.greet{padding:12px 14px 4px}
+.greet h2{margin:0;font-size:22px}
+.greet p{margin:2px 0 0;color:#666;font-size:13px}
+.card{background:#fff;margin:10px;border-radius:14px;padding:12px;box-shadow:0 1px 6px #0001}
+.stories{display:flex;gap:10px;overflow-x:auto;padding:6px 10px}
+.story{min-width:108px;height:170px;border-radius:14px;background:#ddd;position:relative;overflow:hidden;flex-shrink:0;display:flex;flex-direction:column;justify-content:flex-end;padding:8px;color:#fff;font-weight:800;font-size:13px}
+.story:first-child{background:linear-gradient(180deg,#FFD700,#FF8C00)}
+.story .plus{width:36px;height:36px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:6px;border:3px solid #FFD700}
+.story .ava{width:38px;height:38px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-weight:900;border:3px solid #FFD700;margin-bottom:6px}
+.publishRow{display:flex;gap:10px;align-items:center}
+.avatar{width:44px;height:44px;min-width:44px;border-radius:50%;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#B8860B);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff}
+.pubInput{flex:1;background:#f0f2f5;border:0;border-radius:20px;padding:12px 14px;font-size:14px;outline:none}
+.pubBtns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.pubBtns button{flex:1;min-width:70px;background:#f0f2f5;color:#111;border:0;padding:10px 6px;border-radius:10px;font-weight:700;font-size:13px}
+.pubBtns button.main{background:linear-gradient(135deg,#FFD700,#FF9D00);color:#1a1000}
+.post-img{width:100%;border-radius:12px;margin-top:8px;display:block;object-fit:cover;max-height:520px}
+video{width:100%;border-radius:12px;margin-top:8px;background:#000;max-height:520px}
+.meta{color:#777;font-size:12px}
+.postActions{display:flex;gap:6px;margin-top:10px;border-top:1px solid #eee;padding-top:10px}
+.postActions button{flex:1;background:#f0f2f5;color:#111;border:0;padding:9px;border-radius:10px;font-weight:700}
+.comment{background:#f0f2f5;padding:8px 10px;border-radius:12px;margin-top:6px;font-size:14px}
+/* BOTTOM NAV */
+.bottomNav{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;align-items:center;justify-content:space-around;padding:8px 6px 10px;box-shadow:0 -2px 12px #0002;z-index:60}
+.bottomNav button{border:0;background:none;font-size:22px;padding:6px 10px;border-radius:12px}
+.bottomNav button.center{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#7a4d00);color:#fff;font-size:28px;font-weight:900;margin-top:-26px;box-shadow:0 4px 14px #FFD70088}
+.bottomNav button.on{background:#FFF8DC}
+/* AUTH */
+.auth{max-width:430px;margin:26px auto;background:#fff;padding:22px;border-radius:20px;box-shadow:0 10px 40px #FFD70044}
 .logo{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#7a4d00);display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;color:#fff;margin:0 auto 8px}
 input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e8d27a;border-radius:10px;outline:none;background:#fff;font-size:16px}input:focus{border-color:#FFD700;box-shadow:0 0 0 3px #FFD70033}
 input.err{border-color:red}
-button{background:linear-gradient(135deg,#FFD700,#FF9D00);color:#1a1000;border:0;padding:11px 14px;border-radius:10px;font-weight:900;cursor:pointer}button.ghost{background:#f0f0f0;color:#111}
-button.tab{flex:1;padding:13px;background:#f0f0f0;color:#111}button.tab.on{background:linear-gradient(135deg,#FFD700,#FF9D00);color:#1a1000}
-.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#B8860B);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff;flex-shrink:0}
-.post-img{width:100%;border-radius:14px;margin-top:8px;cursor:zoom-in;display:block;object-fit:cover;max-height:600px}
-video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:600px}
-.meta{color:#777;font-size:13px}.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.comment{background:#FFF8DC;padding:8px 10px;border-radius:12px;margin-top:6px;font-size:14px}.hidden{display:none!important}
-.full{position:fixed;inset:0;background:#000;z-index:99;display:flex;align-items:center;justify-content:center}.full img,.full video{max-width:100%;max-height:100%;object-fit:contain}.full span{position:absolute;top:12px;right:18px;color:#fff;font-size:32px;cursor:pointer}
-.setbox{position:fixed;top:60px;right:12px;background:#fff;border-radius:16px;padding:14px;width:250px;box-shadow:0 10px 30px #0005;z-index:50}
-.setbox button{width:100%;margin:6px 0;padding:14px}
+.auth button,.wall button{border:0;padding:12px 14px;border-radius:10px;font-weight:900}
+button.ghost{background:#f0f0f0;color:#111}
+button.tab{flex:1;padding:13px;background:#f0f0f0;color:#111;border:0;border-radius:10px}button.tab.on{background:linear-gradient(135deg,#FFD700,#FF9D00);color:#1a1000}
+.setbox{position:fixed;top:62px;right:12px;background:#fff;border-radius:16px;padding:14px;width:260px;box-shadow:0 10px 30px #0005;z-index:100}
+.setbox button{width:100%;margin:6px 0;padding:14px;border:0;border-radius:10px;font-weight:900;background:#f0f0f0}
 .wall{position:fixed;inset:0;background:#fff;z-index:300;display:flex;flex-direction:column;overflow:hidden}
 .wallTop{background:#fff;padding:16px 14px 10px;text-align:center;border-bottom:2px solid #FFD700;flex-shrink:0}
-.wallBody{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 14px 30px}
+.wallBody{flex:1;overflow-y:auto;padding:16px 14px 30px}
 .wallBox{max-width:480px;margin:0 auto}
 .phoneRow{display:flex;flex-direction:column;gap:2px}.phoneRow select{width:100%}
-.passRow{display:flex;gap:8px;align-items:center}.passRow input{flex:1}.eye{width:48px;flex-shrink:0;background:#f0f0f0;color:#111}
-.errMsg{color:red;font-size:13px;margin:0 0 6px;min-height:16px}
-.topMsg{font-weight:900;font-size:16px;min-height:22px;margin:8px 0 0}
+.passRow{display:flex;gap:8px;align-items:center}.passRow input{flex:1}.eye{width:48px;flex-shrink:0;background:#f0f0f0;color:#111;border:0;border-radius:10px}
+.errMsg{color:red;font-size:13px;margin:0 0 6px;min-height:16px}.topMsg{font-weight:900;font-size:16px;min-height:22px;margin:8px 0 0}
+.full{position:fixed;inset:0;background:#000;z-index:99;display:flex;align-items:center;justify-content:center}.full img,.full video{max-width:100%;max-height:100%;object-fit:contain}.full span{position:absolute;top:12px;right:18px;color:#fff;font-size:32px;cursor:pointer}
+.profileHead{background:#fff;margin:10px;border-radius:14px;padding:14px;text-align:center}
+.profileHead .bigAva{width:92px;height:92px;border-radius:50%;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#7a4d00);display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;color:#fff;margin:0 auto 8px;border:4px solid #FFD700}
 .qg{background:#0f0f0f;min-height:100vh;color:#fff;padding:14px}.qg .card{color:#111}
-.qgDept{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.qgDept button{flex:1;min-width:110px}
-.stat{display:flex;gap:10px;flex-wrap:wrap}.stat div{flex:1;min-width:100px;background:#fff;color:#111;border-radius:14px;padding:14px;text-align:center}.stat b{font-size:22px;display:block;color:#B8860B}
 </style>
 </head>
 <body>
+<!-- VRAI SITE -->
 <div id="normalSite">
-<div class="top"><b>ZEDBOOK</b><div style="display:flex;gap:8px;align-items:center"><span id="who"></span><button class="ghost" style="width:42px;height:42px;border-radius:50%;padding:0;font-size:20px" onclick="toggleSettings()">⚙️</button></div></div>
-<div id="settingsBox" class="setbox hidden"><h3 style="margin:0 0 8px">⚙️ Paramètres</h3><button onclick="setupPush();toggleSettings()">🔔 Activer les notifications</button><button class="ghost" onclick="logout()">🚪 Déconnexion</button><button class="ghost" onclick="toggleSettings()">Fermer</button></div>
+<div class="header"><div class="logoZ">Z</div><b>ZEDBOOK</b><input class="search" placeholder="🔍 Rechercher sur Zedbook" oninput="searchPosts(this.value)"><button class="iconBtn" onclick="toggleSettings()">⚙️</button><button class="iconBtn goldBtn" onclick="showPage('profile')">👤</button></div>
+<div id="settingsBox" class="setbox hidden"><h3 style="margin:0 0 8px">⚙️ Paramètres</h3><p id="who" style="font-weight:800;margin:4px 0"></p><button onclick="showPage('profile');toggleSettings()">👤 Mon Profil</button><button onclick="setupPush();toggleSettings()">🔔 Activer les notifications</button><button onclick="logout()">🚪 Déconnexion</button><button onclick="toggleSettings()">Fermer</button></div>
 
-<!-- PAGE CONNEXION - VISIBLE EN PREMIER -->
+<!-- AUTH - CONNEXION EN PREMIER -->
 <div id="authBox" class="auth">
 <div class="logo">Z</div><h2 style="text-align:center;margin:4px 0">Bienvenue sur <span class="gold">Zedbook</span></h2><p style="text-align:center;color:#777;margin:0 0 10px">Connectez-vous avec votre e-mail ou votre numéro de téléphone</p>
-<form id="loginForm" novalidate autocomplete="off"><input type="text" style="display:none" autocomplete="username"><input type="password" style="display:none" autocomplete="new-password"><input id="email" name="zedbook-login-email" placeholder="E-mail ou numéro de téléphone" type="text" autocomplete="off"><div class="passRow"><input id="pass" name="zedbook-login-pass" placeholder="Mot de passe" type="password" autocomplete="new-password"><button type="button" class="eye" onclick="var e=document.getElementById('pass');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div><button type="submit" style="width:100%;padding:15px;font-size:16px">Continuer</button></form>
+<form id="loginForm" novalidate autocomplete="off"><input type="text" style="display:none" autocomplete="username"><input type="password" style="display:none" autocomplete="new-password"><input id="email" placeholder="E-mail ou numéro de téléphone" type="text" autocomplete="off"><div class="passRow"><input id="pass" placeholder="Mot de passe" type="password" autocomplete="new-password"><button type="button" class="eye" onclick="var e=document.getElementById('pass');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div><button type="submit" style="width:100%;padding:15px;font-size:16px;background:linear-gradient(135deg,#FFD700,#FF9D00)">Continuer</button></form>
 <button type="button" style="width:100%;margin-top:10px;padding:14px;background:#fff;border:2px solid #FFD700;color:#B8860B" onclick="openSignup()">Créer un compte Zedbook</button>
 <button type="button" class="ghost" style="width:100%;margin-top:10px;padding:14px;color:#B8860B" onclick="showForgot()">Mot de passe oublié ?</button>
 <p id="authMsg" style="color:green;text-align:center"></p>
-<div id="forgotBox" class="hidden" style="border-top:1px solid #eee;margin-top:12px;padding-top:12px"><h3>Mot de passe oublié</h3><input id="fEmail" placeholder="Votre e-mail" type="email" autocomplete="off"><button style="width:100%" onclick="sendCode()">Envoyer le code par e-mail (10 min)</button><div id="codeBox" class="hidden"><input id="otp" placeholder="Code à 6 chiffres" inputmode="numeric" autocomplete="off"><input id="newPass" placeholder="Nouveau mot de passe" type="password" autocomplete="new-password"><input id="newPass2" placeholder="Confirmez le nouveau mot de passe" type="password" autocomplete="new-password"><button style="width:100%" onclick="resetPass()">Changer mon mot de passe</button></div><p id="forgotMsg" style="color:green;text-align:center"></p></div>
+<div id="forgotBox" class="hidden" style="border-top:1px solid #eee;margin-top:12px;padding-top:12px"><h3>Mot de passe oublié</h3><input id="fEmail" placeholder="Votre e-mail" type="email" autocomplete="off"><button style="width:100%;background:linear-gradient(135deg,#FFD700,#FF9D00)" onclick="sendCode()">Envoyer le code par e-mail (10 min)</button><div id="codeBox" class="hidden"><input id="otp" placeholder="Code à 6 chiffres" inputmode="numeric" autocomplete="off"><input id="newPass" placeholder="Nouveau mot de passe" type="password" autocomplete="new-password"><input id="newPass2" placeholder="Confirmez le nouveau mot de passe" type="password" autocomplete="new-password"><button style="width:100%;background:linear-gradient(135deg,#FFD700,#FF9D00)" onclick="resetPass()">Changer mon mot de passe</button></div><p id="forgotMsg" style="color:green;text-align:center"></p></div>
 </div>
 
+<!-- APP - VRAI SITE -->
 <div id="app" class="hidden">
-<div class="card"><div style="display:flex;gap:10px"><div class="avatar" id="myAvatar">Z</div><textarea id="content" placeholder="Quoi de neuf ?" rows="2"></textarea></div>
-<input type="file" id="file" accept="image/*,video/*"><button style="width:100%" onclick="publish()">Publier</button><p id="pubMsg"></p></div>
-<div id="feed"></div></div>
+<div class="topBar"><button class="on" onclick="showPage('home')">Fil d'actualité</button><button onclick="showPage('profile')">Profil</button><button onclick="showPage('friends')">Amis</button><button onclick="showPage('shop')">Boutique</button></div>
+<div id="pageHome">
+<div class="greet"><h2>Bonjour, <span id="greetName">Coulibaly Zana Ousmane</span> ✔️</h2><p>Qu'est-ce que tu veux partager aujourd'hui ? • <b style="color:#B8860B">PUBLIC</b></p></div>
+<div class="stories">
+<div class="story"><div class="plus">+</div>Créer une story</div>
+<div class="story" style="background:linear-gradient(180deg,#111,#FF8C00)"><div class="ava">Z</div>Zedbook</div>
+<div class="story" style="background:linear-gradient(180deg,#222,#FFD700)"><div class="ava">A</div>Ami Zed</div>
+<div class="story" style="background:linear-gradient(180deg,#333,#B8860B)"><div class="ava">M</div>Ma Famille</div>
+</div>
+<div class="card"><div class="publishRow"><div class="avatar" id="myAvatar">Z</div><input id="content" class="pubInput" placeholder="Quoi de neuf, Coulibaly Zana Ousmane ?"></div>
+<input type="file" id="file" accept="image/*,video/*" style="margin-top:10px">
+<div class="pubBtns"><button onclick="document.getElementById('file').click()">🖼️ Photo</button><button onclick="document.getElementById('file').click()">🎥 Vidéo</button><button onclick="document.getElementById('content').value+=' 😊'">😊 Humeur</button><button onclick="document.getElementById('content').value+=' 📍 Abidjan'">📍 Lieu</button><button class="main" onclick="publish()">Publier</button></div><p id="pubMsg"></p></div>
+<div id="feed"></div>
+</div>
+<div id="pageProfile" class="hidden">
+<div class="profileHead"><div class="bigAva" id="profileAvatar">Z</div><h2 id="profileName" style="margin:4px 0">Coulibaly Zana Ousmane</h2><p id="profileSub" style="color:#777;margin:0">Membre Zedbook • Abidjan, Côte d'Ivoire</p><div style="display:flex;gap:8px;margin-top:12px"><button style="flex:1;padding:12px;border:0;border-radius:10px;background:linear-gradient(135deg,#FFD700,#FF9D00);font-weight:900" onclick="showPage('home')">Voir mon fil</button><button style="flex:1;padding:12px;border:0;border-radius:10px;background:#f0f0f0;font-weight:900" onclick="toggleSettings()">Modifier profil</button></div></div>
+<div class="card"><h3>📝 Mes publications</h3><div id="myFeed"></div></div>
+</div>
+<div id="pageFriends" class="hidden"><div class="card"><h3>👥 Amis</h3><p>Retrouve tes amis Zedbook ici.</p><div id="friendsList"></div></div></div>
+<div id="pageShop" class="hidden"><div class="card"><h3>🛒 Boutique Zedbook</h3><p>La boutique arrive bientôt. Reste connecté.</p></div></div>
+</div>
 <div id="fullBox" class="hidden"></div>
+<div class="bottomNav" id="bottomNav"><button onclick="showPage('home')" id="navHome" class="on">🏠</button><button onclick="showPage('friends')" id="navFriends">👥</button><button class="center" onclick="showPage('home')">Z</button><button onclick="showPage('shop')" id="navShop">🛒</button><button onclick="alert('Notifications : aucune nouvelle notification')">🔔</button><button onclick="alert('Messages : aucune nouveau message')">💬</button></div>
 </div>
 
-<!-- PAGE INSCRIPTION - CACHEE AU DEBUT, ON L'OUVRE SEULEMENT SI ON CLIQUE CREER UN COMPTE -->
+<!-- INSCRIPTION CACHEE -->
 <div id="signupModal" class="wall hidden">
 <div class="wallTop"><h2 style="margin:0">Créer un compte <span class="gold">Zedbook</span></h2><p style="color:#555;margin:6px 0 0">Veuillez remplir ce formulaire pour créer votre compte Zedbook</p>
-<button type="button" onclick="goToLogin('','')" style="width:100%;margin-top:10px;padding:13px;background:#fff;border:2px solid #FFD700;color:#B8860B">Déjà inscrit ? Se connecter →</button>
-<p id="signupMsgTop" class="topMsg"></p></div>
+<button type="button" onclick="goToLogin('','')" style="width:100%;margin-top:10px;padding:13px;background:#fff;border:2px solid #FFD700;color:#B8860B">Déjà inscrit ? Se connecter →</button><p id="signupMsgTop" class="topMsg"></p></div>
 <div class="wallBody"><div class="wallBox">
 <div style="display:flex;gap:8px;margin-bottom:12px;position:sticky;top:0;background:#fff;padding:8px 0;z-index:5"><button type="button" id="tabEmail" class="tab on" onclick="setSignupMode('email')">📧 E-mail</button><button type="button" id="tabPhone" class="tab" onclick="setSignupMode('phone')">📱 Téléphone</button></div>
 <form id="signupForm" novalidate autocomplete="off">
 <input type="text" style="display:none" autocomplete="username" tabindex="-1"><input type="password" style="display:none" autocomplete="new-password" tabindex="-1">
-<input id="sNom" name="zedbook-nom" placeholder="Nom" autocomplete="off"><p id="errNom" class="errMsg"></p>
-<input id="sPrenom" name="zedbook-prenom" placeholder="Prénoms" autocomplete="off"><p id="errPrenom" class="errMsg"></p>
-<p style="margin:8px 0 2px;font-weight:bold;font-size:14px">Date de naissance</p>
-<input id="sDOB" name="zedbook-dob" type="date" min="1900-01-01" max="2013-12-31" autocomplete="off"><p id="errDOB" class="errMsg"></p>
+<input id="sNom" placeholder="Nom" autocomplete="off"><p id="errNom" class="errMsg"></p>
+<input id="sPrenom" placeholder="Prénoms" autocomplete="off"><p id="errPrenom" class="errMsg"></p>
+<p style="margin:8px 0 2px;font-weight:bold;font-size:14px">Date de naissance</p><input id="sDOB" type="date" min="1900-01-01" max="2013-12-31" autocomplete="off"><p id="errDOB" class="errMsg"></p>
 <p style="margin:8px 0 2px;font-weight:bold;font-size:14px">Téléphone - Code pays + Pays</p>
-<div class="phoneRow">
-<select id="sCode" autocomplete="off">
-<option value="+225" selected>🇨🇮 +225 - Côte d'Ivoire</option>
-<option value="+93">🇦🇫 +93 - Afghanistan</option>
-<option value="+355">🇦🇱 +355 - Albanie</option>
-<option value="+213">🇩🇿 +213 - Algérie</option>
-<option value="+376">🇦🇩 +376 - Andorre</option>
-<option value="+244">🇦🇴 +244 - Angola</option>
-<option value="+1264">🇦🇮 +1264 - Anguilla</option>
-<option value="+1268">🇦🇬 +1268 - Antigua-et-Barbuda</option>
-<option value="+54">🇦🇷 +54 - Argentine</option>
-<option value="+374">🇦🇲 +374 - Arménie</option>
-<option value="+297">🇦🇼 +297 - Aruba</option>
-<option value="+61">🇦🇺 +61 - Australie</option>
-<option value="+43">🇦🇹 +43 - Autriche</option>
-<option value="+994">🇦🇿 +994 - Azerbaïdjan</option>
-<option value="+1242">🇧🇸 +1242 - Bahamas</option>
-<option value="+973">🇧🇭 +973 - Bahreïn</option>
-<option value="+880">🇧🇩 +880 - Bangladesh</option>
-<option value="+1246">🇧🇧 +1246 - Barbade</option>
-<option value="+375">🇧🇾 +375 - Biélorussie</option>
-<option value="+32">🇧🇪 +32 - Belgique</option>
-<option value="+501">🇧🇿 +501 - Belize</option>
-<option value="+229">🇧🇯 +229 - Bénin</option>
-<option value="+1441">🇧🇲 +1441 - Bermudes</option>
-<option value="+975">🇧🇹 +975 - Bhoutan</option>
-<option value="+591">🇧🇴 +591 - Bolivie</option>
-<option value="+599">🇧🇶 +599 - Bonaire</option>
-<option value="+387">🇧🇦 +387 - Bosnie-Herzégovine</option>
-<option value="+267">🇧🇼 +267 - Botswana</option>
-<option value="+55">🇧🇷 +55 - Brésil</option>
-<option value="+673">🇧🇳 +673 - Brunei</option>
-<option value="+359">🇧🇬 +359 - Bulgarie</option>
-<option value="+226">🇧🇫 +226 - Burkina Faso</option>
-<option value="+257">🇧🇮 +257 - Burundi</option>
-<option value="+855">🇰🇭 +855 - Cambodge</option>
-<option value="+237">🇨🇲 +237 - Cameroun</option>
-<option value="+1">🇨🇦 +1 - Canada</option>
-<option value="+238">🇨🇻 +238 - Cap-Vert</option>
-<option value="+1345">🇰🇾 +1345 - Îles Caïmans</option>
-<option value="+236">🇨🇫 +236 - République Centrafricaine</option>
-<option value="+56">🇨🇱 +56 - Chili</option>
-<option value="+86">🇨🇳 +86 - Chine</option>
-<option value="+57">🇨🇴 +57 - Colombie</option>
-<option value="+269">🇰🇲 +269 - Comores</option>
-<option value="+242">🇨🇬 +242 - Congo</option>
-<option value="+243">🇨🇩 +243 - Congo RDC</option>
-<option value="+682">🇨🇰 +682 - Îles Cook</option>
-<option value="+82">🇰🇷 +82 - Corée du Sud</option>
-<option value="+850">🇰🇵 +850 - Corée du Nord</option>
-<option value="+506">🇨🇷 +506 - Costa Rica</option>
-<option value="+385">🇭🇷 +385 - Croatie</option>
-<option value="+53">🇨🇺 +53 - Cuba</option>
-<option value="+599">🇨🇼 +599 - Curaçao</option>
-<option value="+357">🇨🇾 +357 - Chypre</option>
-<option value="+420">🇨🇿 +420 - Tchéquie</option>
-<option value="+45">🇩🇰 +45 - Danemark</option>
-<option value="+253">🇩🇯 +253 - Djibouti</option>
-<option value="+1767">🇩🇲 +1767 - Dominique</option>
-<option value="+1809">🇩🇴 +1809 - République Dominicaine</option>
-<option value="+593">🇪🇨 +593 - Équateur</option>
-<option value="+20">🇪🇬 +20 - Égypte</option>
-<option value="+503">🇸🇻 +503 - El Salvador</option>
-<option value="+971">🇦🇪 +971 - Émirats Arabes Unis</option>
-<option value="+291">🇪🇷 +291 - Érythrée</option>
-<option value="+34">🇪🇸 +34 - Espagne</option>
-<option value="+268">🇸🇿 +268 - Eswatini</option>
-<option value="+372">🇪🇪 +372 - Estonie</option>
-<option value="+251">🇪🇹 +251 - Éthiopie</option>
-<option value="+679">🇫🇯 +679 - Fidji</option>
-<option value="+358">🇫🇮 +358 - Finlande</option>
-<option value="+33">🇫🇷 +33 - France</option>
-<option value="+241">🇬🇦 +241 - Gabon</option>
-<option value="+220">🇬🇲 +220 - Gambie</option>
-<option value="+995">🇬🇪 +995 - Géorgie</option>
-<option value="+49">🇩🇪 +49 - Allemagne</option>
-<option value="+233">🇬🇭 +233 - Ghana</option>
-<option value="+350">🇬🇮 +350 - Gibraltar</option>
-<option value="+30">🇬🇷 +30 - Grèce</option>
-<option value="+299">🇬🇱 +299 - Groenland</option>
-<option value="+1473">🇬🇩 +1473 - Grenade</option>
-<option value="+590">🇬🇵 +590 - Guadeloupe</option>
-<option value="+1671">🇬🇺 +1671 - Guam</option>
-<option value="+502">🇬🇹 +502 - Guatemala</option>
-<option value="+224">🇬🇳 +224 - Guinée</option>
-<option value="+240">🇬🇶 +240 - Guinée Équatoriale</option>
-<option value="+245">🇬🇼 +245 - Guinée-Bissau</option>
-<option value="+592">🇬🇾 +592 - Guyana</option>
-<option value="+509">🇭🇹 +509 - Haïti</option>
-<option value="+504">🇭🇳 +504 - Honduras</option>
-<option value="+852">🇭🇰 +852 - Hong Kong</option>
-<option value="+36">🇭🇺 +36 - Hongrie</option>
-<option value="+91">🇮🇳 +91 - Inde</option>
-<option value="+62">🇮🇩 +62 - Indonésie</option>
-<option value="+98">🇮🇷 +98 - Iran</option>
-<option value="+964">🇮🇶 +964 - Irak</option>
-<option value="+353">🇮🇪 +353 - Irlande</option>
-<option value="+354">🇮🇸 +354 - Islande</option>
-<option value="+972">🇮🇱 +972 - Israël</option>
-<option value="+39">🇮🇹 +39 - Italie</option>
-<option value="+1876">🇯🇲 +1876 - Jamaïque</option>
-<option value="+81">🇯🇵 +81 - Japon</option>
-<option value="+962">🇯🇴 +962 - Jordanie</option>
-<option value="+7">🇰🇿 +7 - Kazakhstan</option>
-<option value="+254">🇰🇪 +254 - Kenya</option>
-<option value="+996">🇰🇬 +996 - Kirghizistan</option>
-<option value="+686">🇰🇮 +686 - Kiribati</option>
-<option value="+383">🇽🇰 +383 - Kosovo</option>
-<option value="+965">🇰🇼 +965 - Koweït</option>
-<option value="+856">🇱🇦 +856 - Laos</option>
-<option value="+371">🇱🇻 +371 - Lettonie</option>
-<option value="+961">🇱🇧 +961 - Liban</option>
-<option value="+266">🇱🇸 +266 - Lesotho</option>
-<option value="+231">🇱🇷 +231 - Liberia</option>
-<option value="+218">🇱🇾 +218 - Libye</option>
-<option value="+423">🇱🇮 +423 - Liechtenstein</option>
-<option value="+370">🇱🇹 +370 - Lituanie</option>
-<option value="+352">🇱🇺 +352 - Luxembourg</option>
-<option value="+853">🇲🇴 +853 - Macao</option>
-<option value="+389">🇲🇰 +389 - Macédoine du Nord</option>
-<option value="+261">🇲🇬 +261 - Madagascar</option>
-<option value="+60">🇲🇾 +60 - Malaisie</option>
-<option value="+265">🇲🇼 +265 - Malawi</option>
-<option value="+960">🇲🇻 +960 - Maldives</option>
-<option value="+223">🇲🇱 +223 - Mali</option>
-<option value="+356">🇲🇹 +356 - Malte</option>
-<option value="+692">🇲🇭 +692 - Îles Marshall</option>
-<option value="+596">🇲🇶 +596 - Martinique</option>
-<option value="+222">🇲🇷 +222 - Mauritanie</option>
-<option value="+230">🇲🇺 +230 - Maurice</option>
-<option value="+269">🇾🇹 +269 - Mayotte</option>
-<option value="+52">🇲🇽 +52 - Mexique</option>
-<option value="+691">🇫🇲 +691 - Micronésie</option>
-<option value="+373">🇲🇩 +373 - Moldavie</option>
-<option value="+377">🇲🇨 +377 - Monaco</option>
-<option value="+976">🇲🇳 +976 - Mongolie</option>
-<option value="+382">🇲🇪 +382 - Monténégro</option>
-<option value="+1664">🇲🇸 +1664 - Montserrat</option>
-<option value="+212">🇲🇦 +212 - Maroc</option>
-<option value="+258">🇲🇿 +258 - Mozambique</option>
-<option value="+95">🇲🇲 +95 - Myanmar</option>
-<option value="+264">🇳🇦 +264 - Namibie</option>
-<option value="+674">🇳🇷 +674 - Nauru</option>
-<option value="+977">🇳🇵 +977 - Népal</option>
-<option value="+505">🇳🇮 +505 - Nicaragua</option>
-<option value="+227">🇳🇪 +227 - Niger</option>
-<option value="+234">🇳🇬 +234 - Nigeria</option>
-<option value="+683">🇳🇺 +683 - Niue</option>
-<option value="+47">🇳🇴 +47 - Norvège</option>
-<option value="+687">🇳🇨 +687 - Nouvelle-Calédonie</option>
-<option value="+64">🇳🇿 +64 - Nouvelle-Zélande</option>
-<option value="+968">🇴🇲 +968 - Oman</option>
-<option value="+92">🇵🇰 +92 - Pakistan</option>
-<option value="+680">🇵🇼 +680 - Palaos</option>
-<option value="+970">🇵🇸 +970 - Palestine</option>
-<option value="+507">🇵🇦 +507 - Panama</option>
-<option value="+675">🇵🇬 +675 - Papouasie-Nouvelle-Guinée</option>
-<option value="+595">🇵🇾 +595 - Paraguay</option>
-<option value="+31">🇳🇱 +31 - Pays-Bas</option>
-<option value="+51">🇵🇪 +51 - Pérou</option>
-<option value="+63">🇵🇭 +63 - Philippines</option>
-<option value="+48">🇵🇱 +48 - Pologne</option>
-<option value="+689">🇵🇫 +689 - Polynésie Française</option>
-<option value="+1787">🇵🇷 +1787 - Porto Rico</option>
-<option value="+351">🇵🇹 +351 - Portugal</option>
-<option value="+974">🇶🇦 +974 - Qatar</option>
-<option value="+262">🇷🇪 +262 - La Réunion</option>
-<option value="+40">🇷🇴 +40 - Roumanie</option>
-<option value="+7">🇷🇺 +7 - Russie</option>
-<option value="+250">🇷🇼 +250 - Rwanda</option>
-<option value="+590">🇧🇱 +590 - Saint-Barthélemy</option>
-<option value="+1869">🇰🇳 +1869 - Saint-Christophe-et-Niévès</option>
-<option value="+1758">🇱🇨 +1758 - Sainte-Lucie</option>
-<option value="+590">🇲🇫 +590 - Saint-Martin</option>
-<option value="+508">🇵🇲 +508 - Saint-Pierre-et-Miquelon</option>
-<option value="+1784">🇻🇨 +1784 - Saint-Vincent-et-les-Grenadines</option>
-<option value="+685">🇼🇸 +685 - Samoa</option>
-<option value="+1684">🇦🇸 +1684 - Samoa Américaines</option>
-<option value="+378">🇸🇲 +378 - Saint-Marin</option>
-<option value="+239">🇸🇹 +239 - Sao Tomé-et-Principe</option>
-<option value="+966">🇸🇦 +966 - Arabie Saoudite</option>
-<option value="+221">🇸🇳 +221 - Sénégal</option>
-<option value="+381">🇷🇸 +381 - Serbie</option>
-<option value="+248">🇸🇨 +248 - Seychelles</option>
-<option value="+232">🇸🇱 +232 - Sierra Leone</option>
-<option value="+65">🇸🇬 +65 - Singapour</option>
-<option value="+1721">🇸🇽 +1721 - Saint-Martin Néerlandais</option>
-<option value="+421">🇸🇰 +421 - Slovaquie</option>
-<option value="+386">🇸🇮 +386 - Slovénie</option>
-<option value="+677">🇸🇧 +677 - Îles Salomon</option>
-<option value="+252">🇸🇴 +252 - Somalie</option>
-<option value="+27">🇿🇦 +27 - Afrique du Sud</option>
-<option value="+211">🇸🇸 +211 - Soudan du Sud</option>
-<option value="+249">🇸🇩 +249 - Soudan</option>
-<option value="+94">🇱🇰 +94 - Sri Lanka</option>
-<option value="+46">🇸🇪 +46 - Suède</option>
-<option value="+41">🇨🇭 +41 - Suisse</option>
-<option value="+597">🇸🇷 +597 - Suriname</option>
-<option value="+963">🇸🇾 +963 - Syrie</option>
-<option value="+886">🇹🇼 +886 - Taïwan</option>
-<option value="+992">🇹🇯 +992 - Tadjikistan</option>
-<option value="+255">🇹🇿 +255 - Tanzanie</option>
-<option value="+235">🇹🇩 +235 - Tchad</option>
-<option value="+66">🇹🇭 +66 - Thaïlande</option>
-<option value="+670">🇹🇱 +670 - Timor-Leste</option>
-<option value="+228">🇹🇬 +228 - Togo</option>
-<option value="+690">🇹🇰 +690 - Tokelau</option>
-<option value="+676">🇹🇴 +676 - Tonga</option>
-<option value="+1868">🇹🇹 +1868 - Trinité-et-Tobago</option>
-<option value="+216">🇹🇳 +216 - Tunisie</option>
-<option value="+90">🇹🇷 +90 - Turquie</option>
-<option value="+993">🇹🇲 +993 - Turkménistan</option>
-<option value="+1649">🇹🇨 +1649 - Îles Turques-et-Caïques</option>
-<option value="+688">🇹🇻 +688 - Tuvalu</option>
-<option value="+256">🇺🇬 +256 - Ouganda</option>
-<option value="+380">🇺🇦 +380 - Ukraine</option>
-<option value="+598">🇺🇾 +598 - Uruguay</option>
-<option value="+1">🇺🇸 +1 - États-Unis</option>
-<option value="+998">🇺🇿 +998 - Ouzbékistan</option>
-<option value="+678">🇻🇺 +678 - Vanuatu</option>
-<option value="+379">🇻🇦 +379 - Vatican</option>
-<option value="+58">🇻🇪 +58 - Venezuela</option>
-<option value="+84">🇻🇳 +84 - Vietnam</option>
-<option value="+1284">🇻🇬 +1284 - Îles Vierges Britanniques</option>
-<option value="+1340">🇻🇮 +1340 - Îles Vierges Américaines</option>
-<option value="+681">🇼🇫 +681 - Wallis-et-Futuna</option>
-<option value="+967">🇾🇪 +967 - Yémen</option>
-<option value="+260">🇿🇲 +260 - Zambie</option>
-<option value="+263">🇿🇼 +263 - Zimbabwe</option>
-</select>
-<input id="sPhone" name="zedbook-phone" placeholder="Numéro de téléphone" inputmode="tel" autocomplete="off">
-</div><p id="errPhone" class="errMsg"></p>
-<div id="emailBlock"><input id="sEmail" name="zedbook-new-email" placeholder="Adresse e-mail" type="email" autocomplete="off"><p id="errEmail" class="errMsg"></p></div>
+<div class="phoneRow"><select id="sCode" autocomplete="off"><option value="+225" selected>🇨🇮 +225 - Côte d'Ivoire</option><option value="+93">🇦🇫 +93 - Afghanistan</option><option value="+355">🇦🇱 +355 - Albanie</option><option value="+213">🇩🇿 +213 - Algérie</option><option value="+376">🇦🇩 +376 - Andorre</option><option value="+244">🇦🇴 +244 - Angola</option><option value="+54">🇦🇷 +54 - Argentine</option><option value="+61">🇦🇺 +61 - Australie</option><option value="+43">🇦🇹 +43 - Autriche</option><option value="+229">🇧🇯 +229 - Bénin</option><option value="+226">🇧🇫 +226 - Burkina Faso</option><option value="+237">🇨🇲 +237 - Cameroun</option><option value="+1">🇨🇦 +1 - Canada</option><option value="+238">🇨🇻 +238 - Cap-Vert</option><option value="+86">🇨🇳 +86 - Chine</option><option value="+242">🇨🇬 +242 - Congo</option><option value="+243">🇨🇩 +243 - Congo RDC</option><option value="+33">🇫🇷 +33 - France</option><option value="+49">🇩🇪 +49 - Allemagne</option><option value="+233">🇬🇭 +233 - Ghana</option><option value="+224">🇬🇳 +224 - Guinée</option><option value="+225">🇨🇮 +225 - Côte d'Ivoire</option><option value="+254">🇰🇪 +254 - Kenya</option><option value="+223">🇲🇱 +223 - Mali</option><option value="+212">🇲🇦 +212 - Maroc</option><option value="+227">🇳🇪 +227 - Niger</option><option value="+234">🇳🇬 +234 - Nigeria</option><option value="+221">🇸🇳 +221 - Sénégal</option><option value="+27">🇿🇦 +27 - Afrique du Sud</option><option value="+228">🇹🇬 +228 - Togo</option><option value="+1">🇺🇸 +1 - États-Unis</option></select><input id="sPhone" placeholder="Numéro de téléphone" inputmode="tel" autocomplete="off"></div><p id="errPhone" class="errMsg"></p>
+<div id="emailBlock"><input id="sEmail" placeholder="Adresse e-mail" type="email" autocomplete="off"><p id="errEmail" class="errMsg"></p></div>
 <div id="phoneInfoBlock" class="hidden"><p style="font-size:14px;color:#0a7a00;background:#eaffea;padding:10px;border-radius:10px;margin:6px 0">✅ Mode Téléphone : il n'est pas nécessaire de fournir une adresse e-mail. Veuillez saisir votre numéro de téléphone et votre mot de passe.</p></div>
-<div class="passRow"><input id="sPass" name="zedbook-new-pass1" placeholder="Créer un mot de passe" type="password" autocomplete="new-password"><button type="button" class="eye" onclick="var e=document.getElementById('sPass');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div><p id="errPass" class="errMsg"></p>
-<div class="passRow"><input id="sPass2" name="zedbook-new-pass2" placeholder="Confirmez votre mot de passe" type="password" autocomplete="new-password"><button type="button" class="eye" onclick="var e=document.getElementById('sPass2');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div><p id="errPass2" class="errMsg"></p>
-<button id="btnCreate" type="submit" style="width:100%;padding:15px;font-size:16px">Créer mon compte</button>
-<p id="signupMsg" style="text-align:center"></p>
-</form>
-</div></div>
-</div>
-<div id="bossSite" class="qg hidden">
-<div style="display:flex;justify-content:space-between;align-items:center"><h2>👑 BUREAU PATRON - <span class="gold">CŒUR DE ZEDBOOK</span></h2><button class="ghost" onclick="exitBoss()">Quitter QG</button></div>
-<p style="color:#FFD700">Lien secret actif - Toi seul tu vois ceci. Ne partage jamais.</p>
-<div class="stat"><div><b id="stPosts">0</b>Publications</div><div><b id="stComments">0</b>Commentaires</div><div><b id="stLikes">0</b>Likes</div><div><b id="stUsers">0</b>Auteurs</div></div>
-<div class="qgDept"><button onclick="showDept('users')">👥 Utilisateurs</button><button onclick="showDept('posts')">📝 Publications</button><button onclick="showDept('support')">💬 Support Client</button><button onclick="showDept('modo')">🛡️ Modération</button><button onclick="showDept('secu')">🔒 Sécurité</button><button onclick="showDept('contenu')">🎬 Contenu / Vidéos</button><button onclick="showDept('employes')">💼 Employés</button></div>
-<div id="deptBox"></div>
-</div>
+<div class="passRow"><input id="sPass" placeholder="Créer un mot de passe" type="password" autocomplete="new-password"><button type="button" class="eye" onclick="var e=document.getElementById('sPass');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div><p id="errPass" class="errMsg"></p>
+<div class="passRow"><input id="sPass2" placeholder="Confirmez votre mot de passe" type="password" autocomplete="new-password"><button type="button" class="eye" onclick="var e=document.getElementById('sPass2');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div><p id="errPass2" class="errMsg"></p>
+<button id="btnCreate" type="submit" style="width:100%;padding:15px;font-size:16px;background:linear-gradient(135deg,#FFD700,#FF9D00)">Créer mon compte</button><p id="signupMsg" style="text-align:center"></p>
+</form></div></div></div>
+<div id="bossSite" class="qg hidden"><div style="display:flex;justify-content:space-between;align-items:center"><h2>👑 BUREAU PATRON</h2><button class="ghost" onclick="exitBoss()">Quitter QG</button></div><div id="deptBox"></div></div>
 <script>
 const SUPABASE_URL="https://cifypzoizqqzediyaduy.supabase.co";
 const SUPABASE_KEY="sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null,forgotEmail='',signupMode='email';
-function isBoss(){ const u=new URL(window.location.href); if(u.searchParams.get('boss')==='zedbook-2026-secret') return true; if(window.location.hash==='#patron-ZANA2026') return true; return false; }
+let currentUser=null,forgotEmail='',signupMode='email',allPosts=[];
+function isBoss(){const u=new URL(window.location.href); if(u.searchParams.get('boss')==='zedbook-2026-secret') return true; if(window.location.hash==='#patron-ZANA2026') return true; return false;}
 function exitBoss(){window.location.href=window.location.origin+window.location.pathname;}
-function showDept(name){ const box=document.getElementById('deptBox'); if(name==='users'){box.innerHTML='<div class="card"><h3>Utilisateurs</h3><div id="bossUsers">Chargement...</div></div>';loadBossUsers();} if(name==='posts'){box.innerHTML='<div class="card"><h3>Publications</h3><div id="bossPosts">Chargement...</div></div>';loadBossPosts();} if(name==='support'){box.innerHTML='<div class="card"><h3>Support Client</h3><p>Messages des utilisateurs.</p></div>';} if(name==='modo'){box.innerHTML='<div class="card"><h3>Moderation</h3><button onclick="showDept(\'posts\')">Voir Publications</button></div>';} if(name==='secu'){box.innerHTML='<div class="card"><h3>Securite</h3><p>Lien secret actif.</p></div>';} if(name==='contenu'){box.innerHTML='<div class="card"><h3>Contenu / Videos</h3><button onclick="showDept(\'posts\')">Voir Contenu</button></div>';} if(name==='employes'){box.innerHTML='<div class="card"><h3>Employes</h3><p>1 - Toi, le Patron</p></div>';} }
-async function loadBossUsers(){ const {data}=await sb.from('posts').select('author_name').limit(100); const names=[...new Set((data||[]).map(p=>p.author_name||'Utilisateur'))]; document.getElementById('bossUsers').innerHTML=names.map(n=>'<div style="padding:8px;border-bottom:1px solid #eee">'+n+'</div>').join('')||'Aucun utilisateur'; document.getElementById('stUsers').innerText=names.length; }
-async function loadBossPosts(){ const {data}=await sb.from('posts').select('*').order('created_at',{ascending:false}).limit(50); document.getElementById('bossPosts').innerHTML=(data||[]).map(p=>'<div style="padding:10px;border-bottom:1px solid #eee"><b>'+(p.author_name||'Utilisateur')+'</b><br>'+(p.content||'').substring(0,120)+'<br><button class="ghost" onclick="deleteBossPost('+p.id+')">Supprimer</button></div>').join('')||'Aucune publication'; }
-async function deleteBossPost(id){if(!confirm('Supprimer ?')) return; await sb.from('posts').delete().eq('id',id); loadBossPosts(); loadBossStats();}
-async function loadBossStats(){ const {data:p}=await sb.from('posts').select('id'); const {data:c}=await sb.from('comments').select('id'); const {data:l}=await sb.from('likes').select('id'); document.getElementById('stPosts').innerText=(p||[]).length; document.getElementById('stComments').innerText=(c||[]).length; document.getElementById('stLikes').innerText=(l||[]).length; }
 function toggleSettings(){document.getElementById('settingsBox').classList.toggle('hidden');}
-function openSignup(){document.getElementById('signupModal').classList.remove('hidden');var t=document.getElementById('signupMsgTop'); if(t){t.innerText='';} document.getElementById('signupMsg').innerText='';document.body.style.overflow='hidden';}
-function closeSignup(){document.getElementById('signupModal').classList.add('hidden');document.body.style.overflow='';}
+function openSignup(){document.getElementById('signupModal').classList.remove('hidden');document.getElementById('signupMsg').innerText='';document.body.style.overflow='hidden';}
 function showForgot(){document.getElementById('forgotBox').classList.toggle('hidden');}
 function calcAge(d){var t=new Date(),b=new Date(d),a=t.getFullYear()-b.getFullYear(),m=t.getMonth()-b.getMonth(); if(m<0||(m===0&&t.getDate()<b.getDate())) a--; return a;}
-function phoneToEmail(fullPhone){ var d=fullPhone.replace(/[^0-9]/g,''); return d+'@phone.zedbook.com'; }
-function loginToEmail(v){ v=v.trim(); if(v.indexOf('@')>=0) return v; var d=v.replace(/[^0-9]/g,''); if(d.length<8) return v; if(v.charAt(0)==='+') return d+'@phone.zedbook.com'; if(d.length===10) return '225'+d+'@phone.zedbook.com'; return d+'@phone.zedbook.com'; }
-function setSignupMode(m){ signupMode=m; document.getElementById('tabEmail').classList.toggle('on',m==='email'); document.getElementById('tabPhone').classList.toggle('on',m==='phone'); document.getElementById('emailBlock').classList.toggle('hidden',m!=='email'); document.getElementById('phoneInfoBlock').classList.toggle('hidden',m!=='phone'); var t=document.getElementById('signupMsgTop'); if(t) t.innerText = m==='phone' ? 'Mode Téléphone : veuillez saisir votre numéro et votre mot de passe.' : ''; }
+function phoneToEmail(f){return f.replace(/[^0-9]/g,'')+'@phone.zedbook.com';}
+function loginToEmail(v){v=v.trim(); if(v.indexOf('@')>=0) return v; var d=v.replace(/[^0-9]/g,''); if(d.length<8) return v; if(v.charAt(0)==='+') return d+'@phone.zedbook.com'; if(d.length===10) return '225'+d+'@phone.zedbook.com'; return d+'@phone.zedbook.com';}
+function setSignupMode(m){signupMode=m; document.getElementById('tabEmail').classList.toggle('on',m==='email'); document.getElementById('tabPhone').classList.toggle('on',m==='phone'); document.getElementById('emailBlock').classList.toggle('hidden',m!=='email'); document.getElementById('phoneInfoBlock').classList.toggle('hidden',m!=='phone');}
+function showPage(p){ ['pageHome','pageProfile','pageFriends','pageShop'].forEach(id=>document.getElementById(id).classList.add('hidden')); if(p==='home') document.getElementById('pageHome').classList.remove('hidden'); if(p==='profile') document.getElementById('pageProfile').classList.remove('hidden'); if(p==='friends') document.getElementById('pageFriends').classList.remove('hidden'); if(p==='shop') document.getElementById('pageShop').classList.remove('hidden'); ['navHome','navFriends','navShop'].forEach(id=>{var e=document.getElementById(id); if(e) e.classList.remove('on');}); if(p==='home') document.getElementById('navHome').classList.add('on'); if(p==='friends') document.getElementById('navFriends').classList.add('on'); if(p==='shop') document.getElementById('navShop').classList.add('on'); window.scrollTo(0,0); }
+function searchPosts(q){ q=(q||'').toLowerCase(); if(!q){ renderFeed(allPosts); return; } renderFeed(allPosts.filter(p=>(p.content||'').toLowerCase().includes(q)||(p.author_name||'').toLowerCase().includes(q))); }
 async function sendCode(){forgotEmail=document.getElementById('fEmail').value.trim(); if(!forgotEmail) return; const {error}=await sb.auth.signInWithOtp({email:forgotEmail,options:{shouldCreateUser:false}}); document.getElementById('forgotMsg').innerText=error?error.message:'Code envoyé. Veuillez vérifier votre e-mail. Valable 10 min.'; if(!error) document.getElementById('codeBox').classList.remove('hidden');}
-async function resetPass(){ const code=document.getElementById('otp').value.trim(),np=document.getElementById('newPass').value,np2=document.getElementById('newPass2').value; if(np!==np2){document.getElementById('forgotMsg').innerText='Les mots de passe ne correspondent pas';return;} const {error}=await sb.auth.verifyOtp({email:forgotEmail,token:code,type:'email'}); if(error){document.getElementById('forgotMsg').innerText='Code invalide ou expiré';return;} const u=await sb.auth.updateUser({password:np}); if(u.error){document.getElementById('forgotMsg').innerText=u.error.message;return;} document.getElementById('forgotMsg').innerText='Mot de passe modifié. Veuillez vous connecter.'; checkUser(); }
-async function setupPush(){ try{ const OneSignal=window.OneSignal; if(!OneSignal||!currentUser) return; await OneSignal.Slidedown.promptPush(); const pid=await OneSignal.User.PushSubscription.id; if(pid){ await sb.from('profiles').upsert({id:currentUser.id,onesignal_id:pid},{onConflict:'id'}); } }catch(e){} }
-async function checkUser(){ const {data}=await sb.auth.getUser(); currentUser=data.user; if(!currentUser){document.getElementById('authBox').classList.remove('hidden');document.getElementById('app').classList.add('hidden'); document.getElementById('signupModal').classList.add('hidden'); document.body.style.overflow=''; return;} document.getElementById('authBox').classList.add('hidden');document.getElementById('signupModal').classList.add('hidden');document.body.style.overflow='';document.getElementById('app').classList.remove('hidden'); const nm=currentUser.user_metadata?.full_name||currentUser.user_metadata?.phone||currentUser.email||'Utilisateur'; document.getElementById('who').innerText=nm; document.getElementById('myAvatar').innerText=nm.charAt(0).toUpperCase(); loadFeed(); setupPush(); }
+async function resetPass(){const code=document.getElementById('otp').value.trim(),np=document.getElementById('newPass').value,np2=document.getElementById('newPass2').value; if(np!==np2){document.getElementById('forgotMsg').innerText='Les mots de passe ne correspondent pas';return;} const {error}=await sb.auth.verifyOtp({email:forgotEmail,token:code,type:'email'}); if(error){document.getElementById('forgotMsg').innerText='Code invalide ou expiré';return;} const u=await sb.auth.updateUser({password:np}); if(u.error){document.getElementById('forgotMsg').innerText=u.error.message;return;} document.getElementById('forgotMsg').innerText='Mot de passe modifié. Veuillez vous connecter.'; checkUser();}
+async function setupPush(){try{const OneSignal=window.OneSignal; if(!OneSignal||!currentUser) return; await OneSignal.Slidedown.promptPush(); const pid=await OneSignal.User.PushSubscription.id; if(pid){await sb.from('profiles').upsert({id:currentUser.id,onesignal_id:pid},{onConflict:'id'});}}catch(e){}}
+async function checkUser(){const {data}=await sb.auth.getUser(); currentUser=data.user; if(!currentUser){document.getElementById('authBox').classList.remove('hidden');document.getElementById('app').classList.add('hidden');document.getElementById('signupModal').classList.add('hidden');document.getElementById('bottomNav').classList.add('hidden');document.body.style.overflow=''; return;} document.getElementById('authBox').classList.add('hidden');document.getElementById('signupModal').classList.add('hidden');document.body.style.overflow='';document.getElementById('app').classList.remove('hidden');document.getElementById('bottomNav').classList.remove('hidden'); const nm=currentUser.user_metadata?.full_name||currentUser.user_metadata?.phone||currentUser.email||'Utilisateur'; document.getElementById('who').innerText=nm; document.getElementById('greetName').innerText=nm; document.getElementById('profileName').innerText=nm; document.getElementById('myAvatar').innerText=nm.charAt(0).toUpperCase(); document.getElementById('profileAvatar').innerText=nm.charAt(0).toUpperCase(); document.getElementById('content').placeholder='Quoi de neuf, '+nm+' ?'; loadFeed(); setupPush();}
 async function logout(){document.getElementById('settingsBox').classList.add('hidden');await sb.auth.signOut();checkUser();}
-async function publish(){ const content=document.getElementById('content').value.trim(); const file=document.getElementById('file').files[0]; if(!content&&!file){document.getElementById('pubMsg').innerText='Veuillez écrire quelque chose ou choisir un média';return;} document.getElementById('pubMsg').innerText='Envoi en cours...'; let media_url=null,media_type=null; if(file){ const path=currentUser.id+'/'+Date.now()+'.'+file.name.split('.').pop(); const up=await sb.storage.from('media').upload(path,file); if(up.error){document.getElementById('pubMsg').innerText='Échec de l’envoi : '+up.error.message;return;} media_url=sb.storage.from('media').getPublicUrl(path).data.publicUrl; media_type=file.type.startsWith('video')?'video':'image'; } const {error}=await sb.from('posts').insert({user_id:currentUser.id,content,media_url,media_type,author_name:currentUser.user_metadata?.full_name||currentUser.user_metadata?.phone||currentUser.email}); if(error){document.getElementById('pubMsg').innerText=error.message;return;} document.getElementById('content').value='';document.getElementById('file').value='';document.getElementById('pubMsg').innerText='Publié !'; loadFeed(); }
-async function loadFeed(){ const {data:posts}=await sb.from('posts').select('*').order('created_at',{ascending:false}).limit(50); if(!posts) return; for(const p of posts){await sb.from('post_views').insert({post_id:p.id,user_id:currentUser.id}).catch(()=>{});} const {data:likes}=await sb.from('likes').select('*'); const {data:comments}=await sb.from('comments').select('*'); const {data:views}=await sb.from('post_views').select('*'); let html=''; for(const p of posts){ const lk=(likes||[]).filter(l=>l.post_id==p.id); const cm=(comments||[]).filter(c=>c.post_id==p.id); const vw=(views||[]).filter(v=>v.post_id==p.id).length; const liked=lk.some(l=>l.user_id==currentUser.id); const init=(p.author_name||'Z').charAt(0).toUpperCase(); let media=''; if(p.media_url){media=p.media_type=='video'?`<video src="${p.media_url}" controls preload="metadata" playsinline></video>`:`<img class="post-img" loading="lazy" src="${p.media_url}" onclick="openFull('${p.media_url}','image')">`;} html+=`<div class="card"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">${init}</div><div><b>${p.author_name||'Utilisateur'}</b><div class="meta">${new Date(p.created_at).toLocaleString()} • ${vw} vues</div></div></div><p>${(p.content||'').replace(/</g,'&lt;')}</p>${media}<div class="actions"><button onclick="likePost(${p.id},${liked})">${liked?'❤️':'🤍'} ${lk.length}</button><button class="ghost" onclick="document.getElementById('c${p.id}').classList.toggle('hidden')">💬 ${cm.length} Commentaires</button></div><div id="c${p.id}" class="hidden">${cm.map(c=>`<div class="comment">${c.content}</div>`).join('')}<input id="in${p.id}" placeholder="Écrire un commentaire..."><button onclick="commentPost(${p.id})">Envoyer</button></div></div>`; } document.getElementById('feed').innerHTML=html||'<p style="text-align:center">Aucune publication</p>'; }
-async function likePost(id,liked){if(liked) await sb.from('likes').delete().eq('post_id',id).eq('user_id',currentUser.id); else await sb.from('likes').insert({post_id:id,user_id:currentUser.id,type:'like'}); loadFeed();}
+async function publish(){const content=document.getElementById('content').value.trim(); const file=document.getElementById('file').files[0]; if(!content&&!file){document.getElementById('pubMsg').innerText='Veuillez écrire quelque chose ou choisir un média';return;} document.getElementById('pubMsg').innerText='Envoi en cours...'; let media_url=null,media_type=null; if(file){const path=currentUser.id+'/'+Date.now()+'.'+file.name.split('.').pop(); const up=await sb.storage.from('media').upload(path,file); if(up.error){document.getElementById('pubMsg').innerText='Échec de l’envoi : '+up.error.message;return;} media_url=sb.storage.from('media').getPublicUrl(path).data.publicUrl; media_type=file.type.startsWith('video')?'video':'image';} const {error}=await sb.from('posts').insert({user_id:currentUser.id,content,media_url,media_type,author_name:currentUser.user_metadata?.full_name||currentUser.user_metadata?.phone||currentUser.email}); if(error){document.getElementById('pubMsg').innerText=error.message;return;} document.getElementById('content').value='';document.getElementById('file').value='';document.getElementById('pubMsg').innerText='Publié !'; loadFeed();}
+function renderFeed(posts){ const feed=document.getElementById('feed'); if(!posts||posts.length===0){ feed.innerHTML='<div class="card" style="text-align:center;color:#777">Aucune publication pour le moment.<br>Sois le premier à publier !</div>'; document.getElementById('myFeed').innerHTML='<p style="color:#777">Aucune publication.</p>'; return; } let html=''; for(const p of posts){ let media=''; if(p.media_url){media=p.media_type=='video'?`<video src="${p.media_url}" controls preload="metadata" playsinline></video>`:`<img class="post-img" loading="lazy" src="${p.media_url}" onclick="openFull('${p.media_url}','image')">`;} const isMine=currentUser && p.user_id===currentUser.id; html+=`<div class="card"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">${(p.author_name||'Z').charAt(0).toUpperCase()}</div><div style="flex:1"><b>${p.author_name||'Utilisateur'}</b><div class="meta">${new Date(p.created_at).toLocaleString()} • 🌍 Public</div></div>${isMine?`<button class="ghost" style="border:0;background:#fee;padding:8px 10px;border-radius:10px" onclick="deletePost(${p.id})">🗑️ Supprimer</button>`:''}</div><p>${(p.content||'').replace(/</g,'&lt;')}</p>${media}<div class="postActions"><button onclick="likePost(${p.id})">👍 J'aime</button><button onclick="document.getElementById('c${p.id}').classList.toggle('hidden')">💬 Commenter</button><button onclick="sharePost(${p.id})">↗️ Partager</button></div><div id="c${p.id}" class="hidden"><div id="comments${p.id}"></div><div style="display:flex;gap:6px;margin-top:8px"><input id="in${p.id}" placeholder="Écrire un commentaire..." style="margin:0"><button style="background:linear-gradient(135deg,#FFD700,#FF9D00);border:0;border-radius:10px;padding:10px 14px;font-weight:900" onclick="commentPost(${p.id})">Envoyer</button></div></div></div>`; } feed.innerHTML=html; const mine=posts.filter(p=>currentUser&&p.user_id===currentUser.id); document.getElementById('myFeed').innerHTML=mine.length?mine.map(p=>`<div style="padding:10px;border-bottom:1px solid #eee">${(p.content||'').substring(0,100)}</div>`).join(''):'<p style="color:#777">Aucune publication.</p>'; loadCommentsFor(posts); }
+async function loadCommentsFor(posts){ const {data:comments}=await sb.from('comments').select('*'); for(const p of posts){ const cm=(comments||[]).filter(c=>c.post_id==p.id); const el=document.getElementById('comments'+p.id); if(el) el.innerHTML=cm.map(c=>`<div class="comment">${c.content}</div>`).join(''); } }
+async function loadFeed(){ const {data:posts}=await sb.from('posts').select('*').order('created_at',{ascending:false}).limit(50); allPosts=posts||[]; renderFeed(allPosts); const {data:users}=await sb.from('posts').select('author_name').limit(50); const names=[...new Set((users||[]).map(u=>u.author_name||'Utilisateur'))]; document.getElementById('friendsList').innerHTML=names.map(n=>`<div style="padding:10px;border-bottom:1px solid #eee;display:flex;gap:10px;align-items:center"><div class="avatar" style="width:36px;height:36px;font-size:16px">${n.charAt(0).toUpperCase()}</div><b>${n}</b></div>`).join('')||'Aucun ami pour le moment'; }
+async function likePost(id){ if(!currentUser) return; const {data:ex}=await sb.from('likes').select('*').eq('post_id',id).eq('user_id',currentUser.id); if(ex&&ex.length>0) await sb.from('likes').delete().eq('post_id',id).eq('user_id',currentUser.id); else await sb.from('likes').insert({post_id:id,user_id:currentUser.id,type:'like'}); alert('Merci pour ton J\'aime !'); }
 async function commentPost(id){const t=document.getElementById('in'+id).value.trim(); if(!t) return; await sb.from('comments').insert({post_id:id,user_id:currentUser.id,content:t}); loadFeed();}
+async function deletePost(id){ if(!confirm('Supprimer cette publication ?')) return; await sb.from('posts').delete().eq('id',id); loadFeed(); }
+function sharePost(id){ const url=window.location.origin+window.location.pathname; if(navigator.share){ navigator.share({title:'Zedbook',text:'Regarde cette publication sur Zedbook',url:url}).catch(()=>{}); } else { navigator.clipboard.writeText(url); alert('Lien copié !'); } }
 function openFull(url,type){document.getElementById('fullBox').innerHTML=`<div class="full" onclick="closeFull()"><span>✕</span>${type=='image'?`<img src="${url}">`:`<video src="${url}" controls autoplay></video>`}</div>`;document.getElementById('fullBox').classList.remove('hidden');}
 function closeFull(){document.getElementById('fullBox').classList.add('hidden');document.getElementById('fullBox').innerHTML='';}
-if(isBoss()){ document.getElementById('normalSite').classList.add('hidden'); document.getElementById('bossSite').classList.remove('hidden'); loadBossStats(); showDept('users'); } else { checkUser(); }
+if(isBoss()){document.getElementById('normalSite').classList.add('hidden');document.getElementById('bossSite').classList.remove('hidden');document.getElementById('deptBox').innerHTML='<div class="card"><h3>QG Patron</h3><p>Tu es dans le QG.</p></div>';} else { checkUser(); }
 </script>
 <script>
-// FIX ACCES - CONNEXION D'ABORD, INSCRIPTION CACHEE, PAS D'EFFACEMENT
 (function(){
-  // Au chargement : on force Connexion visible, Inscription cachee
-  var sm=document.getElementById('signupModal');
-  if(sm) sm.classList.add('hidden');
-  var ab=document.getElementById('authBox');
-  if(ab) ab.classList.remove('hidden');
-  document.body.style.overflow='';
-  function showMsg(txt,color){ var t=document.getElementById('signupMsgTop'), b=document.getElementById('signupMsg'); if(t){ t.innerText=txt; t.style.color=color; } if(b){ b.innerText=txt; b.style.color=color; } }
-  async function goToLogin(prefill,msg){
-    try{ await sb.auth.signOut(); }catch(e){}
-    var sm2=document.getElementById('signupModal');
-    if(sm2) sm2.classList.add('hidden');
-    document.body.style.overflow='';
-    var auth=document.getElementById('authBox');
-    if(auth) auth.classList.remove('hidden');
-    var app=document.getElementById('app');
-    if(app) app.classList.add('hidden');
-    if(prefill){
-      var inp=document.getElementById('email');
-      if(inp) inp.value=prefill;
-      var p=document.getElementById('pass');
-      if(p){ p.value=''; setTimeout(function(){p.focus();},100); }
-    }
-    var m=document.getElementById('authMsg');
-    if(m){ m.style.color='green'; m.innerText=msg||'Veuillez vous connecter avec votre numéro et votre mot de passe.'; }
-    window.scrollTo(0,0);
-  }
+  var sm=document.getElementById('signupModal'); if(sm) sm.classList.add('hidden');
+  function showMsg(txt,color){var t=document.getElementById('signupMsgTop'),b=document.getElementById('signupMsg'); if(t){t.innerText=txt;t.style.color=color;} if(b){b.innerText=txt;b.style.color=color;}}
+  async function goToLogin(prefill,msg){ try{await sb.auth.signOut();}catch(e){} var sm2=document.getElementById('signupModal'); if(sm2) sm2.classList.add('hidden'); document.body.style.overflow=''; var auth=document.getElementById('authBox'); if(auth) auth.classList.remove('hidden'); var app=document.getElementById('app'); if(app) app.classList.add('hidden'); document.getElementById('bottomNav').classList.add('hidden'); if(prefill){var inp=document.getElementById('email'); if(inp) inp.value=prefill; var p=document.getElementById('pass'); if(p){p.value=''; setTimeout(function(){p.focus();},100);}} var m=document.getElementById('authMsg'); if(m){m.style.color='green'; m.innerText=msg||'Veuillez vous connecter avec votre numéro et votre mot de passe.';} window.scrollTo(0,0); }
   window.goToLogin=goToLogin;
-  var loginForm=document.getElementById('loginForm');
-  if(loginForm){ loginForm.addEventListener('submit', async function(e){ e.preventDefault(); e.stopPropagation(); var raw=document.getElementById('email').value.trim(), pass=document.getElementById('pass').value; if(!raw||!pass){document.getElementById('authMsg').style.color='red';document.getElementById('authMsg').innerText='Veuillez saisir votre numéro et votre mot de passe'; return;} var email=loginToEmail(raw); var r=await sb.auth.signInWithPassword({email:email,password:pass}); if(r.error){ document.getElementById('authMsg').style.color='red'; document.getElementById('authMsg').innerText='Compte invalide. Veuillez vérifier votre numéro exactement comme lors de l’inscription ainsi que votre mot de passe.'; return;} document.getElementById('authMsg').innerText=''; checkUser(); }); }
-  var form=document.getElementById('signupForm');
-  if(!form) return;
-  form.addEventListener('submit', async function(e){
-    e.preventDefault();
-    e.stopPropagation();
-    showMsg('Création en cours, veuillez patienter...','black');
-    var btn=document.getElementById('btnCreate'); btn.innerText='Création en cours...'; btn.disabled=true;
-    var nom=document.getElementById('sNom').value.trim(), prenom=document.getElementById('sPrenom').value.trim(), dob=document.getElementById('sDOB').value, phone=document.getElementById('sPhone').value.trim(), email=document.getElementById('sEmail').value.trim(), pass=document.getElementById('sPass').value, pass2=document.getElementById('sPass2').value, code=document.getElementById('sCode').value;
-    function setErr(inputId,errId,txt){ var inp=document.getElementById(inputId), el=document.getElementById(errId); if(el) el.innerText=txt||''; if(inp){ if(txt) inp.classList.add('err'); else inp.classList.remove('err'); } }
-    setErr('sNom','errNom',''); setErr('sPrenom','errPrenom',''); setErr('sDOB','errDOB',''); setErr('sPhone','errPhone',''); setErr('sEmail','errEmail',''); setErr('sPass','errPass',''); setErr('sPass2','errPass2','');
-    var ok=true;
-    if(!nom){ setErr('sNom','errNom','Ce champ est obligatoire'); ok=false; }
-    if(!prenom){ setErr('sPrenom','errPrenom','Ce champ est obligatoire'); ok=false; }
-    if(!dob){ setErr('sDOB','errDOB','Ce champ est obligatoire'); ok=false; }
-    else if(calcAge(dob)<13){ setErr('sDOB','errDOB','Vous devez avoir au moins 13 ans'); ok=false; }
-    if(!phone){ setErr('sPhone','errPhone','Ce champ est obligatoire'); ok=false; }
-    if(signupMode==='email' && !email){ setErr('sEmail','errEmail','Ce champ est obligatoire'); ok=false; }
-    if(!pass){ setErr('sPass','errPass','Ce champ est obligatoire'); ok=false; }
-    else if(pass.length<6){ setErr('sPass','errPass','Le mot de passe doit contenir au minimum 6 caractères'); ok=false; }
-    if(!pass2){ setErr('sPass2','errPass2','Ce champ est obligatoire'); ok=false; }
-    else if(pass!==pass2){ setErr('sPass2','errPass2','Les mots de passe ne correspondent pas'); ok=false; }
-    if(!ok){
-      // NE PAS EFFACER LES CASES - ON GARDE TOUT, ON MONTRE JUSTE LES ERREURS EN ROUGE
-      showMsg('Veuillez remplir les champs en rouge','red'); btn.innerText='Créer mon compte'; btn.disabled=false; return;
-    }
-    try{
-      var finalEmail, finalData, loginPrefill;
-      if(signupMode==='phone'){
-        var fullPhone=code+phone.replace(/\s/g,'');
-        finalEmail=phoneToEmail(fullPhone);
-        finalData={full_name:prenom+' '+nom,birthdate:dob,phone:fullPhone,login_phone:fullPhone};
-        loginPrefill=fullPhone;
-      } else {
-        finalEmail=email;
-        finalData={full_name:prenom+' '+nom,birthdate:dob,phone:code+' '+phone};
-        loginPrefill=email;
-      }
-      var r=await sb.auth.signUp({email:finalEmail,password:pass,options:{data:finalData}});
-      btn.disabled=false; btn.innerText='Créer mon compte';
-      if(r.error){
-        var m=r.error.message||'Erreur';
-        if(m.toLowerCase().indexOf('already')>=0 || m.toLowerCase().indexOf('existe')>=0 || m.toLowerCase().indexOf('registered')>=0){ showMsg('Ce numéro existe déjà. Vous allez être redirigé vers la page de connexion.','red'); setTimeout(function(){ goToLogin(loginPrefill,'Ce numéro existe déjà. Veuillez vous connecter.'); }, 1000); return; }
-        // NE PAS EFFACER - GARDER LES CASES
-        showMsg(m,'red'); return;
-      }
-      showMsg('Compte créé. Ouverture automatique de la page de connexion...','green');
-      setTimeout(function(){ goToLogin(loginPrefill,'Compte créé. Veuillez vous connecter avec votre numéro et votre mot de passe.'); }, 1000);
-    }catch(err){ btn.disabled=false; btn.innerText='Créer mon compte'; showMsg('Erreur : '+err.message,'red'); }
-  });
+  var loginForm=document.getElementById('loginForm'); if(loginForm){loginForm.addEventListener('submit', async function(e){e.preventDefault(); e.stopPropagation(); var raw=document.getElementById('email').value.trim(), pass=document.getElementById('pass').value; if(!raw||!pass){document.getElementById('authMsg').style.color='red';document.getElementById('authMsg').innerText='Veuillez saisir votre numéro et votre mot de passe'; return;} var email=loginToEmail(raw); var r=await sb.auth.signInWithPassword({email:email,password:pass}); if(r.error){document.getElementById('authMsg').style.color='red'; document.getElementById('authMsg').innerText='Compte invalide. Veuillez vérifier votre numéro exactement comme lors de l’inscription ainsi que votre mot de passe.'; return;} document.getElementById('authMsg').innerText=''; checkUser();});}
+  var form=document.getElementById('signupForm'); if(!form) return;
+  form.addEventListener('submit', async function(e){ e.preventDefault(); e.stopPropagation(); showMsg('Création en cours, veuillez patienter...','black'); var btn=document.getElementById('btnCreate'); btn.innerText='Création en cours...'; btn.disabled=true; var nom=document.getElementById('sNom').value.trim(), prenom=document.getElementById('sPrenom').value.trim(), dob=document.getElementById('sDOB').value, phone=document.getElementById('sPhone').value.trim(), email=document.getElementById('sEmail').value.trim(), pass=document.getElementById('sPass').value, pass2=document.getElementById('sPass2').value, code=document.getElementById('sCode').value; function setErr(a,b,txt){var inp=document.getElementById(a),el=document.getElementById(b); if(el) el.innerText=txt||''; if(inp){if(txt) inp.classList.add('err'); else inp.classList.remove('err');}} setErr('sNom','errNom',''); setErr('sPrenom','errPrenom',''); setErr('sDOB','errDOB',''); setErr('sPhone','errPhone',''); setErr('sEmail','errEmail',''); setErr('sPass','errPass',''); setErr('sPass2','errPass2',''); var ok=true; if(!nom){setErr('sNom','errNom','Ce champ est obligatoire'); ok=false;} if(!prenom){setErr('sPrenom','errPrenom','Ce champ est obligatoire'); ok=false;} if(!dob){setErr('sDOB','errDOB','Ce champ est obligatoire'); ok=false;} else if(calcAge(dob)<13){setErr('sDOB','errDOB','Vous devez avoir au moins 13 ans'); ok=false;} if(!phone){setErr('sPhone','errPhone','Ce champ est obligatoire'); ok=false;} if(signupMode==='email' && !email){setErr('sEmail','errEmail','Ce champ est obligatoire'); ok=false;} if(!pass){setErr('sPass','errPass','Ce champ est obligatoire'); ok=false;} else if(pass.length<6){setErr('sPass','errPass','Le mot de passe doit contenir au minimum 6 caractères'); ok=false;} if(!pass2){setErr('sPass2','errPass2','Ce champ est obligatoire'); ok=false;} else if(pass!==pass2){setErr('sPass2','errPass2','Les mots de passe ne correspondent pas'); ok=false;} if(!ok){showMsg('Veuillez remplir les champs en rouge','red'); btn.innerText='Créer mon compte'; btn.disabled=false; return;} try{ var finalEmail,finalData,loginPrefill; if(signupMode==='phone'){var fullPhone=code+phone.replace(/\s/g,''); finalEmail=phoneToEmail(fullPhone); finalData={full_name:prenom+' '+nom,birthdate:dob,phone:fullPhone,login_phone:fullPhone}; loginPrefill=fullPhone;} else {finalEmail=email; finalData={full_name:prenom+' '+nom,birthdate:dob,phone:code+' '+phone}; loginPrefill=email;} var r=await sb.auth.signUp({email:finalEmail,password:pass,options:{data:[STRIPPED]
+  btn.disabled=false; btn.innerText='Créer mon compte'; if(r.error){var m=r.error.message||'Erreur'; if(m.toLowerCase().indexOf('already')>=0||m.toLowerCase().indexOf('existe')>=0||m.toLowerCase().indexOf('registered')>=0){showMsg('Ce numéro existe déjà. Vous allez être redirigé vers la page de connexion.','red'); setTimeout(function(){goToLogin(loginPrefill,'Ce numéro existe déjà. Veuillez vous connecter.');},1000); return;} showMsg(m,'red'); return;} showMsg('Compte créé. Ouverture automatique de la page de connexion...','green'); setTimeout(function(){goToLogin(loginPrefill,'Compte créé. Veuillez vous connecter avec votre numéro et votre mot de passe.');},1000);}catch(err){btn.disabled=false; btn.innerText='Créer mon compte'; showMsg('Erreur : '+err.message,'red');} });
 })();
 </script>
 </body>
