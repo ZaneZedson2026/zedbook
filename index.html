@@ -471,6 +471,23 @@ async function markAllRead(){
 }
 if(currentUser){loadPublicFromSupabase().then(function(){renderFeed(allPosts);loadNotifs();});}
 setInterval(function(){if(currentUser)loadNotifs();},15000);
+</script><script>
+// ZEDBOOK mondial : relie le compte à cet appareil, sans toucher aux contacts
+var zbLinkedUser=null;
+function zbLinkOneSignal(){
+  if(!window.currentUser || !currentUser.phone) return;
+  if(zbLinkedUser===currentUser.phone) return;
+  window.OneSignalDeferred=window.OneSignalDeferred||[];
+  OneSignalDeferred.push(async function(OneSignal){
+    try{
+      await OneSignal.login(String(currentUser.phone));
+      zbLinkedUser=currentUser.phone;
+      var st=document.getElementById('notifStatus');
+      if(st) st.innerText='Statut : compte relié à cet appareil ✅';
+    }catch(e){}
+  });
+}
+setInterval(zbLinkOneSignal,3000);
 </script>
 </body>
 </html>
