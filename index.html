@@ -54,7 +54,7 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 <form id="loginForm" novalidate autocomplete="off"><input type="text" style="display:none" autocomplete="username"><input type="password" style="display:none" autocomplete="new-password"><input id="email" name="zedbook-login-email" placeholder="E-mail ou numéro de téléphone" type="text" autocomplete="off"><div class="passRow"><input id="pass" name="zedbook-login-pass" placeholder="Mot de passe" type="password" autocomplete="new-password"><button type="button" class="eye" onclick="var e=document.getElementById('pass');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div><button type="submit" style="width:100%;padding:15px;font-size:16px">Continuer</button></form>
 <button type="button" style="width:100%;margin-top:10px;padding:14px;background:#fff;border:2px solid #FFD700;color:#B8860B" onclick="openSignup()">Créer un compte Zedbook</button>
 <button type="button" class="ghost" style="width:100%;margin-top:10px;padding:14px;color:#B8860B" onclick="showForgot()">Mot de passe oublié ?</button>
-<p id="authMsg" style="color:red;text-align:center"></p>
+<p id="authMsg" style="color:green;text-align:center"></p>
 <div id="forgotBox" class="hidden" style="border-top:1px solid #eee;margin-top:12px;padding-top:12px"><h3>Mot de passe oublié</h3><input id="fEmail" placeholder="Ton e-mail" type="email" autocomplete="off"><button style="width:100%" onclick="sendCode()">Envoyer le code par e-mail (10 min)</button><div id="codeBox" class="hidden"><input id="otp" placeholder="Code à 6 chiffres" inputmode="numeric" autocomplete="off"><input id="newPass" placeholder="Nouveau mot de passe" type="password" autocomplete="new-password"><input id="newPass2" placeholder="Confirme le nouveau mot de passe" type="password" autocomplete="new-password"><button style="width:100%" onclick="resetPass()">Changer mon mot de passe</button></div><p id="forgotMsg" style="color:green;text-align:center"></p></div>
 </div>
 <div id="app" class="hidden">
@@ -64,9 +64,9 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 <div id="fullBox" class="hidden"></div>
 </div>
 <div id="signupModal" class="wall hidden">
-<div class="wallTop"><h2 style="margin:0">Créer un compte <span class="gold">Zedbook</span></h2><p style="color:#777;margin:6px 0 0">Choisis : avec e-mail ou avec numéro</p><p id="signupMsgTop" class="topMsg"></p></div>
+<div class="wallTop"><h2 style="margin:0">Créer un compte <span class="gold">Zedbook</span></h2><p style="color:#777;margin:6px 0 0">Tu es nouveau, tu es dehors. Inscris-toi d'abord pour avoir accès.</p><p id="signupMsgTop" class="topMsg"></p></div>
 <div class="wallBody"><div class="wallBox">
-<div style="display:flex;gap:8px;margin-bottom:12px"><button type="button" id="tabEmail" class="tab on" onclick="setSignupMode('email')">📧 E-mail</button><button type="button" id="tabPhone" class="tab" onclick="setSignupMode('phone')">📱 Téléphone sans OTP</button></div>
+<div style="display:flex;gap:8px;margin-bottom:12px"><button type="button" id="tabEmail" class="tab on" onclick="setSignupMode('email')">📧 E-mail</button><button type="button" id="tabPhone" class="tab" onclick="setSignupMode('phone')">📱 Téléphone</button></div>
 <form id="signupForm" novalidate autocomplete="off">
 <input type="text" style="display:none" autocomplete="username" tabindex="-1"><input type="password" style="display:none" autocomplete="new-password" tabindex="-1">
 <input id="sNom" name="zedbook-nom" placeholder="Nom" autocomplete="off"><p id="errNom" class="errMsg"></p>
@@ -307,13 +307,12 @@ video{width:100%;border-radius:14px;margin-top:8px;background:#000;max-height:60
 <input id="sPhone" name="zedbook-phone" placeholder="Numéro de téléphone" inputmode="tel" autocomplete="off">
 </div><p id="errPhone" class="errMsg"></p>
 <div id="emailBlock"><input id="sEmail" name="zedbook-new-email" placeholder="Adresse e-mail" type="email" autocomplete="off"><p id="errEmail" class="errMsg"></p></div>
-<div id="phoneInfoBlock" class="hidden"><p style="font-size:14px;color:#0a7a00;background:#eaffea;padding:10px;border-radius:10px;margin:6px 0">✅ Mode Téléphone : pas besoin d'e-mail, pas besoin de code SMS. Mets juste ton numéro + ton mot de passe, ça crée ton compte tout de suite.</p></div>
+<div id="phoneInfoBlock" class="hidden"><p style="font-size:14px;color:#0a7a00;background:#eaffea;padding:10px;border-radius:10px;margin:6px 0">✅ Mode Téléphone : pas besoin d'e-mail. Mets juste ton numéro + ton mot de passe, ça crée ton compte, puis tu te connectes avec tes 2 cases.</p></div>
 <div class="passRow"><input id="sPass" name="zedbook-new-pass1" placeholder="Créer un mot de passe" type="password" autocomplete="new-password"><button type="button" class="eye" onclick="var e=document.getElementById('sPass');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div><p id="errPass" class="errMsg"></p>
 <div class="passRow"><input id="sPass2" name="zedbook-new-pass2" placeholder="Confirme ton mot de passe" type="password" autocomplete="new-password"><button type="button" class="eye" onclick="var e=document.getElementById('sPass2');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div><p id="errPass2" class="errMsg"></p>
 <button id="btnCreate" type="submit" style="width:100%;padding:15px;font-size:16px">Créer mon compte</button>
 <p id="signupMsg" style="text-align:center"></p>
 </form>
-<button type="button" class="ghost" style="width:100%;margin-top:8px" onclick="window.location.href=window.location.origin+window.location.pathname+'?login=1&v=112';return false;">Retour à la connexion</button>
 </div></div>
 </div>
 <div id="bossSite" class="qg hidden">
@@ -341,8 +340,8 @@ function closeSignup(){document.getElementById('signupModal').classList.add('hid
 function showForgot(){document.getElementById('forgotBox').classList.toggle('hidden');}
 function calcAge(d){var t=new Date(),b=new Date(d),a=t.getFullYear()-b.getFullYear(),m=t.getMonth()-b.getMonth(); if(m<0||(m===0&&t.getDate()<b.getDate())) a--; return a;}
 function phoneToEmail(fullPhone){ var d=fullPhone.replace(/[^0-9]/g,''); return d+'@phone.zedbook.com'; }
-function loginToEmail(v){ v=v.trim(); if(v.indexOf('@')>=0) return v; var d=v.replace(/[^0-9]/g,''); if(d.length<8) return v; if(v.charAt(0)==='+') return d+'@phone.zedbook.com'; if(d.length===10 && d.charAt(0)==='0') return '225'+d.slice(1)+'@phone.zedbook.com'; if(d.length===10) return '225'+d+'@phone.zedbook.com'; return d+'@phone.zedbook.com'; }
-function setSignupMode(m){ signupMode=m; document.getElementById('tabEmail').classList.toggle('on',m==='email'); document.getElementById('tabPhone').classList.toggle('on',m==='phone'); document.getElementById('emailBlock').classList.toggle('hidden',m!=='email'); document.getElementById('phoneInfoBlock').classList.toggle('hidden',m!=='phone'); var t=document.getElementById('signupMsgTop'); if(t) t.innerText = m==='phone' ? 'Mode Téléphone : pas de code SMS, juste numéro + mot de passe.' : ''; }
+function loginToEmail(v){ v=v.trim(); if(v.indexOf('@')>=0) return v; var d=v.replace(/[^0-9]/g,''); if(d.length<8) return v; if(v.charAt(0)==='+') return d+'@phone.zedbook.com'; if(d.length===10) return '225'+d+'@phone.zedbook.com'; return d+'@phone.zedbook.com'; }
+function setSignupMode(m){ signupMode=m; document.getElementById('tabEmail').classList.toggle('on',m==='email'); document.getElementById('tabPhone').classList.toggle('on',m==='phone'); document.getElementById('emailBlock').classList.toggle('hidden',m!=='email'); document.getElementById('phoneInfoBlock').classList.toggle('hidden',m!=='phone'); var t=document.getElementById('signupMsgTop'); if(t) t.innerText = m==='phone' ? 'Mode Téléphone : juste numéro + mot de passe.' : ''; }
 async function sendCode(){forgotEmail=document.getElementById('fEmail').value.trim(); if(!forgotEmail) return; const {error}=await sb.auth.signInWithOtp({email:forgotEmail,options:{shouldCreateUser:false}}); document.getElementById('forgotMsg').innerText=error?error.message:'Code envoyé. Vérifie ton e-mail. Valable 10 min.'; if(!error) document.getElementById('codeBox').classList.remove('hidden');}
 async function resetPass(){ const code=document.getElementById('otp').value.trim(),np=document.getElementById('newPass').value,np2=document.getElementById('newPass2').value; if(np!==np2){document.getElementById('forgotMsg').innerText='Les mots de passe ne correspondent pas';return;} const {error}=await sb.auth.verifyOtp({email:forgotEmail,token:code,type:'email'}); if(error){document.getElementById('forgotMsg').innerText='Code invalide ou expiré';return;} const u=await sb.auth.updateUser({password:np}); if(u.error){document.getElementById('forgotMsg').innerText=u.error.message;return;} document.getElementById('forgotMsg').innerText='Mot de passe changé ! Connecte-toi.'; checkUser(); }
 async function setupPush(){ try{ const OneSignal=window.OneSignal; if(!OneSignal||!currentUser) return; await OneSignal.Slidedown.promptPush(); const pid=await OneSignal.User.PushSubscription.id; if(pid){ await sb.from('profiles').upsert({id:currentUser.id,onesignal_id:pid},{onConflict:'id'}); } }catch(e){} }
@@ -357,11 +356,28 @@ function closeFull(){document.getElementById('fullBox').classList.add('hidden');
 if(isBoss()){ document.getElementById('normalSite').classList.add('hidden'); document.getElementById('bossSite').classList.remove('hidden'); loadBossStats(); showDept('users'); } else { checkUser(); }
 </script>
 <script>
-// OPTION B - E-MAIL OU TELEPHONE SANS OTP - RETOUR QUI MARCHE
+// V119 - ON NE DIT PLUS SANS OTP - JUSTE TELEPHONE - AUTOMATIQUE
 (function(){
   function showMsg(txt,color){ var t=document.getElementById('signupMsgTop'), b=document.getElementById('signupMsg'); if(t){ t.innerText=txt; t.style.color=color; } if(b){ b.innerText=txt; b.style.color=color; } }
+  async function goToLogin(prefill,msg){
+    try{ await sb.auth.signOut(); }catch(e){}
+    document.getElementById('signupModal').classList.add('hidden');
+    document.body.style.overflow='';
+    document.getElementById('authBox').classList.remove('hidden');
+    document.getElementById('app').classList.add('hidden');
+    if(prefill){
+      var inp=document.getElementById('email');
+      if(inp) inp.value=prefill;
+      var p=document.getElementById('pass');
+      if(p){ p.value=''; setTimeout(function(){p.focus();},100); }
+    }
+    var m=document.getElementById('authMsg');
+    if(m){ m.style.color='green'; m.innerText=msg||'Compte créé. Connecte-toi avec tes 2 cases : ton numéro + ton mot de passe.'; }
+    window.scrollTo(0,0);
+  }
+  window.goToLogin=goToLogin;
   var loginForm=document.getElementById('loginForm');
-  if(loginForm){ loginForm.addEventListener('submit', async function(e){ e.preventDefault(); var raw=document.getElementById('email').value.trim(), pass=document.getElementById('pass').value; if(!raw||!pass){document.getElementById('authMsg').innerText='Mets ton e-mail ou ton numéro + mot de passe'; return;} var email=loginToEmail(raw); var r=await sb.auth.signInWithPassword({email:email,password:pass}); if(r.error){ document.getElementById('authMsg').innerText='Ce compte est invalide. Vérifie ton e-mail / numéro et ton mot de passe.'; return;} checkUser(); }); }
+  if(loginForm){ loginForm.addEventListener('submit', async function(e){ e.preventDefault(); var raw=document.getElementById('email').value.trim(), pass=document.getElementById('pass').value; if(!raw||!pass){document.getElementById('authMsg').style.color='red';document.getElementById('authMsg').innerText='Mets ton numéro + ton mot de passe'; return;} var email=loginToEmail(raw); var r=await sb.auth.signInWithPassword({email:email,password:pass}); if(r.error){ document.getElementById('authMsg').style.color='red'; document.getElementById('authMsg').innerText='Compte invalide. Vérifie ton numéro exactement comme à l’inscription + ton mot de passe.'; return;} document.getElementById('authMsg').innerText=''; checkUser(); }); }
   var form=document.getElementById('signupForm');
   if(!form) return;
   form.addEventListener('submit', async function(e){
@@ -384,24 +400,27 @@ if(isBoss()){ document.getElementById('normalSite').classList.add('hidden'); doc
     else if(pass!==pass2){ setErr('sPass2','errPass2','Les mots de passe ne correspondent pas'); ok=false; }
     if(!ok){ showMsg('Remplis les champs en rouge','red'); btn.innerText='Créer mon compte'; btn.disabled=false; return; }
     try{
-      var finalEmail, finalData;
+      var finalEmail, finalData, loginPrefill;
       if(signupMode==='phone'){
         var fullPhone=code+phone.replace(/\s/g,'');
         finalEmail=phoneToEmail(fullPhone);
         finalData={full_name:prenom+' '+nom,birthdate:dob,phone:fullPhone,login_phone:fullPhone};
+        loginPrefill=fullPhone;
       } else {
         finalEmail=email;
         finalData={full_name:prenom+' '+nom,birthdate:dob,phone:code+' '+phone};
+        loginPrefill=email;
       }
-      var r=await sb.auth.signUp({email:finalEmail,password:pass,options:{data:finalData}});
+      var r=await sb.auth.signUp({email:finalEmail,password:pass,options:{data:[STRIPPED]
       btn.disabled=false; btn.innerText='Créer mon compte';
       if(r.error){
         var m=r.error.message||'Erreur';
-        if(m.toLowerCase().indexOf('already')>=0 || m.toLowerCase().indexOf('existe')>=0 || m.toLowerCase().indexOf('registered')>=0){ showMsg(signupMode==='phone' ? 'Ce numéro existe déjà. Clique Retour à la connexion et connecte-toi avec ton numéro.' : 'Cet e-mail existe déjà. Clique Retour à la connexion.','red'); return; }
+        if(m.toLowerCase().indexOf('already')>=0 || m.toLowerCase().indexOf('existe')>=0 || m.toLowerCase().indexOf('registered')>=0){ showMsg('Ce numéro existe déjà. On t’envoie tout seul sur la connexion.','red'); setTimeout(function(){ goToLogin(loginPrefill,'Ce numéro existe déjà. Connecte-toi avec tes 2 cases.'); }, 1000); return; }
         showMsg(m,'red'); return;
       }
-      if(signupMode==='phone'){ showMsg('Compte créé avec ton numéro. Tu peux te connecter avec ton numéro + mot de passe.','green'); setTimeout(function(){ window.location.href=window.location.origin+window.location.pathname+'?login=1&v=112'; }, 2000); return; }
-      showMsg('Compte créé. Va dans ta boîte mail, confirme, puis connecte-toi.','green');
+      showMsg('Compte créé. Ouverture automatique de la connexion...','green');
+      document.getElementById('signupForm').reset();
+      setTimeout(function(){ goToLogin(loginPrefill,'Compte créé. Connecte-toi avec tes 2 cases : ton numéro + ton mot de passe.'); }, 1000);
     }catch(err){ btn.disabled=false; btn.innerText='Créer mon compte'; showMsg('Erreur : '+err.message,'red'); }
   });
 })();
