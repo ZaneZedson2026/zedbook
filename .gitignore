@@ -1,0 +1,6 @@
+# Zedbook - Fichiers à ne pas mettre sur GitHub
+node_modules/
+.env
+.env.local
+.DS_Store
+*.log
