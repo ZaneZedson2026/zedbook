@@ -4,77 +4,72 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Zedbook</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1877f2">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){try{await OneSignal.init({appId:"18a1815a-ecde-475d-90bb-74235102250a",allowLocalhostAsSecureOrigin:true})}catch(e){}});</script>
 <style>
 *{box-sizing:border-box}html,body{margin:0;padding:0;overflow-x:hidden}body{font-family:Inter,Arial,sans-serif;background:#f0f2f5;color:#111;padding-bottom:76px;-webkit-tap-highlight-color:transparent}
 .hidden{display:none!important}button{cursor:pointer;border:0;background:none}button:active{transform:scale(.98)}
-/* HEADER FIXE - SANS DEBORDEMENT */
-.header{background:#fff;display:flex;align-items:center;gap:6px;padding:8px 8px;position:sticky;top:0;z-index:50;box-shadow:0 1px 6px #0001;width:100%;max-width:100vw;overflow:hidden}
+.header{background:#fff;display:flex;align-items:center;gap:6px;padding:8px;position:sticky;top:0;z-index:50;box-shadow:0 1px 6px #0001;width:100%;max-width:100vw;overflow:hidden}
 .logoZ{width:40px;height:40px;min-width:40px;border-radius:50%;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#7a4d00);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#fff;flex-shrink:0}
 .logoText{font-size:19px;font-weight:900;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(180deg,#FFE95A,#FFD700,#B8860B);-webkit-background-clip:text;-webkit-text-fill-color:transparent;flex-shrink:0}
 .hSpacer{flex:1;min-width:4px}
 .iconBtn{width:38px;height:38px;min-width:38px;border-radius:50%;background:#f0f2f5;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
 .iconBtn .dot{position:absolute;top:-2px;right:-2px;background:red;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900}
 .avatar{width:38px;height:38px;min-width:38px;border-radius:50%;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#B8860B);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;cursor:pointer;overflow:hidden;flex-shrink:0}.avatar img{width:100%;height:100%;object-fit:cover}
-/* GREET - SANS DEBORDEMENT */
 .greet{padding:12px 12px 4px;max-width:100vw;overflow:hidden}.greet h2{margin:0;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.greet p{margin:2px 0 0;color:#666;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card{background:#fff;margin:10px;border-radius:14px;padding:12px;box-shadow:0 1px 6px #0001;max-width:100%;overflow:hidden}
 .successBox{background:#E8F5E9;border:1px solid #22c55e;border-radius:12px;padding:12px;text-align:center;margin-bottom:10px}
 .pubInput{flex:1;background:#f0f2f5;border:0;border-radius:20px;padding:11px 12px;font-size:14px;outline:none;cursor:pointer;min-width:0}
-/* TABS STORIES / REELS - SANS UNDERLINE QUI TRAINENT */
-.tabsTop{display:flex;background:#fff;margin:10px;border-radius:14px;overflow:hidden;position:relative}.tabsTop button{flex:1;padding:13px 6px;background:#fff;font-weight:800;font-size:15px;color:#777;position:relative;white-space:nowrap}.tabsTop button.on{color:#111}.tabsTop button.on::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;background:#1877F2;border-radius:3px 3px 0 0}
-/* STORIES - CORRIGE */
-.stories{display:flex;gap:10px;overflow-x:auto;padding:6px 10px;scrollbar-width:none}.stories::-webkit-scrollbar{display:none}.story{min-width:110px;width:110px;height:175px;border-radius:14px;background:#ddd;position:relative;overflow:hidden;flex-shrink:0;display:flex;flex-direction:column;justify-content:flex-end;padding:8px;color:#fff;font-weight:700;font-size:12px;cursor:pointer}.story img,.story video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.story .inner{position:relative;z-index:2;overflow:hidden}.story .inner div:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.story:first-child{background:linear-gradient(180deg,#FFD700,#FF8C00)}.story .plus{width:34px;height:34px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:6px;border:3px solid #FFD700}.story .ava{width:36px;height:36px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-weight:900;border:3px solid #FFD700;margin-bottom:6px;overflow:hidden}.story .ava img{width:100%;height:100%;object-fit:cover}
-/* POSTS */
-.post-img{width:100%;display:block;object-fit:cover;max-height:600px;cursor:pointer;background:#000}video.post-vid{width:100%;display:block;background:#000;max-height:600px;object-fit:contain}.meta{color:#777;font-size:12px}.postActions{display:flex;gap:6px;margin-top:10px;border-top:1px solid #eee;padding-top:10px}.postActions button{flex:1;background:#f0f2f5;padding:9px 4px;border-radius:10px;font-weight:700;font-size:13px;white-space:nowrap}.comment{background:#f0f2f5;padding:8px 10px;border-radius:12px;margin-top:6px;font-size:14px;word-break:break-word}
+.tabsTop{display:flex;background:#fff;margin:10px;border-radius:14px;overflow:hidden;position:relative}.tabsTop button{flex:1;padding:13px 6px;background:#fff;font-weight:800;font-size:15px;color:#777;position:relative;white-space:nowrap;border:0}.tabsTop button.on{color:#111}.tabsTop button.on::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;background:#1877F2;border-radius:3px 3px 0 0}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:10px 12px;scrollbar-width:none;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.stories::-webkit-scrollbar{display:none}
+.story{min-width:220px;width:220px;height:350px;border-radius:20px;background:#ddd;position:relative;overflow:hidden;flex-shrink:0;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;color:#fff;font-weight:800;font-size:15px;cursor:pointer;scroll-snap-align:start;box-shadow:0 6px 20px #0003;transition:transform .2s}
+.story:active{transform:scale(.97)}.story img,.story video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.story .inner{position:relative;z-index:2;overflow:hidden;width:100%}.story .inner div:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;font-size:15px;text-shadow:0 2px 6px #000}
+.story:first-child{background:linear-gradient(180deg,#FFD700,#FF8C00)}.story .plus{width:48px;height:48px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:8px;border:4px solid #FFD700}
+.story .ava{width:52px;height:52px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;border:4px solid #FFD700;margin-bottom:8px;overflow:hidden;flex-shrink:0}.story .ava img{width:100%;height:100%;object-fit:cover}
+.post-img{width:100%;display:block;object-fit:cover;max-height:600px;cursor:pointer;background:#000}video.post-vid{width:100%;display:block;background:#000;max-height:600px;object-fit:contain}.meta{color:#777;font-size:12px}.postActions{display:flex;gap:6px;margin-top:10px;border-top:1px solid #eee;padding-top:10px}.postActions button{flex:1;background:#f0f2f5;padding:9px 4px;border-radius:10px;font-weight:700;font-size:13px;white-space:nowrap}.postActions button.liked{background:#FFE95A}
+.comment{background:#f0f2f5;padding:8px 10px;border-radius:12px;margin-top:6px;font-size:14px;word-break:break-word}.comment .cBtn{font-size:12px;padding:4px 8px;border-radius:8px;background:#fff;margin-left:4px;font-weight:700}
 .bottomNav{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;align-items:center;justify-content:space-around;padding:8px 6px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0002;z-index:60}.bottomNav button{font-size:22px;padding:6px 10px;border-radius:12px;position:relative}.bottomNav button.center{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#7a4d00);color:#fff;font-size:28px;font-weight:900;margin-top:-26px}.bottomNav .dot{position:absolute;top:0;right:2px;background:red;color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .auth{max-width:460px;margin:20px auto;background:#fff;padding:20px;border-radius:20px;box-shadow:0 10px 40px #FFD70044}.logo{width:68px;height:68px;border-radius:20px;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#7a4d00);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;color:#fff;margin:0 auto 8px}
 input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e8d27a;border-radius:10px;outline:none;background:#fff;font-size:16px}input:focus{border-color:#FFD700}input.err{border-color:red}.auth button{padding:12px 14px;border-radius:10px;font-weight:900}button.ghost{background:#f0f0f0}.passRow{display:flex;gap:8px;align-items:center}.passRow input{flex:1;min-width:0}.eye{width:48px;flex-shrink:0;background:#f0f0f0;border-radius:10px}.errMsg{color:#dc2626;font-size:13px;margin:0 0 6px;min-height:16px}.fieldLabel{font-weight:700;font-size:13px;margin:10px 0 2px}
-/* DRAWER PARAMETRES - CORRIGE, PLUS DE TEXTE COUPE */
 .overlay{position:fixed;inset:0;background:#0006;z-index:90;opacity:0;pointer-events:none}.overlay.show{opacity:1;pointer-events:auto}.drawer{position:fixed;top:0;right:0;bottom:0;width:320px;max-width:88vw;background:#fff;z-index:100;transform:translateX(105%);overflow-y:auto;padding:14px;transition:transform .25s ease}.drawer.show{transform:translateX(0)}.drawer .item{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;width:100%;text-align:left;font-size:15px;white-space:normal;word-break:break-word}.drawer .item:hover{background:#f0f2f5}.drawer .item span.ic{width:38px;height:38px;min-width:38px;border-radius:50%;background:#f0f2f5;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}.drawer .fullBtn{width:100%;padding:12px;border-radius:10px;font-weight:900;white-space:normal;word-break:break-word}
 .wall{position:fixed;inset:0;background:#fff;z-index:300;display:flex;flex-direction:column;overflow:hidden}.wallTop{background:#fff;padding:16px 14px 10px;text-align:center;border-bottom:2px solid #FFD700;flex-shrink:0}.wallBody{flex:1;overflow-y:auto;padding:16px 14px 30px}.wallBox{max-width:480px;margin:0 auto}
-/* MODAL - SANS SAUT */
 .modal{position:fixed;inset:0;background:#0006;z-index:200;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none}.modal.show{opacity:1;pointer-events:auto}.modalBox{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px}
 .cover{height:170px;background:linear-gradient(135deg,#111,#B8860B,#FFD700);border-radius:14px;position:relative;overflow:hidden;cursor:pointer}.cover img{width:100%;height:100%;object-fit:cover}.profileHead{background:#fff;margin:10px;border-radius:14px;padding:14px}.bigAva{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#B8860B);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;color:#fff;border:4px solid #fff;overflow:hidden;cursor:pointer;margin-top:-44px;position:relative;z-index:2}.bigAva img{width:100%;height:100%;object-fit:cover}.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 0;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{border:0;background:#f0f2f5;padding:9px 14px;border-radius:20px;font-weight:700;white-space:nowrap;flex-shrink:0}.tabs button.on{background:#111;color:#fff}
-/* TOAST UNIQUE - PAS DE BOITE IA PARTOUT */
 .toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:11px 18px;border-radius:30px;z-index:1000;font-weight:700;font-size:13px;opacity:0;pointer-events:none;max-width:92vw;text-align:center;box-shadow:0 10px 30px #0005;white-space:normal;word-break:break-word}.toast.show{opacity:1}
 .storyViewer{position:fixed;inset:0;background:#000;z-index:600;display:flex;flex-direction:column}.storyViewer .bars{display:flex;gap:4px;padding:10px}.storyViewer .bars div{flex:1;height:4px;background:#fff5;border-radius:4px;overflow:hidden}.storyViewer .bars div i{display:block;height:100%;background:#fff;width:0%}.storyViewer .media{flex:1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;touch-action:pan-y}.storyViewer .media img,.storyViewer .media video{max-width:100%;max-height:100%;object-fit:contain}
 .chatItem{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;cursor:pointer}.onlineDot{width:12px;height:12px;background:#22c55e;border-radius:50%;border:2px solid #fff;position:absolute;bottom:2px;right:2px}.bubble{max-width:78%;padding:10px 12px;border-radius:16px;margin:6px 0;font-size:15px;word-break:break-word}.bubble.me{background:linear-gradient(135deg,#FFD700,#FF9D00);margin-left:auto}.bubble.other{background:#f0f2f5}
 .pubStatus{padding:11px;border-radius:12px;background:#FFF8DC;border:1px solid #FFD700;font-weight:800;text-align:center;margin-top:10px;font-size:13px}
-.viewer{position:fixed;inset:0;background:#000;z-index:800;display:flex;flex-direction:column}.viewerTop{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:10px;background:linear-gradient(180deg,#000a,transparent)}.viewerTop button{background:#fff3;color:#fff;border-radius:50%;width:42px;height:42px;font-size:18px;flex-shrink:0}.viewerStage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;touch-action:none;background:#000}.viewerStage img,.viewerStage video{max-width:100%;max-height:100%;object-fit:contain;transition:transform .15s;transform-origin:center center;user-select:none}.viewerBottom{position:absolute;bottom:0;left:0;right:0;z-index:10;padding:14px;background:linear-gradient(0deg,#000a,transparent);color:#fff}.viewerControls{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}.viewerControls button{background:#fff2;color:#fff;border-radius:20px;padding:9px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+.viewer{position:fixed;inset:0;background:#000;z-index:800;display:flex;flex-direction:column}.viewerTop{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:10px;background:linear-gradient(180deg,#000a,transparent)}.viewerTop button{background:#fff3;color:#fff;border-radius:50%;width:42px;height:42px;font-size:18px;flex-shrink:0}.viewerStage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;touch-action:none;background:#000}.viewerStage img,.viewerStage video{max-width:100%;max-height:100%;object-fit:contain;transition:transform .1s;transform-origin:center center;user-select:none;touch-action:none}.viewerBottom{position:absolute;bottom:0;left:0;right:0;z-index:10;padding:14px;background:linear-gradient(0deg,#000a,transparent);color:#fff}.viewerControls{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}.viewerControls button{background:#fff2;color:#fff;border-radius:20px;padding:9px 12px;font-weight:700;font-size:13px;white-space:nowrap}
 .reel{height:68vh;background:#000;border-radius:14px;overflow:hidden;position:relative;margin-bottom:10px}.reel video,.reel img{width:100%;height:100%;object-fit:cover}
 .postText{padding:0 12px;word-break:break-word;white-space:pre-wrap;line-height:1.5}
+.soundBtn{position:absolute;bottom:10px;right:10px;z-index:5;background:#000a;color:#fff;border-radius:20px;padding:9px 12px;font-weight:900;font-size:13px}
 </style>
 </head>
 <body>
 <div id="toast" class="toast"></div>
-<div class="header"><button class="iconBtn" onclick="openSettings()" aria-label="Paramètres">≡</button><div class="logoZ" onclick="showPage('home')">Z</div><span class="logoText">ZEDBOOK</span><div class="hSpacer"></div><button class="iconBtn" onclick="openCreatePost()">+</button><button class="iconBtn" onclick="openSearch()">🔍</button><button class="iconBtn" onclick="showPage('chat')">💬</button><button class="iconBtn" onclick="toggleNotif()">🔔<span id="bellCount" class="dot hidden">0</span></button><div class="avatar" id="headerAvatar" onclick="showPage('wall')">Z</div><button class="iconBtn" onclick="openSettings()" title="Paramètres">≡</button></div>
+<div class="header"><button class="iconBtn" onclick="openSettings()">≡</button><div class="logoZ" onclick="showPage('home')">Z</div><span class="logoText">ZEDBOOK</span><div class="hSpacer"></div><button class="iconBtn" onclick="openCreatePost()">+</button><button class="iconBtn" onclick="openSearch()">🔍</button><button class="iconBtn" onclick="showPage('chat')">💬</button><button class="iconBtn" onclick="toggleNotif()">🔔<span id="bellCount" class="dot hidden">0</span></button><div class="avatar" id="headerAvatar" onclick="goToMyWall()" title="Mon mur - Mon journal">Z</div></div>
 <div id="notifBox" class="card hidden" style="position:fixed;top:62px;right:10px;width:340px;max-width:92vw;z-index:120"><h3 style="margin:0 0 8px">Notifications</h3><div id="notifList"></div><button style="width:100%;padding:12px;border-radius:10px;background:#f0f0f0;font-weight:900" onclick="markAllRead()">Tout marquer lu</button></div>
-
 <div id="authBox" class="auth"><div class="logo">Z</div><h2 style="text-align:center;margin:4px 0">Bienvenue sur <span style="color:#B8860B">Zedbook</span></h2>
 <div id="loginSuccess" class="successBox hidden"><b>Compte Zedbook créé avec succès</b><div>Connectez-vous maintenant</div></div>
-<p style="text-align:center;color:#777;margin:0 0 10px">Connectez-vous avec votre numéro ou votre @nom d'utilisateur</p>
+<p style="text-align:center;color:#777;margin:0 0 10px">Connectez-vous avec votre numéro ou votre @nom</p>
 <form id="loginForm" novalidate>
 <p class="fieldLabel">Pays</p><select id="loginCode"></select>
-<p class="fieldLabel">1. Numéro ou @Nom d'utilisateur</p><input id="loginPhone" placeholder="Numéro OU @nom d'utilisateur" autocomplete="off">
+<p class="fieldLabel">1. Numéro ou @Nom</p><input id="loginPhone" placeholder="Numéro OU @nom" autocomplete="off">
 <p class="fieldLabel">2. Mot de passe</p><div class="passRow"><input id="pass" placeholder="Mot de passe" type="password"><button type="button" class="eye" onclick="var e=document.getElementById('pass');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div>
 <button type="submit" style="width:100%;padding:15px;font-size:16px;background:linear-gradient(135deg,#FFD700,#FF9D00)">Se connecter</button></form>
-<button type="button" style="width:100%;margin-top:10px;padding:14px;background:#fff;border:2px solid #FFD700;color:#B8860B" onclick="openSignup()">Créer un compte Zedbook</button><p id="authMsg" style="text-align:center"></p></div>
-
+<button type="button" style="width:100%;margin-top:10px;padding:14px;background:#fff;border:2px solid #FFD700;color:#B8860B;font-weight:900" onclick="openSignup();return false;">Créer un compte Zedbook</button><p id="authMsg" style="text-align:center"></p></div>
 <div id="app" class="hidden">
 <div id="pageHome">
 <div class="greet"><h2>Bonjour, <span id="greetName">@zana</span> ✔️</h2><p>Qu'est-ce que vous voulez partager aujourd'hui ? • PUBLIC</p></div>
-<div class="card" style="display:flex;gap:10px;align-items:center"><div class="avatar" id="myAvatar">Z</div><input id="contentPreview" class="pubInput" placeholder="Quoi de neuf ?" readonly onclick="openCreatePost()"><button class="iconBtn" onclick="openCreatePost()">🖼️</button></div>
+<div class="card" style="display:flex;gap:10px;align-items:center"><div class="avatar" id="myAvatar" onclick="goToMyWall()" title="Mon mur - Mon journal">Z</div><input id="contentPreview" class="pubInput" placeholder="Quoi de neuf ?" readonly onclick="openCreatePost()"><button class="iconBtn" onclick="openCreatePost()">🖼️</button></div>
 <div class="tabsTop"><button id="tabStoriesBtn" class="on" onclick="switchMainTab('stories')">Stories</button><button id="tabReelsBtn" onclick="switchMainTab('reels')">Reels</button></div>
 <div id="storiesSection"><div class="stories" id="storiesRow"></div><div id="feed"></div></div>
 <div id="reelsSection" class="hidden"><div class="card"><h3 style="margin:0">Reels</h3><div id="reelsFeed" style="margin-top:10px"></div></div></div>
 </div>
 <div id="pageWall" class="hidden">
-<div class="profileHead"><div class="cover" id="coverBox" onclick="changeCover()">Changer la couverture</div><div style="display:flex;gap:12px;align-items:flex-end"><div class="bigAva" id="wallAvatar" onclick="changeAvatar()">Z</div><div style="flex:1;min-width:0"><h2 id="wallUsername" style="margin:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@zana</h2><p id="wallStats" style="color:#777;margin:0;font-size:13px">0 publications</p><p id="wallBio" style="margin:6px 0 0;word-break:break-word">Bienvenue sur mon mur Zedbook</p></div></div>
+<div class="profileHead"><div class="cover" id="coverBox" onclick="changeCover()">Changer la couverture</div><div style="display:flex;gap:12px;align-items:flex-end"><div class="bigAva" id="wallAvatar" onclick="goToMyWall()">Z</div><div style="flex:1;min-width:0"><h2 id="wallUsername" style="margin:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@zana</h2><p id="wallStats" style="color:#777;margin:0;font-size:13px">0 publications</p><p id="wallBio" style="margin:6px 0 0;word-break:break-word">Bienvenue sur mon mur Zedbook</p></div></div>
 <div style="display:flex;gap:8px;margin-top:12px"><button style="flex:1;padding:12px;border-radius:10px;background:linear-gradient(135deg,#FFD700,#FF9D00);font-weight:900" onclick="openCreatePost()">+ Créer</button><button style="flex:1;padding:12px;border-radius:10px;background:#f0f0f0;font-weight:900" onclick="openEditProfile()">Modifier profil</button></div>
 <div class="tabs" id="wallTabs"><button class="on" onclick="setWallTab('all',this)">Tous</button><button onclick="setWallTab('photos',this)">Photos</button><button onclick="setWallTab('public',this)">Publications publiques</button><button onclick="setWallTab('private',this)">Publications privées</button><button onclick="setWallTab('about',this)">À propos</button></div>
 <div id="wallFeatured" class="card"><h3>Photo à la une</h3><div id="featuredList" style="display:flex;gap:8px;overflow-x:auto"></div><button class="ghost" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;font-weight:900" onclick="addFeatured()">+ Ajouter une photo à la une</button></div>
@@ -83,50 +78,41 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e
 </div>
 <div id="pageFriends" class="hidden"><div class="card"><h3>Amis</h3><div id="friendsList"></div></div><div class="card"><h3>Personnes que vous pourriez connaître</h3><div id="suggestList"></div></div></div>
 <div id="pageShop" class="hidden"><div class="card"><h3>Boutique Zedbook</h3><p>La boutique arrive bientôt.</p></div></div>
-<div id="pageChat" class="hidden"><div class="card"><h3>ZedChat</h3><div id="chatList"></div></div></div>
-<div id="pageChatRoom" class="hidden"><div class="card"><div style="display:flex;gap:10px;align-items:center"><button class="ghost" style="border-radius:50%;width:38px;height:38px" onclick="showPage('chat')">←</button><div class="avatar" id="chatAvatar">Z</div><div style="flex:1;min-width:0"><b id="chatName" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">@ami</b><div style="color:#22c55e;font-size:12px">En ligne</div></div></div><div id="chatMessages" style="max-height:50vh;overflow-y:auto;padding:6px 0"></div><div style="display:flex;gap:6px"><input id="chatInput" placeholder="Écrire un message..." style="margin:0"><button style="background:linear-gradient(135deg,#FFD700,#FF9D00);border-radius:10px;padding:10px 14px;font-weight:900" onclick="sendChat()">Envoyer</button></div></div></div>
+<div id="pageChat" class="hidden"><div class="card"><h3>ZedChat - Boîte de discussion</h3><p style="color:#777;font-size:13px;margin:0 0 8px">Cliquez sur une personne pour discuter.</p><div id="chatList"></div></div></div>
+<div id="pageChatRoom" class="hidden"><div class="card"><div style="display:flex;gap:10px;align-items:center"><button class="ghost" style="border-radius:50%;width:38px;height:38px" onclick="showPage('chat')">←</button><div class="avatar" id="chatAvatar" onclick="goToMyWall()" title="Mon mur">Z</div><div style="flex:1;min-width:0"><b id="chatName" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">@ami</b><div style="color:#22c55e;font-size:12px">En ligne</div></div><button class="ghost" style="border-radius:10px;padding:8px 12px;font-weight:900" onclick="goToMyWall()">Mon mur</button></div><div id="chatMessages" style="max-height:50vh;overflow-y:auto;padding:6px 0"></div><div style="display:flex;gap:6px"><input id="chatInput" placeholder="Écrire un message..." style="margin:0" onkeydown="if(event.key==='Enter'){sendChat();return false;}"><button style="background:linear-gradient(135deg,#FFD700,#FF9D00);border-radius:10px;padding:10px 14px;font-weight:900" onclick="sendChat()">Envoyer</button></div></div></div>
 </div>
-<div class="bottomNav" id="bottomNav"><button onclick="showPage('home')">🏠</button><button onclick="showPage('friends')">👥</button><button class="center" onclick="openCreatePost()">Z</button><button onclick="showPage('shop')">🛒</button><button onclick="toggleNotif()">🔔</button><button onclick="showPage('chat')">💬<span id="chatDot" class="dot hidden">1</span></button></div>
-
+<div class="bottomNav" id="bottomNav"><button onclick="showPage('home')">🏠</button><button onclick="showPage('friends')">👥</button><button class="center" onclick="openCreatePost()">Z</button><button onclick="showPage('shop')">🛒</button><button onclick="toggleNotif()">🔔</button><button onclick="showPage('chat')">💬</button></div>
 <div id="searchModal" class="wall hidden"><div class="wallTop" style="display:flex;gap:8px;align-items:center"><button class="ghost" style="border-radius:50%;width:38px;height:38px" onclick="closeSearch()">←</button><input id="searchInput" placeholder="Rechercher..." oninput="doSearch(this.value)" style="margin:0"><button class="ghost" style="border-radius:10px;padding:10px" onclick="closeSearch()">Fermer</button></div><div class="wallBody"><div class="wallBox"><h3>Personnes que vous pourriez connaître</h3><div id="searchSuggest"></div><h3>Résultats</h3><div id="searchResults"></div></div></div></div>
-
 <div id="overlay" class="overlay" onclick="closeSettings()"></div>
-<div id="settingsDrawer" class="drawer"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Paramètres</h3><button class="ghost" style="border-radius:50%;width:36px;height:36px;flex-shrink:0" onclick="closeSettings()">✕</button></div>
-<div style="display:flex;gap:10px;align-items:center;margin:12px 0;min-width:0"><div class="avatar" id="setAvatar">Z</div><div style="min-width:0"><b id="setUsername" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@zana</b><div id="setPhone" style="color:#777;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div></div></div>
-<button class="item" onclick="showPage('wall');closeSettings()"><span class="ic">👤</span> Mon Profil <span style="margin-left:auto">›</span></button>
+<div id="settingsDrawer" class="drawer"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Paramètres</h3><button class="ghost" style="border-radius:50%;width:36px;height:36px;flex-shrink:0" onclick="closeSettings()">✕</button></div>
+<div style="display:flex;gap:10px;align-items:center;margin:12px 0;cursor:pointer" onclick="goToMyWall();closeSettings()"><div class="avatar" id="setAvatar">Z</div><div style="min-width:0"><b id="setUsername" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@zana</b><div id="setPhone" style="color:#777;font-size:13px"></div><div style="color:#B8860B;font-size:12px;font-weight:800">Voir mon mur - Mon journal ›</div></div></div>
+<button class="item" onclick="goToMyWall();closeSettings()"><span class="ic">👤</span> Mon Profil - Mon Mur <span style="margin-left:auto">›</span></button>
 <button class="item" onclick="showPage('friends');closeSettings()"><span class="ic">👥</span> Amis <span style="margin-left:auto">›</span></button>
 <button class="item" onclick="showPage('chat');closeSettings()"><span class="ic">💬</span> ZedChat <span style="margin-left:auto">›</span></button>
-<div style="background:#FFF8DC;border-radius:12px;padding:12px;margin:8px 0"><b>Notifications - OneSignal</b><p id="notifStatus" style="margin:4px 0;color:#555;font-size:13px;word-break:break-word">Statut : Vérification...</p><button class="drawer fullBtn" style="background:linear-gradient(135deg,#FFD700,#FF9D00)" onclick="activateNotif()">Activer les notifications</button><button class="drawer fullBtn" style="background:#f0f0f0;margin-top:6px" onclick="testNotif()">Tester une notification</button></div>
+<div style="background:#FFF8DC;border-radius:12px;padding:12px;margin:8px 0"><b>Notifications</b><p id="notifStatusLabel" style="margin:4px 0;color:#555;font-size:13px">Vous recevez les notifications.</p><button id="notifToggleBtn" class="drawer fullBtn" style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff" onclick="toggleNotifSetting()">🔔 Notifications : ACTIVÉES - Cliquer pour désactiver</button><button class="drawer fullBtn" style="background:#f0f0f0;margin-top:6px" onclick="testNotif()">Tester une notification</button></div>
 <button class="item" onclick="openEditProfile();closeSettings()"><span class="ic">✏️</span> Modifier mon profil <span style="margin-left:auto">›</span></button>
-<button class="item" onclick="showPage('shop');closeSettings()"><span class="ic">🛒</span> Boutique <span style="margin-left:auto">›</span></button>
 <button class="item" onclick="logout()" style="color:red"><span class="ic">🚪</span> Déconnexion <span style="margin-left:auto">›</span></button>
 </div>
-
-<div id="signupModal" class="wall hidden"><div class="wallTop"><h2 style="margin:0">Créer un compte <span style="color:#B8860B">Zedbook</span></h2><p style="color:#555;margin:6px 0 0">Après validation, vous serez redirigé vers la page de connexion.</p><button type="button" onclick="goToLogin()" style="width:100%;margin-top:10px;padding:13px;background:#fff;border:2px solid #FFD700;color:#B8860B">Déjà inscrit ? Se connecter →</button></div><div class="wallBody"><div class="wallBox"><form id="signupForm" novalidate>
-<p class="fieldLabel">Nom</p><input id="sNom" placeholder="Nom" autocomplete="off"><p id="errNom" class="errMsg"></p>
-<p class="fieldLabel">Prénoms</p><input id="sPrenom" placeholder="Prénoms" autocomplete="off"><p id="errPrenom" class="errMsg"></p>
-<p class="fieldLabel">@Nom d'utilisateur</p><input id="sUsername" placeholder="@Nom d'utilisateur" autocomplete="off"><p id="errUsername" class="errMsg"></p><p id="usernameSuggest" style="font-size:13px;color:#0a7a00"></p>
+<div id="signupModal" class="wall hidden"><div class="wallTop"><h2 style="margin:0">Créer un compte <span style="color:#B8860B">Zedbook</span></h2><p style="color:#555;margin:6px 0 0">Après validation, vous serez redirigé vers la connexion.</p><button type="button" onclick="goToLogin()" style="width:100%;margin-top:10px;padding:13px;background:#fff;border:2px solid #FFD700;color:#B8860B">Déjà inscrit ? Se connecter →</button></div><div class="wallBody"><div class="wallBox"><form id="signupForm" novalidate>
+<p class="fieldLabel">Nom</p><input id="sNom" placeholder="Nom"><p id="errNom" class="errMsg"></p>
+<p class="fieldLabel">Prénoms</p><input id="sPrenom" placeholder="Prénoms"><p id="errPrenom" class="errMsg"></p>
+<p class="fieldLabel">@Nom d'utilisateur</p><input id="sUsername" placeholder="@Nom"><p id="errUsername" class="errMsg"></p><p id="usernameSuggest" style="font-size:13px;color:#0a7a00"></p>
 <p class="fieldLabel">Date de naissance</p><input id="sDOB" type="date" min="1900-01-01" max="2013-12-31"><p id="errDOB" class="errMsg"></p>
-<p class="fieldLabel">Pays - Tous les pays du monde</p><select id="sCountry"></select><p id="errCountry" class="errMsg"></p>
+<p class="fieldLabel">Pays</p><select id="sCountry"></select><p id="errCountry" class="errMsg"></p>
 <p class="fieldLabel">Téléphone</p><select id="sCode"></select><input id="sPhone" placeholder="Numéro" inputmode="tel"><p id="errPhone" class="errMsg"></p>
-<p class="fieldLabel">Mot de passe</p><div class="passRow"><input id="sPass" placeholder="Créer un mot de passe (min 6 caractères)" type="password"><button type="button" class="eye" onclick="var e=document.getElementById('sPass');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div><p id="errPass" class="errMsg"></p>
-<p class="fieldLabel">Confirmer le mot de passe</p><div class="passRow"><input id="sPass2" placeholder="Confirmez votre mot de passe" type="password"><button type="button" class="eye" onclick="var e=document.getElementById('sPass2');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div><p id="errPass2" class="errMsg"></p>
+<p class="fieldLabel">Mot de passe</p><div class="passRow"><input id="sPass" placeholder="Mot de passe (min 6)" type="password"><button type="button" class="eye" onclick="var e=document.getElementById('sPass');e.type=e.type==='password'?'text':'password';return false;">👁️</button></div><p id="errPass" class="errMsg"></p>
+<p class="fieldLabel">Confirmer</p><div class="passRow"><input id="sPass2" placeholder="Confirmez" type="password"><button type="button" class="eye" onclick="var e=document.getElementById('sPass2');e.type=e.type==='password'?'text':'password';return false;">👁️</button></div><p id="errPass2" class="errMsg"></p>
 <button type="submit" style="width:100%;padding:15px;font-size:16px;background:linear-gradient(135deg,#FFD700,#FF9D00);font-weight:900">Créer mon compte → Aller à la connexion</button><p id="signupMsg" style="text-align:center"></p></form></div></div></div>
-
-<div id="createModal" class="modal"><div class="modalBox"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Créer une publication</h3><button class="ghost" style="border-radius:50%;width:36px;height:36px" onclick="closeCreatePost()">✕</button></div><div style="display:flex;gap:10px;align-items:center;margin:10px 0"><div class="avatar" id="createAvatar">Z</div><div><b id="createUsername">@zana</b><div><select id="postPrivacy" style="width:auto;padding:6px;margin:0"><option value="public">Public</option><option value="private">Privé - Juste moi</option></select></div></div></div><textarea id="postText" placeholder="Quoi de neuf ?" rows="3"></textarea><div id="postPreview" style="margin-top:8px"></div><input type="file" id="postFile" accept="image/*,video/*" class="hidden" onchange="previewPostFile(this)"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="ghost" style="padding:10px;border-radius:10px" onclick="document.getElementById('postFile').click()">Photo / Vidéo</button><button class="ghost" style="padding:10px;border-radius:10px" onclick="document.getElementById('postText').value+=' 😊 '">Humeur</button><button class="ghost" style="padding:10px;border-radius:10px" onclick="document.getElementById('postText').value+=' 📍 Abidjan '">Lieu</button></div>
+<div id="createModal" class="modal"><div class="modalBox"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Créer une publication</h3><button class="ghost" style="border-radius:50%;width:36px;height:36px" onclick="closeCreatePost()">✕</button></div><div style="display:flex;gap:10px;align-items:center;margin:10px 0"><div class="avatar" id="createAvatar" onclick="goToMyWall()">Z</div><div><b id="createUsername">@zana</b><div><select id="postPrivacy" style="width:auto;padding:6px;margin:0"><option value="public">Public</option><option value="private">Privé - Juste moi</option></select></div></div></div><textarea id="postText" placeholder="Quoi de neuf ?" rows="3"></textarea><div id="postPreview" style="margin-top:8px"></div><input type="file" id="postFile" accept="image/*,video/*" class="hidden" onchange="previewPostFile(this)"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="ghost" style="padding:10px;border-radius:10px" onclick="document.getElementById('postFile').click()">Photo / Vidéo</button></div>
 <div id="pubStatus" class="pubStatus hidden"></div>
 <button id="btnPublish" style="width:100%;padding:14px;border-radius:10px;background:linear-gradient(135deg,#FFD700,#FF9D00);font-weight:900;margin-top:12px" onclick="doPublish()">Publier</button></div></div>
-
 <div id="editModal" class="modal"><div class="modalBox"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Modifier mon profil</h3><button class="ghost" style="border-radius:50%;width:36px;height:36px" onclick="closeEdit()">✕</button></div>
-<p style="font-weight:700">Identité</p><input id="eNom" placeholder="Nom"><input id="ePrenom" placeholder="Prénoms"><input id="eUsername" placeholder="@Nom d'utilisateur"><p id="eUsernameMsg" style="font-size:13px;color:red"></p><input id="eDOB" type="date"><p style="font-size:13px;color:#777">Âge calculé : <b id="eAge"></b></p>
-<p style="font-weight:700">À propos</p><input id="eFormation" placeholder="Formation"><input id="eRegion" placeholder="Région"><input id="eVille" placeholder="Ville"><input id="ePays" placeholder="Pays"><input id="eLangue" placeholder="Langue"><input id="eEmail" placeholder="E-mail (facultatif, caché)"><textarea id="eBio" placeholder="Bio..." rows="2"></textarea>
-<p style="font-weight:700">Mot de passe</p><input id="eOldPass" placeholder="Ancien mot de passe" type="password"><input id="eNewPass" placeholder="Nouveau mot de passe" type="password"><input id="eNewPass2" placeholder="Confirmer nouveau mot de passe" type="password">
+<input id="eNom" placeholder="Nom"><input id="ePrenom" placeholder="Prénoms"><input id="eUsername" placeholder="@Nom"><p id="eUsernameMsg" style="font-size:13px;color:red"></p><input id="eDOB" type="date"><p style="font-size:13px;color:#777">Âge : <b id="eAge"></b></p>
+<input id="eFormation" placeholder="Formation"><input id="eRegion" placeholder="Région"><input id="eVille" placeholder="Ville"><input id="ePays" placeholder="Pays"><input id="eLangue" placeholder="Langue"><input id="eEmail" placeholder="E-mail"><textarea id="eBio" placeholder="Bio..." rows="2"></textarea>
+<input id="eOldPass" placeholder="Ancien mot de passe" type="password"><input id="eNewPass" placeholder="Nouveau mot de passe" type="password"><input id="eNewPass2" placeholder="Confirmer nouveau" type="password">
 <button style="width:100%;padding:14px;border-radius:10px;background:linear-gradient(135deg,#FFD700,#FF9D00);font-weight:900" onclick="saveEdit()">Enregistrer</button><p id="editMsg" style="text-align:center"></p></div></div>
-
-<div id="storyViewer" class="storyViewer hidden"><div class="bars" id="storyBars"></div><div style="display:flex;justify-content:space-between;align-items:center;padding:0 12px;color:#fff"><div style="display:flex;gap:8px;align-items:center;min-width:0"><div class="avatar" id="storyAvatar" style="width:36px;height:36px;font-size:16px">Z</div><b id="storyUser" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@zana</b><span id="storyTime" style="color:#ccc;font-size:12px;flex-shrink:0"></span></div><div style="display:flex;gap:8px;flex-shrink:0"><button style="background:#fff3;color:#fff;border-radius:10px;padding:8px 12px" onclick="shareStory()">Partager</button><button style="background:#fff3;color:#fff;border-radius:10px;padding:8px 12px" onclick="closeStory()">✕</button></div></div><div class="media" id="storyMedia"></div><p style="text-align:center;color:#ccc;font-size:12px">Glissez gauche / droite pour passer • Touchez pour pause</p></div>
-
-<div id="viewer" class="viewer hidden"><div class="viewerTop"><div style="display:flex;gap:8px;align-items:center;color:#fff;min-width:0"><div class="avatar" id="viewerAvatar" style="width:36px;height:36px">Z</div><div style="min-width:0"><b id="viewerAuthor" style="color:#fff;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@zana</b><div id="viewerTime" style="font-size:12px;color:#ccc"></div></div></div><div style="display:flex;gap:8px;flex-shrink:0"><button onclick="rotateViewer()">↻</button><button onclick="resetZoom()">⤢</button><button onclick="closeViewer()">✕</button></div></div><div class="viewerStage" id="viewerStage"></div><div class="viewerBottom"><p id="viewerText" style="margin:0;word-break:break-word"></p><div class="viewerControls"><button onclick="viewerLike()">J’aime</button><button onclick="viewerComment()">Commenter</button><button onclick="viewerShare()">Partager</button><button onclick="zoomIn()">Zoom +</button><button onclick="zoomOut()">Zoom -</button></div></div></div>
-
+<div id="storyViewer" class="storyViewer hidden"><div class="bars" id="storyBars"></div><div style="display:flex;justify-content:space-between;align-items:center;padding:0 12px;color:#fff"><div style="display:flex;gap:8px;align-items:center;min-width:0"><div class="avatar" id="storyAvatar" style="width:36px;height:36px;font-size:16px" onclick="goToMyWall()">Z</div><b id="storyUser" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@zana</b><span id="storyTime" style="color:#ccc;font-size:12px;flex-shrink:0"></span></div><div style="display:flex;gap:8px;flex-shrink:0"><button style="background:#fff3;color:#fff;border-radius:10px;padding:8px 12px" onclick="shareStory()">Partager</button><button style="background:#fff3;color:#fff;border-radius:10px;padding:8px 12px" onclick="closeStory()">✕</button></div></div><div class="media" id="storyMedia"></div><div style="display:flex;justify-content:space-between;padding:0 12px 14px"><button style="background:#fff3;color:#fff;border-radius:10px;padding:10px 16px" onclick="prevStory()">‹ Précédente</button><button style="background:#fff3;color:#fff;border-radius:10px;padding:10px 16px" onclick="nextStory()">Suivante ›</button></div><p style="text-align:center;color:#ccc;font-size:12px;margin:0 0 10px">1 clic = Plein écran • Clic droite = Suivante • Double-clic = Retour</p></div>
+<div id="viewer" class="viewer hidden"><div class="viewerTop"><div style="display:flex;gap:8px;align-items:center;color:#fff;min-width:0"><div class="avatar" id="viewerAvatar" style="width:36px;height:36px" onclick="goToMyWall()">Z</div><div style="min-width:0"><b id="viewerAuthor" style="color:#fff;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@zana</b><div id="viewerTime" style="font-size:12px;color:#ccc"></div></div></div><div style="display:flex;gap:8px;flex-shrink:0"><button onclick="rotateViewer()">↻</button><button onclick="resetZoom()">⤢</button><button onclick="closeViewer()">✕</button></div></div><div class="viewerStage" id="viewerStage"></div><div class="viewerBottom"><p id="viewerText" style="margin:0;word-break:break-word"></p><div class="viewerControls"><button onclick="viewerLike()">J’aime</button><button onclick="viewerComment()">Commenter</button><button onclick="viewerShare()">Partager</button><button onclick="zoomIn()">Zoom +</button><button onclick="zoomOut()">Zoom -</button><button onclick="resetZoom()">Réinitialiser</button></div><p id="zoomLabel" style="text-align:center;font-size:12px;color:#ccc;margin:6px 0 0">Zoom : 100% • Pincez ou double-cliquez pour zoomer</p></div></div>
 <input type="file" id="coverInput" accept="image/*" class="hidden" onchange="uploadCover(this)">
 <input type="file" id="avatarInput" accept="image/*" class="hidden" onchange="uploadAvatar(this)">
 <input type="file" id="featuredInput" accept="image/*" class="hidden" onchange="uploadFeatured(this)">
@@ -139,16 +125,17 @@ try{ if(window.supabase){ supabaseClient=window.supabase.createClient(SUPABASE_U
 const COUNTRIES=[["🇦🇫","Afghanistan","+93"],["🇦🇱","Albanie","+355"],["🇩🇿","Algérie","+213"],["🇦🇩","Andorre","+376"],["🇦🇴","Angola","+244"],["🇦🇬","Antigua-et-Barbuda","+1"],["🇦🇷","Argentine","+54"],["🇦🇲","Arménie","+374"],["🇦🇺","Australie","+61"],["🇦🇹","Autriche","+43"],["🇦🇿","Azerbaïdjan","+994"],["🇧🇸","Bahamas","+1"],["🇧🇭","Bahreïn","+973"],["🇧🇩","Bangladesh","+880"],["🇧🇧","Barbade","+1"],["🇧🇾","Biélorussie","+375"],["🇧🇪","Belgique","+32"],["🇧🇿","Belize","+501"],["🇧🇯","Bénin","+229"],["🇧🇹","Bhoutan","+975"],["🇧🇴","Bolivie","+591"],["🇧🇦","Bosnie-Herzégovine","+387"],["🇧🇼","Botswana","+267"],["🇧🇷","Brésil","+55"],["🇧🇳","Brunéi","+673"],["🇧🇬","Bulgarie","+359"],["🇧🇫","Burkina Faso","+226"],["🇧🇮","Burundi","+257"],["🇰🇭","Cambodge","+855"],["🇨🇲","Cameroun","+237"],["🇨🇦","Canada","+1"],["🇨🇻","Cap-Vert","+238"],["🇨🇫","Centrafrique","+236"],["🇹🇩","Tchad","+235"],["🇨🇱","Chili","+56"],["🇨🇳","Chine","+86"],["🇨🇴","Colombie","+57"],["🇰🇲","Comores","+269"],["🇨🇬","Congo","+242"],["🇨🇩","Congo (RDC)","+243"],["🇨🇷","Costa Rica","+506"],["🇨🇮","Côte d'Ivoire","+225"],["🇭🇷","Croatie","+385"],["🇨🇺","Cuba","+53"],["🇨🇾","Chypre","+357"],["🇨🇿","Tchéquie","+420"],["🇩🇰","Danemark","+45"],["🇩🇯","Djibouti","+253"],["🇩🇲","Dominique","+1"],["🇩🇴","République dominicaine","+1"],["🇪🇨","Équateur","+593"],["🇪🇬","Égypte","+20"],["🇸🇻","Salvador","+503"],["🇬🇶","Guinée équatoriale","+240"],["🇪🇷","Érythrée","+291"],["🇪🇪","Estonie","+372"],["🇸🇿","Eswatini","+268"],["🇪🇹","Éthiopie","+251"],["🇫🇯","Fidji","+679"],["🇫🇮","Finlande","+358"],["🇫🇷","France","+33"],["🇬🇦","Gabon","+241"],["🇬🇲","Gambie","+220"],["🇬🇪","Géorgie","+995"],["🇩🇪","Allemagne","+49"],["🇬🇭","Ghana","+233"],["🇬🇷","Grèce","+30"],["🇬🇩","Grenade","+1"],["🇬🇹","Guatemala","+502"],["🇬🇳","Guinée","+224"],["🇬🇼","Guinée-Bissau","+245"],["🇬🇾","Guyana","+592"],["🇭🇹","Haïti","+509"],["🇭🇳","Honduras","+504"],["🇭🇺","Hongrie","+36"],["🇮🇸","Islande","+354"],["🇮🇳","Inde","+91"],["🇮🇩","Indonésie","+62"],["🇮🇷","Iran","+98"],["🇮🇶","Irak","+964"],["🇮🇪","Irlande","+353"],["🇮🇱","Israël","+972"],["🇮🇹","Italie","+39"],["🇯🇲","Jamaïque","+1"],["🇯🇵","Japon","+81"],["🇯🇴","Jordanie","+962"],["🇰🇿","Kazakhstan","+7"],["🇰🇪","Kenya","+254"],["🇰🇮","Kiribati","+686"],["🇰🇵","Corée du Nord","+850"],["🇰🇷","Corée du Sud","+82"],["🇰🇼","Koweït","+965"],["🇰🇬","Kirghizistan","+996"],["🇱🇦","Laos","+856"],["🇱🇻","Lettonie","+371"],["🇱🇧","Liban","+961"],["🇱🇸","Lesotho","+266"],["🇱🇷","Libéria","+231"],["🇱🇾","Libye","+218"],["🇱🇮","Liechtenstein","+423"],["🇱🇹","Lituanie","+370"],["🇱🇺","Luxembourg","+352"],["🇲🇬","Madagascar","+261"],["🇲🇼","Malawi","+265"],["🇲🇾","Malaisie","+60"],["🇲🇻","Maldives","+960"],["🇲🇱","Mali","+223"],["🇲🇹","Malte","+356"],["🇲🇭","Îles Marshall","+692"],["🇲🇷","Mauritanie","+222"],["🇲🇺","Maurice","+230"],["🇲🇽","Mexique","+52"],["🇫🇲","Micronésie","+691"],["🇲🇩","Moldavie","+373"],["🇲🇨","Monaco","+377"],["🇲🇳","Mongolie","+976"],["🇲🇪","Monténégro","+382"],["🇲🇦","Maroc","+212"],["🇲🇿","Mozambique","+258"],["🇲🇲","Myanmar","+95"],["🇳🇦","Namibie","+264"],["🇳🇷","Nauru","+674"],["🇳🇵","Népal","+977"],["🇳🇱","Pays-Bas","+31"],["🇳🇿","Nouvelle-Zélande","+64"],["🇳🇮","Nicaragua","+505"],["🇳🇪","Niger","+227"],["🇳🇬","Nigeria","+234"],["🇲🇰","Macédoine du Nord","+389"],["🇳🇴","Norvège","+47"],["🇴🇲","Oman","+968"],["🇺🇬","Ouganda","+256"],["🇺🇿","Ouzbékistan","+998"],["🇵🇰","Pakistan","+92"],["🇵🇼","Palaos","+680"],["🇵🇦","Panama","+507"],["🇵🇬","Papouasie-Nouvelle-Guinée","+675"],["🇵🇾","Paraguay","+595"],["🇵🇪","Pérou","+51"],["🇵🇭","Philippines","+63"],["🇵🇱","Pologne","+48"],["🇵🇹","Portugal","+351"],["🇶🇦","Qatar","+974"],["🇷🇴","Roumanie","+40"],["🇷🇺","Russie","+7"],["🇷🇼","Rwanda","+250"],["🇰🇳","Saint-Kitts-et-Nevis","+1"],["🇱🇨","Sainte-Lucie","+1"],["🇻🇨","Saint-Vincent-et-les-Grenadines","+1"],["🇼🇸","Samoa","+685"],["🇸🇲","Saint-Marin","+378"],["🇸🇹","Sao Tomé-et-Principe","+239"],["🇸🇦","Arabie saoudite","+966"],["🇸🇳","Sénégal","+221"],["🇷🇸","Serbie","+381"],["🇸🇨","Seychelles","+248"],["🇸🇱","Sierra Leone","+232"],["🇸🇬","Singapour","+65"],["🇸🇰","Slovaquie","+421"],["🇸🇮","Slovénie","+386"],["🇸🇧","Îles Salomon","+677"],["🇸🇴","Somalie","+252"],["🇿🇦","Afrique du Sud","+27"],["🇸🇸","Soudan du Sud","+211"],["🇪🇸","Espagne","+34"],["🇱🇰","Sri Lanka","+94"],["🇸🇩","Soudan","+249"],["🇸🇷","Suriname","+597"],["🇸🇪","Suède","+46"],["🇨🇭","Suisse","+41"],["🇸🇾","Syrie","+963"],["🇹🇼","Taïwan","+886"],["🇹🇯","Tadjikistan","+992"],["🇹🇿","Tanzanie","+255"],["🇹🇭","Thaïlande","+66"],["🇹🇱","Timor oriental","+670"],["🇹🇬","Togo","+228"],["🇹🇴","Tonga","+676"],["🇹🇹","Trinité-et-Tobago","+1"],["🇹🇳","Tunisie","+216"],["🇹🇷","Turquie","+90"],["🇹🇲","Turkménistan","+993"],["🇹🇻","Tuvalu","+688"],["🇺🇦","Ukraine","+380"],["🇦🇪","Émirats arabes unis","+971"],["🇬🇧","Royaume-Uni","+44"],["🇺🇸","États-Unis","+1"],["🇺🇾","Uruguay","+598"],["🇻🇺","Vanuatu","+678"],["🇻🇦","Vatican","+39"],["🇻🇪","Venezuela","+58"],["🇻🇳","Viêt Nam","+84"],["🇾🇪","Yémen","+967"],["🇿🇲","Zambie","+260"],["🇿🇼","Zimbabwe","+263"],["🇵🇸","Palestine","+970"],["🇽🇰","Kosovo","+383"]];
 function buildCountrySelects(){var html=COUNTRIES.map(function(c){return '<option value="'+c[2]+'|'+c[1]+'">'+c[0]+' '+c[1]+' ('+c[2]+')</option>'}).join('');var sc=document.getElementById('sCountry'),scode=document.getElementById('sCode'),lc=document.getElementById('loginCode');if(sc)sc.innerHTML='<option value="">-- Sélectionnez votre pays --</option>'+COUNTRIES.map(function(c){return '<option value="'+c[1]+'">'+c[0]+' '+c[1]+'</option>'}).join('');if(scode)scode.innerHTML=html;if(lc)lc.innerHTML=html;if(sc)sc.value="Côte d'Ivoire";if(scode)scode.value="+225|Côte d'Ivoire";if(lc)lc.value="+225|Côte d'Ivoire";}
 function syncCountryCode(){var c=document.getElementById('sCountry').value;var f=COUNTRIES.find(function(x){return x[1]===c});if(f)document.getElementById('sCode').value=f[2]+'|'+f[1];}
-// UN SEUL TOAST, 2 SECONDES, PAS DE BOITE IA QUI SPAMME
 let toastTimer=null;
 function toast(msg){var el=document.getElementById('toast');if(!el)return;el.innerText=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show')},2000);}
 function notify(msg){toast(msg);}
-let currentUser=null,allPosts=[],allStories=[],allSupabaseUsers=[],wallTab='all',storyIdx=0,storyPaused=false,storyTimer=null,storyProgress=0,currentChatUser=null,postFileData=null,postFileType=null,notifs=[],isPublishing=false,viewerPost=null,viewerScale=1,viewerRot=0,viewerX=0,viewerY=0,videoObserver=null;
+let currentUser=null,allPosts=[],allStories=[],allSupabaseUsers=[],wallTab='all',storyIdx=0,storyPaused=false,storyTimer=null,storyProgress=0,currentChatUser=null,postFileData=null,postFileType=null,postFileObj=null,notifs=[],isPublishing=false,viewerPost=null,viewerScale=1,viewerRot=0,viewerX=0,viewerY=0,videoObserver=null;
+let videoSoundOn=false; try{ videoSoundOn = localStorage.getItem('zedbook_sound')==='on'; }catch(e){}
+let notifEnabled=true; try{ notifEnabled = localStorage.getItem('zedbook_notif')!=='off'; }catch(e){}
 function safeAuthor(a,fallback){if(a&&a!=='undefined'&&a!=='null'&&a!=='')return a;if(fallback&&fallback!=='undefined')return fallback;if(currentUser&&currentUser.username)return currentUser.username;return '@utilisateur';}
 function getUsers(){try{return JSON.parse(localStorage.getItem('zedbook_users')||'[]')}catch(e){return[]}}
 function saveUsers(u){try{localStorage.setItem('zedbook_users',JSON.stringify(u))}catch(e){}}
 function getPosts(){try{var p=JSON.parse(localStorage.getItem('zedbook_posts')||'[]');return Array.isArray(p)?p:[]}catch(e){return[]}}
-function savePosts(p){try{localStorage.setItem('zedbook_posts',JSON.stringify(p));localStorage.setItem('zedbook_posts_backup',JSON.stringify(p))}catch(e){}}
+function savePosts(p){try{localStorage.setItem('zedbook_posts',JSON.stringify(p))}catch(e){}}
 function getStories(){try{return JSON.parse(localStorage.getItem('zedbook_stories')||'[]')}catch(e){return[]}}
 function saveStories(s){try{localStorage.setItem('zedbook_stories',JSON.stringify(s))}catch(e){}}
 function getChats(){try{return JSON.parse(localStorage.getItem('zedbook_chats')||'{}')}catch(e){return{}}}
@@ -158,173 +145,437 @@ function cleanUsername(v){v=(v||'').trim().toLowerCase();if(!v)return '@utilisat
 function calcAge(d){if(!d)return '';var t=new Date(),b=new Date(d),a=t.getFullYear()-b.getFullYear(),m=t.getMonth()-b.getMonth();if(m<0||(m===0&&t.getDate()<b.getDate()))a--;return a}
 function timeAgo(iso){try{var d=new Date(iso),n=new Date(),diff=(n-d)/1000;if(diff<60)return 'À l’instant';if(diff<3600)return Math.floor(diff/60)+' min';if(diff<86400)return Math.floor(diff/3600)+' h';return Math.floor(diff/86400)+' j'}catch(e){return 'À l’instant'}}
 function setPubStatus(t){var el=document.getElementById('pubStatus');if(!el)return;el.classList.remove('hidden');el.innerText=t}
-function openSettings(){document.getElementById('overlay').classList.add('show');document.getElementById('settingsDrawer').classList.add('show');}
+function openSettings(){document.getElementById('overlay').classList.add('show');document.getElementById('settingsDrawer').classList.add('show');updateNotifBtn();}
 function closeSettings(){document.getElementById('overlay').classList.remove('show');document.getElementById('settingsDrawer').classList.remove('show');}
-function openSignup(){document.getElementById('signupModal').classList.remove('hidden');document.body.style.overflow='hidden';}
-function goToLogin(){document.getElementById('signupModal').classList.add('hidden');document.body.style.overflow='';document.getElementById('authBox').classList.remove('hidden');document.getElementById('app').classList.add('hidden');document.getElementById('bottomNav').classList.add('hidden');}
+// ===== PHOTO DE PROFIL -> MON MUR / MON JOURNAL - CORRIGE DEFINITIF =====
+function goToMyWall(){
+  if(!currentUser){ toast('Connectez-vous d’abord.'); return; }
+  closeSettings();
+  try{ document.getElementById('storyViewer').classList.add('hidden'); }catch(e){}
+  try{ document.getElementById('viewer').classList.add('hidden'); }catch(e){}
+  try{ document.getElementById('searchModal').classList.add('hidden'); }catch(e){}
+  document.body.style.overflow='';
+  showPage('wall');
+  try{ loadFeed(); }catch(e){}
+  toast('Mon mur - Mon journal');
+}
+function goToUserWall(username, phone){
+  // Pour l'instant : toute photo de profil mène à MON mur, comme vous l'avez demandé.
+  // Si c'est moi, on va sur mon mur. Si c'est un autre, on va aussi sur mon mur pour ne pas se perdre.
+  return goToMyWall();
+}
+function openSignup(){var m=document.getElementById('signupModal');if(!m){alert('Modale inscription introuvable.');return;}m.classList.remove('hidden');m.style.display='flex';m.style.zIndex='9999';document.body.style.overflow='hidden';document.getElementById('authBox').classList.add('hidden');toast('Inscription ouverte.');}
+function goToLogin(){var m=document.getElementById('signupModal');if(m){m.classList.add('hidden');m.style.display='none';}document.body.style.overflow='';document.getElementById('authBox').classList.remove('hidden');document.getElementById('app').classList.add('hidden');document.getElementById('bottomNav').classList.add('hidden');}
 function showPage(p){['pageHome','pageWall','pageFriends','pageShop','pageChat','pageChatRoom'].forEach(function(id){document.getElementById(id).classList.add('hidden')});if(p==='home')document.getElementById('pageHome').classList.remove('hidden');if(p==='wall')document.getElementById('pageWall').classList.remove('hidden');if(p==='friends')document.getElementById('pageFriends').classList.remove('hidden');if(p==='shop')document.getElementById('pageShop').classList.remove('hidden');if(p==='chat'){document.getElementById('pageChat').classList.remove('hidden');loadChatList()}if(p==='chatroom')document.getElementById('pageChatRoom').classList.remove('hidden');window.scrollTo(0,0);closeSettings();}
 function switchMainTab(t){document.getElementById('tabStoriesBtn').classList.toggle('on',t==='stories');document.getElementById('tabReelsBtn').classList.toggle('on',t==='reels');document.getElementById('storiesSection').classList.toggle('hidden',t!=='stories');document.getElementById('reelsSection').classList.toggle('hidden',t!=='reels');if(t==='reels')loadReels();setupAutoplay();}
 function setWallTab(t,btn){wallTab=t;document.querySelectorAll('#wallTabs button').forEach(function(b){b.classList.remove('on')});if(btn)btn.classList.add('on');document.getElementById('wallAbout').classList.toggle('hidden',t!=='about');loadFeed();}
 function fixUser(u){if(!u)return u;if(!u.username||u.username==='undefined'||u.username==='null'){u.username='@utilisateur_'+String(u.phone||'1234').slice(-4)}if(!u.nom)u.nom='Zedbook';if(!u.prenom)u.prenom='Utilisateur';return u}
-// CHARGEMENT PUBLIC DEPUIS SUPABASE
+async function uploadVideoToSupabase(file){
+  if(!supabaseClient || !file) return null;
+  try{
+    var ext=(file.name.split('.').pop()||'mp4').toLowerCase(); if(['mov','avi','mkv'].indexOf(ext)>=0) ext='mp4';
+    var path='videos/'+Date.now()+'_'+Math.random().toString(36).slice(2)+'.'+ext;
+    var up=await supabaseClient.storage.from('media').upload(path,file,{contentType:file.type||'video/mp4',upsert:true});
+    if(up.error) return null;
+    var pub=supabaseClient.storage.from('media').getPublicUrl(path);
+    return pub.data?pub.data.publicUrl:null;
+  }catch(e){return null;}
+}
+async function uploadImageToSupabase(dataUrl){
+  if(!supabaseClient||!dataUrl||!dataUrl.startsWith('data:')) return null;
+  try{
+    var parts=dataUrl.split(','); var mime=parts[0].match(/data:[^;]+/)[0].replace('data:','');
+    var bin=atob(parts[1]); var arr=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+    var blob=new Blob([arr],{type:mime}); var path='images/'+Date.now()+'_'+Math.random().toString(36).slice(2)+'.jpg';
+    var up=await supabaseClient.storage.from('media').upload(path,blob,{contentType:mime,upsert:true});
+    if(up.error) return null; var pub=supabaseClient.storage.from('media').getPublicUrl(path); return pub.data?pub.data.publicUrl:null;
+  }catch(e){return null;}
+}
 async function loadPublicFromSupabase(){
   if(!supabaseClient) return;
   try{
     var pu=await supabaseClient.from('users').select('*').order('created_at',{ascending:false}).limit(100);
     if(pu.data) allSupabaseUsers=pu.data.map(function(x){return {nom:x.nom||'Zedbook',prenom:x.prenom||'Utilisateur',username:safeAuthor(x.username),phone:x.phone,dob:x.dob,pays:x.pays||'',pass:x.pass,avatar:x.avatar_url||null,cover:x.cover_url||null,bio:x.bio||'Bienvenue sur mon mur Zedbook'};});
     var pp=await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}).limit(100);
+    var postsMap={};
     if(pp.data){
-      var sp=pp.data.map(function(x){return {id:'sb_'+x.id,user_phone:x.user_phone||'',author:safeAuthor(x.author),content:x.content||'',media_url:x.media_url||null,media_type:x.media_type||null,privacy:x.privacy||'public',created_at:x.created_at||new Date().toISOString(),likes:[],comments:[],shares:0};});
-      var local=getPosts();
-      var ids={}; local.forEach(function(x){ids[x.id]=1});
-      var merged=local.slice();
-      sp.forEach(function(x){ if(!ids[x.id]) merged.push(x); });
-      merged.sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)});
-      allPosts=merged;
+      pp.data.forEach(function(x){
+        var p={id:'sb_'+x.id,sb_id:x.id,user_phone:x.user_phone||'',author:safeAuthor(x.author),content:x.content||'',media_url:x.media_url||null,media_type:x.media_type||null,privacy:x.privacy||'public',created_at:x.created_at||new Date().toISOString(),likes:[],comments:[],shares:0};
+        postsMap[p.id]=p;
+      });
     }
-    var ss=await supabaseClient.from('stories').select('*').order('created_at',{ascending:false}).limit(50);
-    if(ss.data){
-      var sps=ss.data.map(function(x){return {id:'sb_'+x.id,author:safeAuthor(x.author),media_url:x.media_url||'',media_type:x.media_type||'image',text:'',created_at:x.created_at||new Date().toISOString()};});
-      var lss=getStories(); var ids2={}; lss.forEach(function(x){ids2[x.id]=1}); var m2=lss.slice(); sps.forEach(function(x){ if(!ids2[x.id]) m2.push(x); });
-      m2.sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)});
-      allStories=m2;
-    }
+    try{
+      var lk=await supabaseClient.from('likes').select('*').limit(1000);
+      if(lk.data) lk.data.forEach(function(l){
+        var pid='sb_'+l.post_id; if(postsMap[pid]){ if(postsMap[pid].likes.indexOf(l.user_phone)<0) postsMap[pid].likes.push(l.user_phone); }
+      });
+    }catch(e){}
+    try{
+      var cm=await supabaseClient.from('comments').select('*').order('created_at',{ascending:true}).limit(1000);
+      if(cm.data) cm.data.forEach(function(c){
+        var pid='sb_'+c.post_id; if(postsMap[pid]){ postsMap[pid].comments.push({id:'sb_'+c.id,sb_id:c.id,author:safeAuthor(c.author),user_phone:c.user_phone||'',text:c.content||''}); }
+      });
+    }catch(e){}
+    var sp=Object.keys(postsMap).map(function(k){return postsMap[k];});
+    var local=getPosts(); var ids={}; local.forEach(function(x){ids[String(x.id)]=1}); var merged=local.slice(); sp.forEach(function(x){if(!ids[x.id]) merged.push(x);});
+    merged.sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)}); allPosts=merged;
   }catch(e){}
 }
-function enterSite(user,msg){try{user=fixUser(user);currentUser=user;localStorage.setItem('zedbook_current',JSON.stringify(user));document.getElementById('signupModal').classList.add('hidden');document.getElementById('authBox').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('bottomNav').classList.remove('hidden');document.body.style.overflow='';var init=user.username?user.username.charAt(1).toUpperCase():'Z';var gn=document.getElementById('greetName');if(gn)gn.innerText=user.username;document.getElementById('myAvatar').innerText=init;document.getElementById('headerAvatar').innerText=init;document.getElementById('wallUsername').innerText=user.username;document.getElementById('wallAvatar').innerText=init;document.getElementById('createAvatar').innerText=init;document.getElementById('createUsername').innerText=user.username;document.getElementById('setUsername').innerText=user.username;document.getElementById('setPhone').innerText=user.phone;document.getElementById('setAvatar').innerText=init;document.getElementById('contentPreview').placeholder='Quoi de neuf, '+user.username+' ?';if(user.avatar){document.getElementById('wallAvatar').innerHTML='<img src="'+user.avatar+'">';document.getElementById('headerAvatar').innerHTML='<img src="'+user.avatar+'">';document.getElementById('myAvatar').innerHTML='<img src="'+user.avatar+'">'}if(user.cover){document.getElementById('coverBox').innerHTML='<img src="'+user.cover+'">'}updateAbout();loadPublicFromSupabase().then(function(){loadFeed();loadStories();});loadFeed();loadStories();loadChatList();loadNotifs();if(msg)notify(msg);}catch(e){toast('Erreur : '+e.message)}}
+function enterSite(user,msg){try{user=fixUser(user);currentUser=user;localStorage.setItem('zedbook_current',JSON.stringify(user));document.getElementById('signupModal').classList.add('hidden');document.getElementById('authBox').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('bottomNav').classList.remove('hidden');document.body.style.overflow='';var init=user.username?user.username.charAt(1).toUpperCase():'Z';var gn=document.getElementById('greetName');if(gn)gn.innerText=user.username;document.getElementById('myAvatar').innerText=init;document.getElementById('headerAvatar').innerText=init;document.getElementById('wallUsername').innerText=user.username;document.getElementById('wallAvatar').innerText=init;document.getElementById('createAvatar').innerText=init;document.getElementById('createUsername').innerText=user.username;document.getElementById('setUsername').innerText=user.username;document.getElementById('setPhone').innerText=user.phone;document.getElementById('setAvatar').innerText=init;document.getElementById('contentPreview').placeholder='Quoi de neuf, '+user.username+' ?';if(user.avatar){document.getElementById('wallAvatar').innerHTML='<img src="'+user.avatar+'">';document.getElementById('headerAvatar').innerHTML='<img src="'+user.avatar+'">';document.getElementById('myAvatar').innerHTML='<img src="'+user.avatar+'">'}if(user.cover){document.getElementById('coverBox').innerHTML='<img src="'+user.cover+'">'}updateAbout();loadPublicFromSupabase().then(function(){loadFeed();loadStories();loadChatList();});loadFeed();loadStories();loadChatList();loadNotifs();updateNotifBtn();if(msg)notify(msg);}catch(e){toast('Erreur : '+e.message)}}
 function checkUser(){try{var u=JSON.parse(localStorage.getItem('zedbook_current')||'null');if(u){var users=getUsers();var fresh=users.find(function(x){return x.phone===u.phone})||u;enterSite(fresh,null);}else{document.getElementById('authBox').classList.remove('hidden');document.getElementById('app').classList.add('hidden');document.getElementById('bottomNav').classList.add('hidden')}}catch(e){document.getElementById('authBox').classList.remove('hidden')}}
-function logout(){localStorage.removeItem('zedbook_current');currentUser=null;closeSettings();document.getElementById('authBox').classList.remove('hidden');document.getElementById('app').classList.add('hidden');document.getElementById('bottomNav').classList.add('hidden');document.getElementById('loginSuccess').classList.add('hidden');notify('Déconnecté. Vos publications sont conservées.');}
-function updateAbout(){if(!currentUser)return;var a=currentUser;document.getElementById('aboutList').innerHTML='<p><b>Nom :</b> '+(a.nom||'')+'</p><p><b>Prénoms :</b> '+(a.prenom||'')+'</p><p><b>Nom d’utilisateur :</b> '+a.username+'</p><p><b>Formation :</b> '+(a.formation||'Non renseigné')+'</p><p><b>Région :</b> '+(a.region||'Non renseigné')+'</p><p><b>Ville :</b> '+(a.ville||'Non renseigné')+'</p><p><b>Pays :</b> '+(a.pays||'')+'</p><p><b>Âge :</b> '+(calcAge(a.dob)||'')+' ans</p><p><b>Contact :</b> '+a.phone+'</p><p><b>E-mail :</b> '+(a.email||'Non renseigné - caché')+'</p><p><b>Langue :</b> '+(a.langue||'Français')+'</p><p><b>Bio :</b> '+(a.bio||'')+'</p>';document.getElementById('wallBio').innerText=a.bio||'Bienvenue sur mon mur Zedbook'}
-function addNotif(text,from){try{notifs.unshift({text:text,from:from||'Zedbook',time:new Date().toISOString(),read:false});if(notifs.length>30)notifs=notifs.slice(0,30);localStorage.setItem('zedbook_notifs_'+(currentUser?currentUser.phone:''),JSON.stringify(notifs));loadNotifs()}catch(e){}}
-function loadNotifs(){try{notifs=JSON.parse(localStorage.getItem('zedbook_notifs_'+(currentUser?currentUser.phone:''))||'[]')}catch(e){notifs=[]}var unread=notifs.filter(function(n){return !n.read}).length;var bc=document.getElementById('bellCount');bc.innerText=unread;bc.classList.toggle('hidden',unread===0);document.getElementById('notifList').innerHTML=notifs.map(function(n){return '<div style="padding:10px;border-bottom:1px solid #eee"><b>'+n.from+'</b> '+n.text+'</div>'}).join('')||'<p>Aucune notification</p>'}
+function logout(){localStorage.removeItem('zedbook_current');currentUser=null;closeSettings();document.getElementById('authBox').classList.remove('hidden');document.getElementById('app').classList.add('hidden');document.getElementById('bottomNav').classList.add('hidden');document.getElementById('loginSuccess').classList.add('hidden');notify('Déconnecté.');}
+function updateAbout(){if(!currentUser)return;var a=currentUser;document.getElementById('aboutList').innerHTML='<p><b>Nom :</b> '+(a.nom||'')+'</p><p><b>Prénoms :</b> '+(a.prenom||'')+'</p><p><b>Nom :</b> '+a.username+'</p><p><b>Formation :</b> '+(a.formation||'')+'</p><p><b>Région :</b> '+(a.region||'')+'</p><p><b>Ville :</b> '+(a.ville||'')+'</p><p><b>Pays :</b> '+(a.pays||'')+'</p><p><b>Âge :</b> '+(calcAge(a.dob)||'')+' ans</p><p><b>Contact :</b> '+a.phone+'</p><p><b>Bio :</b> '+(a.bio||'')+'</p>';document.getElementById('wallBio').innerText=a.bio||'Bienvenue sur mon mur Zedbook'}
+function addNotif(text,from){try{ if(!notifEnabled && from!=='Zedbook') return; notifs.unshift({text:text,from:from||'Zedbook',time:new Date().toISOString(),read:false});if(notifs.length>30)notifs=notifs.slice(0,30);localStorage.setItem('zedbook_notifs_'+(currentUser?currentUser.phone:''),JSON.stringify(notifs));loadNotifs()}catch(e){}}
+function loadNotifs(){try{notifs=JSON.parse(localStorage.getItem('zedbook_notifs_'+(currentUser?currentUser.phone:''))||'[]')}catch(e){notifs=[]}var unread=notifs.filter(function(n){return !n.read}).length;var bc=document.getElementById('bellCount');if(bc){bc.innerText=unread;bc.classList.toggle('hidden',unread===0);}var nl=document.getElementById('notifList');if(nl)nl.innerHTML=notifs.map(function(n){return '<div style="padding:10px;border-bottom:1px solid #eee"><b>'+n.from+'</b> '+n.text+'</div>'}).join('')||'<p>Aucune notification</p>'}
 function toggleNotif(){document.getElementById('notifBox').classList.toggle('hidden');}
-function markAllRead(){notifs.forEach(function(n){n.read=true});localStorage.setItem('zedbook_notifs_'+currentUser.phone,JSON.stringify(notifs));loadNotifs();notify('Notifications marquées comme lues');}
-async function activateNotif(){try{if(window.OneSignal){await window.OneSignal.Slidedown.promptPush();notify('Notifications activées.');}else{notify('OneSignal non chargé. Réessayez dans 5 secondes.');}}catch(e){notify('Autorisez les notifications dans votre téléphone.')}} 
-function testNotif(){addNotif('Test Zedbook : ça marche !','Zedbook');notify('Notification de test envoyée.');}
+function markAllRead(){notifs.forEach(function(n){n.read=true});try{localStorage.setItem('zedbook_notifs_'+currentUser.phone,JSON.stringify(notifs));}catch(e){}loadNotifs();notify('Notifications marquées comme lues');}
+function updateNotifBtn(){
+  var btn=document.getElementById('notifToggleBtn'); if(!btn) return;
+  btn.innerText = notifEnabled ? '🔔 Notifications : ACTIVÉES - Cliquer pour désactiver' : '🔕 Notifications : DÉSACTIVÉES - Cliquer pour activer';
+  btn.style.background = notifEnabled ? 'linear-gradient(135deg,#22c55e,#16a34a)' : 'linear-gradient(135deg,#FFD700,#FF9D00)';
+  btn.style.color = notifEnabled ? '#fff' : '#111';
+  var lbl=document.getElementById('notifStatusLabel'); if(lbl) lbl.innerText = notifEnabled ? 'Vous recevez les notifications.' : 'Vous ne recevez plus les notifications.';
+}
+async function activateNotif(){ return toggleNotifSetting(); }
+async function toggleNotifSetting(){
+  notifEnabled = !notifEnabled;
+  try{ localStorage.setItem('zedbook_notif', notifEnabled ? 'on' : 'off'); }catch(e){}
+  updateNotifBtn();
+  if(notifEnabled){
+    try{
+      if(window.OneSignal){ await window.OneSignal.Slidedown.promptPush(); try{ await window.OneSignal.User.PushSubscription.optIn(); }catch(e){} }
+      else if('Notification' in window){ await Notification.requestPermission(); }
+      notify('Notifications ACTIVÉES.'); addNotif('Notifications activées.','Zedbook');
+    }catch(e){ notify('Notifications activées. Autorisez-les dans votre navigateur.'); }
+  } else {
+    try{ if(window.OneSignal){ await window.OneSignal.User.PushSubscription.optOut(); } }catch(e){}
+    notify('Notifications DÉSACTIVÉES.');
+  }
+}
+function testNotif(){ if(!notifEnabled){ notify('Activez d’abord les notifications dans Paramètres.'); return; } addNotif('Test Zedbook : ça marche !','Zedbook'); notify('Notification de test envoyée.'); }
 function openSearch(){document.getElementById('searchModal').classList.remove('hidden');document.body.style.overflow='hidden';loadSearchSuggest();}
 function closeSearch(){document.getElementById('searchModal').classList.add('hidden');document.body.style.overflow='';}
-function loadSearchSuggest(){var allU=getUsers().concat(allSupabaseUsers);var seen={};var others=[];allU.forEach(function(u){if(!currentUser||u.phone===currentUser.phone)return;if(seen[u.phone])return;seen[u.phone]=1;others.push(u);});document.getElementById('searchSuggest').innerHTML=others.slice(0,5).map(function(u){return '<div style="padding:10px;border-bottom:1px solid #eee"><b>'+safeAuthor(u.username)+'</b></div>'}).join('')||'<p>Aucune suggestion</p>'}
-function doSearch(q){q=(q||'').toLowerCase();if(!q){document.getElementById('searchResults').innerHTML='<p style="color:#777">Tapez un @nom ou un mot</p>';return}var allU=getUsers().concat(allSupabaseUsers);var users=allU.filter(function(u){return (u.username||'').toLowerCase().includes(q)});var posts=allPosts.filter(function(p){return (p.content||'').toLowerCase().includes(q)});var html='';var seen={};users.forEach(function(u){if(seen[u.phone])return;seen[u.phone]=1;html+='<div style="padding:10px;border-bottom:1px solid #eee"><b>'+safeAuthor(u.username)+'</b></div>'});posts.forEach(function(p){html+='<div class="card" style="margin:6px 0"><b>'+safeAuthor(p.author)+'</b><p>'+(p.content||'').substring(0,120)+'</p></div>'});document.getElementById('searchResults').innerHTML=html||'<p>Aucun résultat</p>'}
+function loadSearchSuggest(){var allU=getUsers().concat(allSupabaseUsers);var seen={};var others=[];allU.forEach(function(u){if(!currentUser||u.phone===currentUser.phone)return;if(seen[u.phone])return;seen[u.phone]=1;others.push(u);});document.getElementById('searchSuggest').innerHTML=others.slice(0,5).map(function(u){return '<div style="padding:10px;border-bottom:1px solid #eee;cursor:pointer" onclick="openChatByPhone(\''+u.phone+'\')"><b>'+safeAuthor(u.username)+'</b> <span style="color:#1877F2">Discuter ›</span></div>'}).join('')||'<p>Aucune suggestion</p>'}
+function doSearch(q){q=(q||'').toLowerCase();if(!q){document.getElementById('searchResults').innerHTML='<p style="color:#777">Tapez un @nom ou un mot</p>';return}var allU=getUsers().concat(allSupabaseUsers);var users=allU.filter(function(u){return (u.username||'').toLowerCase().includes(q)});var posts=allPosts.filter(function(p){return (p.content||'').toLowerCase().includes(q)});var html='';var seen={};users.forEach(function(u){if(seen[u.phone])return;seen[u.phone]=1;html+='<div style="padding:10px;border-bottom:1px solid #eee;cursor:pointer" onclick="openChatByPhone(\''+u.phone+'\')"><b>'+safeAuthor(u.username)+'</b> <span style="color:#1877F2">Discuter ›</span></div>'});posts.forEach(function(p){html+='<div class="card" style="margin:6px 0"><b>'+safeAuthor(p.author)+'</b><p>'+(p.content||'').substring(0,120)+'</p></div>'});document.getElementById('searchResults').innerHTML=html||'<p>Aucun résultat</p>'}
 function openCreatePost(){document.getElementById('createModal').classList.add('show');document.getElementById('pubStatus').classList.add('hidden');document.getElementById('btnPublish').innerText='Publier';document.getElementById('btnPublish').disabled=false;setTimeout(function(){try{document.getElementById('postText').focus()}catch(e){}},200)}
 function closeCreatePost(){document.getElementById('createModal').classList.remove('show');isPublishing=false;}
 function compressImage(file,cb){var img=new Image();var url=URL.createObjectURL(file);img.onload=function(){var c=document.createElement('canvas');var max=800;var w=img.width,h=img.height;if(w>max){h=h*max/w;w=max}c.width=w;c.height=h;try{c.getContext('2d').drawImage(img,0,0,w,h);cb(c.toDataURL('image/jpeg',0.65))}catch(e){cb(null)}URL.revokeObjectURL(url)};img.onerror=function(){cb(null)};img.src=url}
-function previewPostFile(inp){var f=inp.files[0];if(!f)return;setPubStatus('Préparation...');if(f.type.startsWith('video')){var r=new FileReader();r.onload=function(e){postFileData=e.target.result;postFileType='video';document.getElementById('postPreview').innerHTML='<video src="'+postFileData+'" controls muted playsinline style="width:100%;border-radius:12px"></video>';setPubStatus('Vidéo prête. Cliquez sur Publier.');};r.readAsDataURL(f);return}compressImage(f,function(data){if(!data){setPubStatus('Photo trop grosse.');return}postFileData=data;postFileType='image';document.getElementById('postPreview').innerHTML='<img src="'+postFileData+'" style="width:100%;border-radius:12px;max-height:300px;object-fit:cover">';setPubStatus('Photo prête. Cliquez sur Publier.');})}
-// AUTOPLAY FLUIDE - IntersectionObserver
+function previewPostFile(inp){
+  var f=inp.files[0]; if(!f) return;
+  postFileObj=f; setPubStatus('Préparation...');
+  if(f.type.startsWith('video')){
+    var url=URL.createObjectURL(f);
+    postFileData=url; postFileType='video';
+    document.getElementById('postPreview').innerHTML='<video src="'+url+'" controls muted playsinline preload="auto" style="width:100%;border-radius:12px"></video>';
+    setPubStatus('Vidéo prête. Cliquez sur Publier.'); return;
+  }
+  compressImage(f,function(data){ if(!data){setPubStatus('Photo trop grosse.');return} postFileData=data; postFileType='image'; document.getElementById('postPreview').innerHTML='<img src="'+data+'" style="width:100%;border-radius:12px;max-height:300px;object-fit:cover">'; setPubStatus('Photo prête. Cliquez sur Publier.'); });
+}
+function toggleVideoSound(btn){
+  videoSoundOn = !videoSoundOn;
+  try{ localStorage.setItem('zedbook_sound', videoSoundOn ? 'on' : 'off'); }catch(e){}
+  document.querySelectorAll('video.post-vid, .reel video, #viewerStage video, #storyMedia video').forEach(function(v){
+    v.muted = !videoSoundOn;
+    if(videoSoundOn){ v.play().catch(function(){}); }
+  });
+  document.querySelectorAll('.soundBtn').forEach(function(b){ b.innerText = videoSoundOn ? '🔊 Son : ON' : '🔇 Son : OFF'; b.style.background = videoSoundOn ? '#FFD700' : '#000a'; b.style.color = videoSoundOn ? '#111' : '#fff'; });
+  toast(videoSoundOn ? 'Son activé. Vous entendez la vidéo.' : 'Son désactivé.');
+}
 function setupAutoplay(){
   try{ if(videoObserver) videoObserver.disconnect(); }catch(e){}
   if(!('IntersectionObserver' in window)) return;
-  videoObserver=new IntersectionObserver(function(entries){entries.forEach(function(en){var v=en.target;if(en.isIntersecting){v.play().catch(function(){});}else{v.pause();}});},{threshold:0.5,rootMargin:'0px'});
-  document.querySelectorAll('video.post-vid, .reel video').forEach(function(v){ videoObserver.observe(v); });
+  videoObserver=new IntersectionObserver(function(entries){ entries.forEach(function(en){ var v=en.target; v.muted = !videoSoundOn; if(en.isIntersecting){ v.play().catch(function(){}); } else { v.pause(); } }); },{threshold:0.5, rootMargin:'50px 0px'});
+  document.querySelectorAll('video.post-vid, .reel video').forEach(function(v){ v.muted = !videoSoundOn; videoObserver.observe(v); });
+  document.querySelectorAll('.soundBtn').forEach(function(b){ b.innerText = videoSoundOn ? '🔊 Son : ON' : '🔇 Son : OFF'; b.style.background = videoSoundOn ? '#FFD700' : '#000a'; b.style.color = videoSoundOn ? '#111' : '#fff'; });
 }
 async function doPublish(){
   if(isPublishing) return; isPublishing=true;
   var btn=document.getElementById('btnPublish'); btn.innerText='Publication en cours...'; btn.disabled=true;
   setPubStatus('Publication en cours...'); notify('Publication en cours...');
-  setTimeout(async function(){
-    try{
-      var content=document.getElementById('postText').value.trim();
-      var privacy=document.getElementById('postPrivacy').value||'public';
-      if(!content && !postFileData){ setPubStatus('Écrivez quelque chose ou choisissez une photo.'); notify('Écrivez quelque chose ou choisissez une photo.'); btn.innerText='Publier'; btn.disabled=false; isPublishing=false; return; }
-      if(!currentUser){ setPubStatus('Vous devez être connecté.'); btn.disabled=false; isPublishing=false; return; }
-      var existing=getPosts();
-      var post={id:Date.now(),user_phone:currentUser.phone,author:safeAuthor(currentUser.username),content:content,media_url:postFileData||null,media_type:postFileType||null,privacy:privacy,created_at:new Date().toISOString(),likes:[],comments:[],shares:0};
-      var newList=[post].concat(existing);
-      if(supabaseClient){
-        try{ var r=await supabaseClient.from('posts').insert([{user_phone:post.user_phone,author:post.author,content:post.content,media_url:null,media_type:post.media_type,privacy:post.privacy}]); if(r.error) throw r.error; }catch(e){ }
-      }
-      try{ savePosts(newList); allPosts=newList; }catch(e){ post.media_url=null; post.media_type=null; try{ var list2=[post].concat(existing); savePosts(list2); allPosts=list2; }catch(e2){ allPosts=[post].concat(existing); } }
-      document.getElementById('postText').value=''; postFileData=null; postFileType=null; document.getElementById('postPreview').innerHTML=''; document.getElementById('postFile').value='';
-      setPubStatus('Publication réussie.');
-      btn.innerText='Publication réussie !'; renderFeed(allPosts);
-      setTimeout(function(){ closeCreatePost(); showPage('home'); window.scrollTo(0,0); notify('Publication réussie.'); },600);
-    }catch(err){ notify('Erreur publication : '+err.message); setPubStatus('Erreur : '+err.message); btn.innerText='Publier'; btn.disabled=false; }
-    isPublishing=false;
-  },400);
+  try{
+    var content=document.getElementById('postText').value.trim();
+    var privacy=document.getElementById('postPrivacy').value||'public';
+    if(!content && !postFileData){ setPubStatus('Écrivez quelque chose ou choisissez une photo.'); notify('Écrivez quelque chose.'); btn.innerText='Publier'; btn.disabled=false; isPublishing=false; return; }
+    if(!currentUser){ setPubStatus('Vous devez être connecté.'); btn.disabled=false; isPublishing=false; return; }
+    var publicMediaUrl=null;
+    if(postFileType==='video' && postFileObj){ setPubStatus('Envoi de la vidéo en cours...'); publicMediaUrl=await uploadVideoToSupabase(postFileObj); }
+    else if(postFileType==='image' && postFileData && postFileData.startsWith('data:')){ publicMediaUrl=await uploadImageToSupabase(postFileData); }
+    var existing=getPosts();
+    var post={id:Date.now(),user_phone:currentUser.phone,author:safeAuthor(currentUser.username),content:content,media_url:postFileData||publicMediaUrl||null,media_type:postFileType||null,privacy:privacy,created_at:new Date().toISOString(),likes:[],comments:[],shares:0};
+    var newList=[post].concat(existing);
+    if(supabaseClient){ try{ var ins=await supabaseClient.from('posts').insert([{user_phone:post.user_phone,author:post.author,content:post.content,media_url:publicMediaUrl,media_type:post.media_type,privacy:post.privacy}]).select().single(); if(ins.data){ post.id='sb_'+ins.data.id; post.sb_id=ins.data.id; newList[0]=post; } }catch(e){} }
+    try{ savePosts(newList); allPosts=newList; }catch(e){ post.media_url=null; post.media_type=null; try{ var list2=[post].concat(existing); savePosts(list2); allPosts=list2; }catch(e2){ allPosts=[post].concat(existing); } }
+    document.getElementById('postText').value=''; postFileData=null; postFileType=null; postFileObj=null; document.getElementById('postPreview').innerHTML=''; document.getElementById('postFile').value='';
+    setPubStatus('Publication réussie.'); btn.innerText='Publication réussie !'; renderFeed(allPosts);
+    setTimeout(function(){ closeCreatePost(); showPage('home'); window.scrollTo(0,0); notify('Publication réussie.'); },600);
+  }catch(err){ notify('Erreur : '+err.message); setPubStatus('Erreur : '+err.message); btn.innerText='Publier'; btn.disabled=false; }
+  isPublishing=false;
 }
 function renderFeed(posts){
   try{
     if(!Array.isArray(posts)) posts=[]; allPosts=posts;
     var feed=document.getElementById('feed');
     var publicPosts=posts.filter(function(p){ return p && p.privacy!=='private' });
-    if(publicPosts.length===0){ feed.innerHTML='<div class="card" style="text-align:center;color:#777">Aucune publication publique.<br><button style="margin-top:10px;padding:12px;border-radius:10px;background:linear-gradient(135deg,#FFD700,#FF9D00);font-weight:900" onclick="openCreatePost()">+ Publier maintenant</button></div>'; }
+    if(publicPosts.length===0){ feed.innerHTML='<div class="card" style="text-align:center;color:#777">Aucune publication publique.<br><button style="margin-top:10px;padding:12px;border-radius:10px;background:linear-gradient(135deg,#FFD700,#FF9D00);font-weight:900" onclick="openCreatePost()">+ Publier</button></div>'; }
     else{
-      var html=''; publicPosts.forEach(function(p){ var author=safeAuthor(p.author); var media=''; if(p.media_url){ media=p.media_type==='video' ? '<video class="post-vid" src="'+p.media_url+'" autoplay muted loop playsinline preload="metadata"></video>' : '<img class="post-img" src="'+p.media_url+'" onclick="openViewer(\''+p.id+'\')">'; } var isMine=currentUser&&p.user_phone===currentUser.phone; html+='<div class="card" style="padding:0;overflow:hidden"><div style="padding:12px;display:flex;gap:10px;align-items:center"><div class="avatar">'+author.charAt(1).toUpperCase()+'</div><div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+author+'</b><div class="meta">'+timeAgo(p.created_at)+' • Public</div></div>'+(isMine?'<button class="ghost" style="background:#fee;padding:8px 10px;border-radius:10px;flex-shrink:0" onclick="deletePost(\''+p.id+'\')">🗑️</button>':'')+'</div><p class="postText">'+(p.content||'').replace(/</g,'&lt;')+'</p>'+media+'<div style="padding:10px 12px;color:#777;font-size:13px">'+((p.likes||[]).length)+' J’aime • '+((p.comments||[]).length)+' commentaires • '+(p.shares||0)+' partages</div><div class="postActions" style="margin:0 12px 12px"><button onclick="likePost(\''+p.id+'\')">J’aime</button><button onclick="document.getElementById(\'c'+p.id+'\').classList.toggle(\'hidden\')">Commenter</button><button onclick="sharePost(\''+p.id+'\')">Partager</button></div><div id="c'+p.id+'" class="hidden" style="padding:0 12px 12px"><div>'+(p.comments||[]).map(function(c){return '<div class="comment"><b>'+safeAuthor(c.author)+':</b> '+(c.text||'')+'</div>'}).join('')+'</div><div style="display:flex;gap:6px;margin-top:8px"><input id="in'+p.id+'" placeholder="Écrire un commentaire..." style="margin:0"><button style="background:linear-gradient(135deg,#FFD700,#FF9D00);border-radius:10px;padding:10px 14px;font-weight:900" onclick="commentPost(\''+p.id+'\')">Envoyer</button></div></div></div>'; });
+      var html=''; publicPosts.forEach(function(p){ var author=safeAuthor(p.author); var media=''; if(p.media_url){ if(p.media_type==='video'){ media='<div style="position:relative"><video class="post-vid" src="'+p.media_url+'" autoplay muted loop playsinline preload="auto"></video><button class="soundBtn" onclick="toggleVideoSound(this);event.stopPropagation();" style="position:absolute;bottom:10px;right:10px;z-index:5">🔇 Son : OFF</button><div style="position:absolute;bottom:10px;left:10px;z-index:5;background:#000a;color:#fff;border-radius:20px;padding:8px 12px;font-size:12px;font-weight:700">Touchez 🔊 pour le son</div></div>'; } else { media='<img class="post-img" src="'+p.media_url+'" onclick="openViewer(\''+p.id+'\')" loading="lazy">'; } } var isMine=currentUser&&p.user_phone===currentUser.phone; var liked=(p.likes||[]).indexOf(currentUser?currentUser.phone:'')>=0; var commentsHtml=(p.comments||[]).map(function(c,ci){ var cIsMine = c.user_phone===currentUser.phone || c.author===safeAuthor(currentUser.username); var btns = cIsMine ? '<button class="cBtn" onclick="editComment(\''+p.id+'\','+ci+')">Modifier</button><button class="cBtn" onclick="deleteComment(\''+p.id+'\','+ci+')">Supprimer</button>' : ''; return '<div class="comment"><b>'+safeAuthor(c.author)+':</b> '+(c.text||'').replace(/</g,'&lt;')+'<div>'+btns+'</div></div>'; }).join(''); html+='<div class="card" style="padding:0;overflow:hidden"><div style="padding:12px;display:flex;gap:10px;align-items:center"><div class="avatar" onclick="goToMyWall()" title="Mon mur - Mon journal">'+author.charAt(1).toUpperCase()+'</div><div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer" onclick="goToMyWall()">'+author+'</b><div class="meta">'+timeAgo(p.created_at)+' • Public</div></div>'+(isMine?'<button class="ghost" style="background:#fee;padding:8px 10px;border-radius:10px;flex-shrink:0" onclick="deletePost(\''+p.id+'\')">🗑️</button>':'')+'</div><p class="postText">'+(p.content||'').replace(/</g,'&lt;')+'</p>'+media+'<div style="padding:10px 12px;color:#777;font-size:13px">'+((p.likes||[]).length)+' J’aime • '+((p.comments||[]).length)+' commentaires • '+(p.shares||0)+' partages</div><div class="postActions" style="margin:0 12px 12px"><button class="'+(liked?'liked':'')+'" onclick="likePost(\''+p.id+'\')">'+(liked?'❤️ J’aime':'🤍 J’aime')+'</button><button onclick="document.getElementById(\'c'+p.id+'\').classList.toggle(\'hidden\')">Commenter</button><button onclick="sharePost(\''+p.id+'\')">Partager</button></div><div id="c'+p.id+'" class="hidden" style="padding:0 12px 12px"><div>'+commentsHtml+'</div><div style="display:flex;gap:6px;margin-top:8px"><input id="in'+p.id+'" placeholder="Écrire un commentaire..." style="margin:0"><button style="background:linear-gradient(135deg,#FFD700,#FF9D00);border-radius:10px;padding:10px 14px;font-weight:900" onclick="commentPost(\''+p.id+'\')">Envoyer</button></div></div></div>'; });
       feed.innerHTML=html;
     }
     var mine=posts.filter(function(p){return p && currentUser && p.user_phone===currentUser.phone});
     var filtered=mine; if(wallTab==='photos')filtered=mine.filter(function(p){return p.media_url}); if(wallTab==='public')filtered=mine.filter(function(p){return p.privacy!=='private'}); if(wallTab==='private')filtered=mine.filter(function(p){return p.privacy==='private'});
-    document.getElementById('myFeed').innerHTML=filtered.length?filtered.map(function(p){return '<div style="padding:10px;border-bottom:1px solid #eee"><b>'+safeAuthor(p.author)+'</b> • '+timeAgo(p.created_at)+' • '+(p.privacy==='private'?'Privé':'Public')+'<p style="word-break:break-word">'+(p.content||'').substring(0,120)+'</p>'+(p.media_url?(p.media_type==='video'?'<video src="'+p.media_url+'" controls muted playsinline style="width:100%;border-radius:10px"></video>':'<img src="'+p.media_url+'" style="width:100%;border-radius:10px;max-height:260px;object-fit:cover" onclick="openViewer(\''+p.id+'\')">'):'')+'</div>'}).join(''):'<p style="color:#777">Aucune publication ici.</p>';
+    document.getElementById('myFeed').innerHTML=filtered.length?filtered.map(function(p){return '<div style="padding:10px;border-bottom:1px solid #eee"><b>'+safeAuthor(p.author)+'</b> • '+timeAgo(p.created_at)+' • '+(p.privacy==='private'?'Privé':'Public')+'<p style="word-break:break-word">'+(p.content||'').substring(0,120)+'</p>'+(p.media_url?(p.media_type==='video'?'<div style="position:relative"><video src="'+p.media_url+'" autoplay muted loop playsinline preload="auto" style="width:100%;border-radius:10px"></video><button class="soundBtn" onclick="toggleVideoSound(this);event.stopPropagation();" style="position:absolute;bottom:10px;right:10px">🔇 Son : OFF</button></div>':'<img src="'+p.media_url+'" style="width:100%;border-radius:10px;max-height:260px;object-fit:cover" onclick="openViewer(\''+p.id+'\')">'):'')+'</div>'}).join(''):'<p style="color:#777">Aucune publication ici.</p>';
     document.getElementById('wallStats').innerText=mine.length+' publications';
     setupAutoplay();
-  }catch(e){ document.getElementById('feed').innerHTML='<div class="card">Erreur affichage fil : '+e.message+'</div>'; }
+  }catch(e){ document.getElementById('feed').innerHTML='<div class="card">Erreur : '+e.message+'</div>'; }
 }
-function loadFeed(){ allPosts=getPosts(); renderFeed(allPosts); loadPublicFromSupabase().then(function(){renderFeed(allPosts);loadStories();}); var names=[...new Set(allPosts.map(function(p){return safeAuthor(p.author)}))]; document.getElementById('friendsList').innerHTML=names.map(function(n){return '<div style="padding:10px;border-bottom:1px solid #eee"><b>'+n+'</b></div>'}).join('')||'Aucun ami'; var allU=getUsers().concat(allSupabaseUsers); var seen={}; var sug=[]; allU.forEach(function(u){if(!currentUser||u.phone===currentUser.phone)return;if(seen[u.phone])return;seen[u.phone]=1;sug.push(u);}); document.getElementById('suggestList').innerHTML=sug.map(function(u){return '<div style="padding:10px;border-bottom:1px solid #eee"><b>'+safeAuthor(u.username)+'</b></div>'}).join('')||'Aucune suggestion'; }
-async function likePost(id){var posts=getPosts();var p=posts.find(function(x){return String(x.id)===String(id)});if(!p){p=allPosts.find(function(x){return String(x.id)===String(id)});}if(!p)return;p.likes=p.likes||[];var idx=p.likes.indexOf(currentUser.phone);var liked=false;if(idx>=0){p.likes.splice(idx,1);}else{p.likes.push(currentUser.phone);liked=true;}try{savePosts(posts.length?posts:allPosts)}catch(e){}if(supabaseClient && String(id).indexOf('sb_')===0){try{var pid=parseInt(String(id).replace('sb_',''));if(liked){await supabaseClient.from('likes').insert([{post_id:pid,user_phone:currentUser.phone}]);}else{await supabaseClient.from('likes').delete().eq('post_id',pid).eq('user_phone',currentUser.phone);}}catch(e){}}allPosts=posts.length?posts:allPosts;loadFeed();notify(liked?'J’aime ajouté.':'J’aime retiré.');}
-function commentPost(id){var t=document.getElementById('in'+id).value.trim();if(!t){notify('Écrivez un commentaire d’abord.');return}var posts=getPosts();var p=posts.find(function(x){return String(x.id)===String(id)});if(!p){p=allPosts.find(function(x){return String(x.id)===String(id)});posts=allPosts;}if(!p)return;p.comments=p.comments||[];p.comments.push({author:safeAuthor(currentUser.username),text:t});try{savePosts(posts)}catch(e){}if(supabaseClient && String(id).indexOf('sb_')===0){try{supabaseClient.from('comments').insert([{post_id:parseInt(String(id).replace('sb_','')),author:safeAuthor(currentUser.username),content:t}]);}catch(e){}}loadFeed();notify('Commentaire publié.');}
-function deletePost(id){if(!confirm('Supprimer cette publication seulement ?'))return;var posts=getPosts().filter(function(p){return String(p.id)!==String(id)});try{savePosts(posts)}catch(e){}allPosts=posts;loadFeed();notify('Publication supprimée.');}
-function sharePost(id){var posts=getPosts();var p=posts.find(function(x){return String(x.id)===String(id)});if(!p)p=allPosts.find(function(x){return String(x.id)===String(id)});if(!p)return;p.shares=(p.shares||0)+1;savePosts(posts.length?posts:allPosts);loadFeed();var choice=confirm('Partager sur votre fil ? OK = Sur mon fil, Annuler = Copier le lien');if(choice){var np={id:Date.now(),user_phone:currentUser.phone,author:safeAuthor(currentUser.username),content:'Partagé de '+safeAuthor(p.author)+' : '+(p.content||''),media_url:p.media_url,media_type:p.media_type,privacy:'public',created_at:new Date().toISOString(),likes:[],comments:[],shares:0};var all=getPosts();all.unshift(np);savePosts(all);allPosts=all;loadFeed();notify('Publication partagée sur votre fil.')}else{var url=window.location.origin+window.location.pathname+'?post='+id;try{navigator.clipboard.writeText(url);notify('Lien copié.')}catch(e){notify('Lien : '+url)}}}
-function loadReels(){var vids=allPosts.filter(function(p){return p.media_type==='video'});document.getElementById('reelsFeed').innerHTML=vids.length?vids.map(function(p){return '<div class="reel"><video src="'+p.media_url+'" autoplay muted loop playsinline></video><div style="position:absolute;bottom:10px;left:10px;color:#fff"><b>'+safeAuthor(p.author)+'</b><p style="margin:4px 0;word-break:break-word">'+(p.content||'')+'</p></div></div>'}).join(''):'<p style="color:#777">Aucun Reel pour le moment. Publiez une vidéo.</p>';setupAutoplay();}
-function openViewer(id){var p=allPosts.find(function(x){return String(x.id)===String(id)})||getPosts().find(function(x){return String(x.id)===String(id)});if(!p||!p.media_url)return;viewerPost=p;viewerScale=1;viewerRot=0;viewerX=0;viewerY=0;document.getElementById('viewer').classList.remove('hidden');document.getElementById('viewerAvatar').innerText=safeAuthor(p.author).charAt(1).toUpperCase();document.getElementById('viewerAuthor').innerText=safeAuthor(p.author);document.getElementById('viewerTime').innerText=timeAgo(p.created_at)+' • Public';document.getElementById('viewerText').innerText=p.content||'';var stage=document.getElementById('viewerStage');stage.innerHTML='';var el;if(p.media_type==='video'){el=document.createElement('video');el.src=p.media_url;el.controls=true;el.autoplay=true;el.muted=true;el.playsInline=true;el.style.width='100%';el.style.height='100%';el.style.objectFit='contain';}else{el=document.createElement('img');el.src=p.media_url;el.style.maxWidth='100%';el.style.maxHeight='100%';}stage.appendChild(el);applyViewerTransform();}
-function applyViewerTransform(){var el=document.querySelector('#viewerStage img, #viewerStage video');if(!el)return;el.style.transform='translate('+viewerX+'px,'+viewerY+'px) scale('+viewerScale+') rotate('+viewerRot+'deg)';}
-function zoomIn(){viewerScale=Math.min(viewerScale+0.5,4);applyViewerTransform();}
-function zoomOut(){viewerScale=Math.max(viewerScale-0.5,1);if(viewerScale===1){viewerX=0;viewerY=0}applyViewerTransform();}
-function resetZoom(){viewerScale=1;viewerRot=0;viewerX=0;viewerY=0;applyViewerTransform();}
-function rotateViewer(){viewerRot=(viewerRot+90)%360;applyViewerTransform();}
-function closeViewer(){document.getElementById('viewer').classList.add('hidden');}
-function viewerLike(){if(viewerPost)likePost(viewerPost.id);}
-function viewerComment(){closeViewer();}
-function viewerShare(){if(viewerPost)sharePost(viewerPost.id);}
-(function(){var stage=document.getElementById('viewerStage');if(!stage)return;var lastDist=0,lastX=0,lastY=0,lastTap=0;stage.addEventListener('touchstart',function(e){if(e.touches.length===2){var dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;lastDist=Math.hypot(dx,dy);}else if(e.touches.length===1){lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;var now=Date.now();if(now-lastTap<300){ if(viewerScale===1)viewerScale=2;else viewerScale=1;viewerX=0;viewerY=0;applyViewerTransform(); }lastTap=now;}}, {passive:true});stage.addEventListener('touchmove',function(e){if(e.touches.length===2){var dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;var d=Math.hypot(dx,dy);if(lastDist>0){viewerScale=Math.max(1,Math.min(4,viewerScale*d/lastDist));applyViewerTransform();}lastDist=d;}else if(e.touches.length===1&&viewerScale>1){viewerX+=e.touches[0].clientX-lastX;viewerY+=e.touches[0].clientY-lastY;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;applyViewerTransform();}}, {passive:true});stage.addEventListener('wheel',function(e){e.preventDefault();if(e.deltaY<0)zoomIn();else zoomOut();}, {passive:false});})();
-// STORIES - SWIPE + AUTO-PASSAGE, SANS UNDEFINED
-function loadStories(){allStories=getStories();if(allStories.length===0) allStories=allStories;var row=document.getElementById('storiesRow');var html='<div class="story" onclick="document.getElementById(\'storyInput\').click()"><div class="inner"><div class="plus">+</div><div>Créer une story</div></div></div>';allStories.forEach(function(s,i){var author=safeAuthor(s.author);var media=s.media_type==='video'?'<video src="'+s.media_url+'" muted playsinline preload="metadata"></video>':'<img src="'+s.media_url+'">';html+='<div class="story" onclick="openStory('+i+')">'+media+'<div class="inner"><div class="ava">'+author.charAt(1).toUpperCase()+'</div><div>'+author+'</div></div></div>'});row.innerHTML=html}
-function createStoryFile(inp){var f=inp.files[0];if(!f)return;notify('Story en cours de publication...');if(f.type.startsWith('video')){var r=new FileReader();r.onload=function(e){var s={id:Date.now(),author:safeAuthor(currentUser.username),media_url:e.target.result,media_type:'video',text:'',created_at:new Date().toISOString()};var all=getStories();all.unshift(s);try{saveStories(all)}catch(e){notify('Échec story : vidéo trop grosse.');return}if(supabaseClient){try{supabaseClient.from('stories').insert([{user_phone:currentUser.phone,author:safeAuthor(currentUser.username),media_url:null,media_type:'video'}]);}catch(e){}}loadStories();notify('Story publiée.');};r.readAsDataURL(f);return}compressImage(f,function(data){if(!data){notify('Échec story : photo trop grosse.');return}var s={id:Date.now(),author:safeAuthor(currentUser.username),media_url:data,media_type:'image',text:'',created_at:new Date().toISOString()};var all=getStories();all.unshift(s);try{saveStories(all)}catch(e){notify('Échec story.');return}if(supabaseClient){try{supabaseClient.from('stories').insert([{user_phone:currentUser.phone,author:safeAuthor(currentUser.username),media_url:null,media_type:'image'}]);}catch(e){}}loadStories();notify('Story publiée.');})}
-function openStory(idx){storyIdx=idx;storyProgress=0;storyPaused=false;showStory();}
-function showStory(){var s=allStories[storyIdx];if(!s){closeStory();return}var author=safeAuthor(s.author);document.getElementById('storyViewer').classList.remove('hidden');document.getElementById('storyAvatar').innerText=author.charAt(1).toUpperCase();document.getElementById('storyUser').innerText=author;document.getElementById('storyTime').innerText=' • '+timeAgo(s.created_at);document.getElementById('storyBars').innerHTML=allStories.map(function(_,i){return '<div><i style="width:'+(i<storyIdx?100:(i===storyIdx?storyProgress:0))+'%"></i></div>'}).join('');var media=document.getElementById('storyMedia');media.innerHTML='';var el;if(s.media_type==='video'){el=document.createElement('video');el.src=s.media_url;el.autoplay=true;el.muted=true;el.playsInline=true;el.style.width='100%';el.style.height='100%';el.style.objectFit='contain';el.onended=function(){nextStory()}}else{el=document.createElement('img');el.src=s.media_url;el.style.width='100%';el.style.height='100%';el.style.objectFit='contain';}media.appendChild(el);clearInterval(storyTimer);storyTimer=setInterval(function(){if(storyPaused)return;storyProgress+=0.8;if(storyProgress>=100){nextStory();return}var bar=document.querySelectorAll('#storyBars div i')[storyIdx];if(bar)bar.style.width=storyProgress+'%'},80);attachStorySwipe(media);}
-function attachStorySwipe(media){var startX=0,startY=0;media.onTouchStart=null;media.addEventListener('touchstart',function(e){startX=e.touches[0].clientX;startY=e.touches[0].clientY;},{once:true,passive:true});media.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-startX;if(dx<-50)nextStory();else if(dx>50)prevStory();},{once:true,passive:true});}
-function nextStory(){storyIdx++;storyProgress=0;if(storyIdx>=allStories.length){closeStory();return}showStory();}
-function prevStory(){storyIdx--;storyProgress=0;if(storyIdx<0)storyIdx=0;showStory();}
-function toggleStoryPause(){storyPaused=!storyPaused;var v=document.querySelector('#storyMedia video');if(v){if(storyPaused)v.pause();else v.play()}}
-function closeStory(){clearInterval(storyTimer);document.getElementById('storyViewer').classList.add('hidden');}
-function shareStory(){var s=allStories[storyIdx];if(!s)return;var choice=confirm('Partager sans lien ? OK = Sans lien, Annuler = Copier le lien');if(choice)notify('Story partagée sans lien.');else{var url=window.location.origin+'?story='+s.id;try{navigator.clipboard.writeText(url);notify('Lien de la story copié.')}catch(e){notify('Lien : '+url)}}}
-// DISCUSSION - CORRIGEE, FONCTIONNE AVEC SUPABASE
-function loadChatList(){var allU=getUsers().concat(allSupabaseUsers);var seen={};var users=[];allU.forEach(function(u){if(!currentUser||u.phone===currentUser.phone)return;if(seen[u.phone])return;seen[u.phone]=1;users.push(u);});var chats=getChats();document.getElementById('chatList').innerHTML=users.map(function(u){var key=[currentUser.phone,u.phone].sort().join('_');var msgs=chats[key]||[];var last=msgs.length?msgs[msgs.length-1].text:'Dites bonjour !';return '<div class="chatItem" onclick="openChatByPhone(\''+u.phone+'\')"><div style="position:relative"><div class="avatar">'+safeAuthor(u.username).charAt(1).toUpperCase()+'</div><div class="onlineDot"></div></div><div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+safeAuthor(u.username)+'</b><div style="color:#777;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+last.substring(0,50)+'</div></div><span>›</span></div>'}).join('')||'<p>Aucune personne. Créez un 2e compte pour tester.</p>'}
-function openChatByPhone(phone){var user=getUsers().find(function(u){return u.phone===phone})||allSupabaseUsers.find(function(u){return u.phone===phone});if(!user){notify('Utilisateur introuvable.');return}currentChatUser=user;document.getElementById('chatName').innerText=safeAuthor(user.username);document.getElementById('chatAvatar').innerText=safeAuthor(user.username).charAt(1).toUpperCase();showPage('chatroom');renderChat();notify('Discussion ouverte avec '+safeAuthor(user.username));}
-function openChat(username){var user=getUsers().find(function(u){return u.username===username})||allSupabaseUsers.find(function(u){return u.username===username});if(!user){notify('Utilisateur introuvable.');return}openChatByPhone(user.phone);}
-function renderChat(){if(!currentChatUser)return;var key=[currentUser.phone,currentChatUser.phone].sort().join('_');var chats=getChats();var msgs=chats[key]||[];document.getElementById('chatMessages').innerHTML=msgs.map(function(m){return '<div class="bubble '+(m.from===currentUser.phone?'me':'other')+'">'+m.text.replace(/</g,'&lt;')+'</div>'}).join('')||'<p style="text-align:center;color:#777">Dites bonjour à '+safeAuthor(currentChatUser.username)+'</p>';document.getElementById('chatMessages').scrollTop=document.getElementById('chatMessages').scrollHeight}
-function sendChat(){var t=document.getElementById('chatInput').value.trim();if(!t||!currentChatUser){notify('Écrivez un message d’abord.');return}var key=[currentUser.phone,currentChatUser.phone].sort().join('_');var chats=getChats();chats[key]=chats[key]||[];chats[key].push({from:currentUser.phone,text:t,time:new Date().toISOString()});saveChats(chats);document.getElementById('chatInput').value='';renderChat();notify('Message envoyé.');}
+function loadFeed(){ allPosts=getPosts(); renderFeed(allPosts); loadPublicFromSupabase().then(function(){renderFeed(allPosts);loadStories();loadChatList();}); var names=[...new Set(allPosts.map(function(p){return safeAuthor(p.author)}))]; document.getElementById('friendsList').innerHTML=names.map(function(n){return '<div style="padding:10px;border-bottom:1px solid #eee"><b>'+n+'</b></div>'}).join('')||'Aucun ami'; var allU=getUsers().concat(allSupabaseUsers); var seen={}; var sug=[]; allU.forEach(function(u){if(!currentUser||u.phone===currentUser.phone)return;if(seen[u.phone])return;seen[u.phone]=1;sug.push(u);}); document.getElementById('suggestList').innerHTML=sug.map(function(u){return '<div style="padding:10px;border-bottom:1px solid #eee;cursor:pointer" onclick="openChatByPhone(\''+u.phone+'\')"><b>'+safeAuthor(u.username)+'</b> <span style="color:#1877F2">Discuter ›</span></div>'}).join('')||'Aucune suggestion'; }
+async function likePost(id){
+  var p=allPosts.find(function(x){return String(x.id)===String(id)}); if(!p) return;
+  p.likes=p.likes||[]; var idx=p.likes.indexOf(currentUser.phone); var liked=false;
+  if(idx>=0){ p.likes.splice(idx,1); } else { p.likes.push(currentUser.phone); liked=true; }
+  try{ var posts=getPosts(); var lp=posts.find(function(x){return String(x.id)===String(id)}); if(lp){ lp.likes=p.likes; savePosts(posts); } }catch(e){}
+  if(supabaseClient && String(id).indexOf('sb_')===0){
+    var pid=parseInt(String(id).replace('sb_',''));
+    try{ if(liked){ await supabaseClient.from('likes').insert([{post_id:pid, user_phone:currentUser.phone}]); } else { await supabaseClient.from('likes').delete().eq('post_id',pid).eq('user_phone',currentUser.phone); } }catch(e){}
+  }
+  renderFeed(allPosts); notify(liked?'J’aime ajouté. Tout le monde le voit.':'J’aime retiré.');
+}
+async function commentPost(id){
+  var t=document.getElementById('in'+id).value.trim(); if(!t){notify('Écrivez un commentaire d’abord.');return}
+  var p=allPosts.find(function(x){return String(x.id)===String(id)}); if(!p) return;
+  p.comments=p.comments||[];
+  var newC={author:safeAuthor(currentUser.username),user_phone:currentUser.phone,text:t};
+  if(supabaseClient && String(id).indexOf('sb_')===0){
+    try{ var ins=await supabaseClient.from('comments').insert([{post_id:parseInt(String(id).replace('sb_','')),author:safeAuthor(currentUser.username),user_phone:currentUser.phone,content:t}]).select().single(); if(ins.data){ newC.id='sb_'+ins.data.id; newC.sb_id=ins.data.id; } }catch(e){}
+  }
+  p.comments.push(newC);
+  try{ var posts=getPosts(); var lp=posts.find(function(x){return String(x.id)===String(id)}); if(lp){ lp.comments=p.comments; savePosts(posts); } }catch(e){}
+  renderFeed(allPosts); notify('Commentaire publié. Tout le monde le voit.');
+}
+async function deleteComment(postId, commentIdx){
+  var p=allPosts.find(function(x){return String(x.id)===String(postId)}); if(!p||!p.comments[commentIdx]) return;
+  if(!confirm('Supprimer ce commentaire ?')) return;
+  var c=p.comments[commentIdx];
+  if(supabaseClient && c.sb_id){ try{ await supabaseClient.from('comments').delete().eq('id',c.sb_id); }catch(e){} }
+  else if(supabaseClient && c.id && String(c.id).indexOf('sb_')===0){ try{ await supabaseClient.from('comments').delete().eq('id',parseInt(String(c.id).replace('sb_',''))); }catch(e){} }
+  p.comments.splice(commentIdx,1);
+  try{ var posts=getPosts(); var lp=posts.find(function(x){return String(x.id)===String(postId)}); if(lp){ lp.comments=p.comments; savePosts(posts); } }catch(e){}
+  renderFeed(allPosts); notify('Commentaire supprimé.');
+}
+async function editComment(postId, commentIdx){
+  var p=allPosts.find(function(x){return String(x.id)===String(postId)}); if(!p||!p.comments[commentIdx]) return;
+  var c=p.comments[commentIdx];
+  var nouveau=prompt('Modifier votre commentaire :', c.text||'');
+  if(nouveau===null) return; nouveau=nouveau.trim(); if(!nouveau){ notify('Commentaire vide.'); return; }
+  c.text=nouveau;
+  if(supabaseClient && c.sb_id){ try{ await supabaseClient.from('comments').update({content:nouveau}).eq('id',c.sb_id); }catch(e){} }
+  else if(supabaseClient && c.id && String(c.id).indexOf('sb_')===0){ try{ await supabaseClient.from('comments').update({content:nouveau}).eq('id',parseInt(String(c.id).replace('sb_',''))); }catch(e){} }
+  try{ var posts=getPosts(); var lp=posts.find(function(x){return String(x.id)===String(postId)}); if(lp){ lp.comments=p.comments; savePosts(posts); } }catch(e){}
+  renderFeed(allPosts); notify('Commentaire modifié.');
+}
+function deletePost(id){if(!confirm('Supprimer cette publication ?'))return;var posts=getPosts().filter(function(p){return String(p.id)!==String(id)});try{savePosts(posts)}catch(e){}allPosts=posts;loadFeed();notify('Publication supprimée.');}
+function sharePost(id){var posts=getPosts();var p=posts.find(function(x){return String(x.id)===String(id)});if(!p)p=allPosts.find(function(x){return String(x.id)===String(id)});if(!p)return;p.shares=(p.shares||0)+1;savePosts(posts.length?posts:allPosts);loadFeed();var choice=confirm('Partager sur votre fil ? OK = Sur mon fil, Annuler = Copier le lien');if(choice){var np={id:Date.now(),user_phone:currentUser.phone,author:safeAuthor(currentUser.username),content:'Partagé de '+safeAuthor(p.author)+' : '+(p.content||''),media_url:p.media_url,media_type:p.media_type,privacy:'public',created_at:new Date().toISOString(),likes:[],comments:[],shares:0};var all=getPosts();all.unshift(np);savePosts(all);allPosts=all;loadFeed();notify('Partagée sur votre fil.')}else{var url=window.location.origin+window.location.pathname+'?post='+id;try{navigator.clipboard.writeText(url);notify('Lien copié.')}catch(e){notify('Lien : '+url)}}}
+function loadReels(){var vids=allPosts.filter(function(p){return p.media_type==='video'});document.getElementById('reelsFeed').innerHTML=vids.length?vids.map(function(p){return '<div class="reel"><video src="'+p.media_url+'" autoplay muted loop playsinline preload="auto"></video><button class="soundBtn" onclick="toggleVideoSound(this);event.stopPropagation();" style="position:absolute;bottom:50px;right:10px">🔇 Son : OFF</button><div style="position:absolute;bottom:10px;left:10px;color:#fff"><b>'+safeAuthor(p.author)+'</b><p style="margin:4px 0;word-break:break-word">'+(p.content||'')+'</p></div></div>'}).join(''):'<p style="color:#777">Aucun Reel. Publiez une vidéo.</p>';setupAutoplay();}
+function openViewer(id){
+  var p=allPosts.find(function(x){return String(x.id)===String(id)})||getPosts().find(function(x){return String(x.id)===String(id)}); if(!p||!p.media_url) return;
+  viewerPost=p; viewerScale=1; viewerRot=0; viewerX=0; viewerY=0;
+  document.getElementById('viewer').classList.remove('hidden');
+  document.getElementById('viewerAvatar').innerText=safeAuthor(p.author).charAt(1).toUpperCase();
+  document.getElementById('viewerAuthor').innerText=safeAuthor(p.author);
+  document.getElementById('viewerTime').innerText=timeAgo(p.created_at)+' • Public';
+  document.getElementById('viewerText').innerText=p.content||'';
+  var stage=document.getElementById('viewerStage'); stage.innerHTML='';
+  var el;
+  if(p.media_type==='video'){ el=document.createElement('video'); el.src=p.media_url; el.controls=true; el.autoplay=true; el.muted=!videoSoundOn; el.playsInline=true; el.style.width='100%'; el.style.height='100%'; el.style.objectFit='contain'; }
+  else { el=document.createElement('img'); el.src=p.media_url; el.style.maxWidth='100%'; el.style.maxHeight='100%'; el.style.display='block'; }
+  stage.appendChild(el); applyViewerTransform(); setupViewerGestures();
+}
+function applyViewerTransform(){
+  var el=document.querySelector('#viewerStage img, #viewerStage video'); if(!el) return;
+  el.style.transform='translate('+viewerX+'px,'+viewerY+'px) scale('+viewerScale+') rotate('+viewerRot+'deg)';
+  var lbl=document.getElementById('zoomLabel'); if(lbl) lbl.innerText='Zoom : '+Math.round(viewerScale*100)+'% • Pincez ou double-cliquez pour zoomer';
+}
+function zoomIn(){ viewerScale=Math.min(viewerScale+0.5,4); applyViewerTransform(); toast('Zoom : '+Math.round(viewerScale*100)+'%'); }
+function zoomOut(){ viewerScale=Math.max(viewerScale-0.5,1); if(viewerScale===1){viewerX=0;viewerY=0} applyViewerTransform(); toast('Zoom : '+Math.round(viewerScale*100)+'%'); }
+function resetZoom(){ viewerScale=1; viewerRot=0; viewerX=0; viewerY=0; applyViewerTransform(); toast('Zoom réinitialisé.'); }
+function rotateViewer(){ viewerRot=(viewerRot+90)%360; applyViewerTransform(); }
+function closeViewer(){ document.getElementById('viewer').classList.add('hidden'); }
+function viewerLike(){ if(viewerPost) likePost(viewerPost.id); }
+function viewerComment(){ closeViewer(); }
+function viewerShare(){ if(viewerPost) sharePost(viewerPost.id); }
+function setupViewerGestures(){
+  var stage=document.getElementById('viewerStage'); if(!stage) return;
+  var lastDist=0,lastX=0,lastY=0,lastTap=0;
+  var clone=stage.cloneNode(true); stage.parentNode.replaceChild(clone, stage); stage=clone;
+  stage.addEventListener('touchstart',function(e){
+    if(e.touches.length===2){ var dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY; lastDist=Math.hypot(dx,dy); }
+    else if(e.touches.length===1){ lastX=e.touches[0].clientX; lastY=e.touches[0].clientY; var now=Date.now(); if(now-lastTap<300){ if(viewerScale===1){viewerScale=2;}else{viewerScale=1;viewerX=0;viewerY=0;} applyViewerTransform(); } lastTap=now; }
+  },{passive:true});
+  stage.addEventListener('touchmove',function(e){
+    if(e.touches.length===2){ var dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY; var d=Math.hypot(dx,dy); if(lastDist>0){ viewerScale=Math.max(1,Math.min(4, viewerScale*d/lastDist)); applyViewerTransform(); } lastDist=d; }
+    else if(e.touches.length===1 && viewerScale>1){ viewerX+=e.touches[0].clientX-lastX; viewerY+=e.touches[0].clientY-lastY; lastX=e.touches[0].clientX; lastY=e.touches[0].clientY; applyViewerTransform(); }
+  },{passive:true});
+  stage.addEventListener('wheel',function(e){ e.preventDefault(); if(e.deltaY<0) zoomIn(); else zoomOut(); },{passive:false});
+  stage.addEventListener('dblclick',function(){ if(viewerScale===1) viewerScale=2; else {viewerScale=1;viewerX=0;viewerY=0;} applyViewerTransform(); });
+}
+function loadPublicStories(){
+  if(!supabaseClient) return;
+  try{ supabaseClient.from('stories').select('*').order('created_at',{ascending:false}).limit(50).then(function(res){
+    if(res.data && res.data.length){
+      var local=getStories(); var ids={}; local.forEach(function(x){ids[String(x.id)]=1}); var merged=local.slice();
+      res.data.forEach(function(x){ var sid='sb_'+x.id; if(ids[sid]) return; if(!x.media_url) return; merged.push({id:sid,author:safeAuthor(x.author),media_url:x.media_url,media_type:x.media_type||'image',text:'',created_at:x.created_at||new Date().toISOString()}); });
+      merged.sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)}); allStories=merged; renderStoriesRow();
+    }
+  }); }catch(e){}
+}
+function renderStoriesRow(){
+  var row=document.getElementById('storiesRow'); if(!row) return;
+  var html='<div class="story" onclick="document.getElementById(\'storyInput\').click()"><div class="inner"><div class="plus">+</div><div>Créer une story</div></div></div>';
+  allStories.forEach(function(s,i){ var author=safeAuthor(s.author); var mediaUrl=s.media_url||''; var media=''; if(s.media_type==='video'&&mediaUrl){ media='<video src="'+mediaUrl+'" muted playsinline preload="auto"></video>'; } else if(mediaUrl){ media='<img src="'+mediaUrl+'">'; } else { media='<div style="position:absolute;inset:0;background:linear-gradient(180deg,#FFD700,#FF8C00);display:flex;align-items:center;justify-content:center;font-size:60px">📷</div>'; } html+='<div class="story" onclick="openStory('+i+')">'+media+'<div class="inner"><div class="ava" onclick="event.stopPropagation();goToMyWall()">'+author.charAt(1).toUpperCase()+'</div><div>'+author+'</div></div></div>'; });
+  row.innerHTML=html;
+}
+function loadStories(){ allStories=getStories(); renderStoriesRow(); loadPublicStories(); }
+async function createStoryFile(inp){
+  var f=inp.files[0]; if(!f) return; toast('Story en cours de publication...');
+  if(!f.type.startsWith('video')){
+    compressImage(f, async function(data){
+      if(!data){ toast('Photo trop grosse.'); return; }
+      var s={id:Date.now(), author:safeAuthor(currentUser?currentUser.username:''), media_url:data, media_type:'image', text:'', created_at:new Date().toISOString()};
+      var all=getStories(); all.unshift(s); try{ saveStories(all); }catch(e){}
+      var pubUrl=await uploadImageToSupabase(data);
+      if(supabaseClient){ try{ await supabaseClient.from('stories').insert([{user_phone:currentUser.phone, author:safeAuthor(currentUser.username), media_url:pubUrl||data, media_type:'image'}]); }catch(e){} }
+      loadStories(); toast('Story publique publiée.');
+    }); return;
+  }
+  toast('Envoi de la vidéo Story en cours...');
+  var pubUrl=await uploadVideoToSupabase(f);
+  if(!pubUrl){ toast('Envoi vidéo échoué. Réessayez.'); return; }
+  var s={id:Date.now(), author:safeAuthor(currentUser?currentUser.username:''), media_url:pubUrl, media_type:'video', text:'', created_at:new Date().toISOString()};
+  var all=getStories(); all.unshift(s); try{ saveStories(all); }catch(e){}
+  if(supabaseClient){ try{ await supabaseClient.from('stories').insert([{user_phone:currentUser.phone, author:safeAuthor(currentUser.username), media_url:pubUrl, media_type:'video'}]); }catch(e){} }
+  loadStories(); toast('Story vidéo publique publiée.');
+}
+function openStory(idx){ storyIdx=idx; storyProgress=0; storyPaused=false; showStory(); }
+function showStory(){
+  var s=allStories[storyIdx]; if(!s){ closeStory(); return; }
+  var author=safeAuthor(s.author); var viewer=document.getElementById('storyViewer'); viewer.classList.remove('hidden');
+  document.getElementById('storyAvatar').innerText=author.charAt(1).toUpperCase(); document.getElementById('storyUser').innerText=author; document.getElementById('storyTime').innerText=' • '+timeAgo(s.created_at);
+  document.getElementById('storyBars').innerHTML=allStories.map(function(_,i){ return '<div><i style="width:'+(i<storyIdx?100:(i===storyIdx?storyProgress:0))+'%"></i></div>'; }).join('');
+  var media=document.getElementById('storyMedia'); media.innerHTML=''; media.style.position='relative'; var el;
+  if(s.media_type==='video'&&s.media_url){ el=document.createElement('video'); el.src=s.media_url; el.autoplay=true; el.muted=!videoSoundOn; el.playsInline=true; el.loop=false; el.preload='auto'; el.style.width='100%'; el.style.height='100%'; el.style.objectFit='contain'; el.style.background='#000'; el.onended=function(){ nextStory(); }; el.play().catch(function(){}); }
+  else if(s.media_url){ el=document.createElement('img'); el.src=s.media_url; el.style.width='100%'; el.style.height='100%'; el.style.objectFit='contain'; el.style.background='#000'; }
+  else { el=document.createElement('div'); el.innerText='📷'; el.style.fontSize='80px'; el.style.display='flex'; el.style.alignItems='center'; el.style.justifyContent='center'; el.style.width='100%'; el.style.height='100%'; }
+  media.appendChild(el);
+  media.onclick=function(e){ var rect=media.getBoundingClientRect(); var x=e.clientX-rect.left; var w=rect.width; if(x>w*0.65){ nextStory(); return; } if(x<w*0.35){ prevStory(); return; } toggleStoryPause(); };
+  media.ondblclick=function(){ closeStory(); };
+  clearInterval(storyTimer); storyTimer=setInterval(function(){ if(storyPaused) return; storyProgress+=0.8; if(storyProgress>=100){ nextStory(); return; } var bar=document.querySelectorAll('#storyBars div i')[storyIdx]; if(bar) bar.style.width=storyProgress+'%'; },80); attachStorySwipe(media);
+}
+function attachStorySwipe(media){ var startX=0; media.addEventListener('touchstart', function(e){ startX=e.touches[0].clientX; }, {once:true, passive:true}); media.addEventListener('touchend', function(e){ var dx=e.changedTouches[0].clientX-startX; if(dx<-40) nextStory(); else if(dx>40) prevStory(); }, {once:true, passive:true}); }
+function nextStory(){ storyIdx++; storyProgress=0; if(storyIdx>=allStories.length){ closeStory(); return; } showStory(); }
+function prevStory(){ storyIdx--; storyProgress=0; if(storyIdx<0) storyIdx=0; showStory(); }
+function toggleStoryPause(){ storyPaused=!storyPaused; var v=document.querySelector('#storyMedia video'); if(v){ if(storyPaused) v.pause(); else v.play(); } }
+function closeStory(){ clearInterval(storyTimer); var v=document.querySelector('#storyMedia video'); if(v) v.pause(); document.getElementById('storyViewer').classList.add('hidden'); }
+function shareStory(){ var s=allStories[storyIdx]; if(!s) return; var choice=confirm('Partager sans lien ? OK = Sans lien, Annuler = Copier le lien'); if(choice) toast('Story partagée sans lien.'); else { var url=window.location.origin+'?story='+s.id; try{ navigator.clipboard.writeText(url); toast('Lien copié.'); }catch(e){ toast('Lien : '+url); } } }
+// ===== BOITE DE DISCUSSION - ZEDCHAT - CORRIGE DEFINITIF =====
+function loadChatList(){
+  if(!currentUser){ return; }
+  var allU=getUsers().concat(allSupabaseUsers);
+  var seen={}; var users=[];
+  allU.forEach(function(u){ if(!u || !u.phone) return; if(u.phone===currentUser.phone) return; if(seen[u.phone]) return; seen[u.phone]=1; users.push(u); });
+  // Si aucun autre utilisateur, on affiche quand même un contact de test pour que la boîte fonctionne
+  var chats=getChats();
+  var html='';
+  if(users.length===0){
+    html='<div class="chatItem" onclick="openChatByPhone(\'__zedbook__\')"><div style="position:relative"><div class="avatar">Z</div><div class="onlineDot"></div></div><div style="flex:1;min-width:0"><b>Zedbook Officiel</b><div style="color:#777;font-size:13px">Bienvenue sur Zedbook ! Touchez pour discuter.</div></div><span>›</span></div>';
+  } else {
+    html=users.map(function(u){
+      var key=[currentUser.phone,u.phone].sort().join('_');
+      var msgs=chats[key]||[];
+      var last=msgs.length?msgs[msgs.length-1].text:'Dites bonjour !';
+      var avatarHtml = u.avatar ? '<img src="'+u.avatar+'">' : safeAuthor(u.username).charAt(1).toUpperCase();
+      return '<div class="chatItem" onclick="openChatByPhone(\''+u.phone+'\')"><div style="position:relative"><div class="avatar">'+avatarHtml+'</div><div class="onlineDot"></div></div><div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+safeAuthor(u.username)+'</b><div style="color:#777;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+last.substring(0,50).replace(/</g,'&lt;')+'</div></div><span>›</span></div>';
+    }).join('');
+  }
+  var el=document.getElementById('chatList'); if(el) el.innerHTML=html;
+}
+function openChatByPhone(phone){
+  if(!currentUser){ toast('Connectez-vous d’abord.'); return; }
+  if(phone==='__zedbook__'){
+    currentChatUser={phone:'__zedbook__', username:'@zedbook', nom:'Zedbook', prenom:'Officiel', avatar:null};
+  } else {
+    var user=getUsers().find(function(u){return String(u.phone)===String(phone)}) || allSupabaseUsers.find(function(u){return String(u.phone)===String(phone)});
+    if(!user){
+      // Si l'utilisateur n'est pas encore chargé, on crée un contact à partir du téléphone
+      user={phone:phone, username:'@utilisateur_'+String(phone).slice(-4), nom:'Zedbook', prenom:'Utilisateur', avatar:null};
+    }
+    currentChatUser=user;
+  }
+  var av=document.getElementById('chatAvatar'); if(av){ av.innerText=safeAuthor(currentChatUser.username).charAt(1).toUpperCase(); if(currentChatUser.avatar) av.innerHTML='<img src="'+currentChatUser.avatar+'">'; }
+  document.getElementById('chatName').innerText=safeAuthor(currentChatUser.username);
+  showPage('chatroom');
+  renderChat();
+  setTimeout(function(){ try{ document.getElementById('chatInput').focus(); }catch(e){} },200);
+  notify('Discussion ouverte avec '+safeAuthor(currentChatUser.username));
+}
+function openChat(username){
+  var user=getUsers().find(function(u){return u.username===username})||allSupabaseUsers.find(function(u){return u.username===username});
+  if(!user){ notify('Utilisateur introuvable.'); return; }
+  openChatByPhone(user.phone);
+}
+function renderChat(){
+  if(!currentChatUser || !currentUser) return;
+  var key=[currentUser.phone,currentChatUser.phone].sort().join('_');
+  var chats=getChats(); var msgs=chats[key]||[];
+  var box=document.getElementById('chatMessages');
+  if(!box) return;
+  box.innerHTML=msgs.length?msgs.map(function(m){ return '<div class="bubble '+(m.from===currentUser.phone?'me':'other')+'">'+String(m.text||'').replace(/</g,'&lt;')+'</div>'; }).join(''):'<p style="text-align:center;color:#777">Dites bonjour à '+safeAuthor(currentChatUser.username)+'</p>';
+  box.scrollTop=box.scrollHeight;
+}
+function sendChat(){
+  var inp=document.getElementById('chatInput'); if(!inp) return;
+  var t=inp.value.trim();
+  if(!t){ notify('Écrivez un message d’abord.'); return; }
+  if(!currentChatUser){ notify('Choisissez une personne d’abord.'); showPage('chat'); return; }
+  var key=[currentUser.phone,currentChatUser.phone].sort().join('_');
+  var chats=getChats(); chats[key]=chats[key]||[];
+  chats[key].push({from:currentUser.phone, text:t, time:new Date().toISOString()});
+  saveChats(chats);
+  inp.value='';
+  renderChat();
+  notify('Message envoyé.');
+}
 function sendChatPhoto(){document.getElementById('chatPhotoInput').click();}
 function sendChatPhotoFile(inp){document.getElementById('chatInput').value='Photo envoyée';sendChat();}
 function openEditProfile(){if(!currentUser)return;document.getElementById('eNom').value=currentUser.nom||'';document.getElementById('ePrenom').value=currentUser.prenom||'';document.getElementById('eUsername').value=currentUser.username||'';document.getElementById('eDOB').value=currentUser.dob||'';document.getElementById('eAge').innerText=calcAge(currentUser.dob)+' ans';document.getElementById('eFormation').value=currentUser.formation||'';document.getElementById('eRegion').value=currentUser.region||'';document.getElementById('eVille').value=currentUser.ville||'';document.getElementById('ePays').value=currentUser.pays||'';document.getElementById('eLangue').value=currentUser.langue||'Français';document.getElementById('eEmail').value=currentUser.email||'';document.getElementById('eBio').value=currentUser.bio||'';document.getElementById('editModal').classList.add('show');}
 function closeEdit(){document.getElementById('editModal').classList.remove('show');}
-async function saveEdit(){var newUser=cleanUsername(document.getElementById('eUsername').value);notify('Enregistrement du profil en cours...');var users=getUsers();var taken=users.find(function(u){return u.username===newUser&&u.phone!==currentUser.phone});if(taken){document.getElementById('eUsernameMsg').innerText='Ce @nom est déjà pris.';notify('Ce @nom est déjà pris.');return}var oldPass=document.getElementById('eOldPass').value,newPass=document.getElementById('eNewPass').value,newPass2=document.getElementById('eNewPass2').value;if(newPass||newPass2){if(oldPass!==currentUser.pass){document.getElementById('editMsg').innerText='Ancien mot de passe incorrect';notify('Ancien mot de passe incorrect.');return}if(newPass!==newPass2){document.getElementById('editMsg').innerText='Les mots de passe ne correspondent pas';notify('Les mots de passe ne correspondent pas.');return}currentUser.pass=newPass}currentUser.nom=document.getElementById('eNom').value.trim()||currentUser.nom;currentUser.prenom=document.getElementById('ePrenom').value.trim()||currentUser.prenom;currentUser.username=newUser;currentUser.dob=document.getElementById('eDOB').value||currentUser.dob;currentUser.formation=document.getElementById('eFormation').value;currentUser.region=document.getElementById('eRegion').value;currentUser.ville=document.getElementById('eVille').value;currentUser.pays=document.getElementById('ePays').value;currentUser.langue=document.getElementById('eLangue').value;currentUser.email=document.getElementById('eEmail').value;currentUser.bio=document.getElementById('eBio').value;var idx=users.findIndex(function(u){return u.phone===currentUser.phone});if(idx>=0)users[idx]=currentUser;saveUsers(users);localStorage.setItem('zedbook_current',JSON.stringify(currentUser));if(supabaseClient){try{await supabaseClient.from('users').update({nom:currentUser.nom,prenom:currentUser.prenom,username:currentUser.username,dob:currentUser.dob,pays:currentUser.pays,pass:currentUser.pass}).eq('phone',currentUser.phone);}catch(e){}}closeEdit();enterSite(currentUser,'Profil modifié avec succès.');}
+async function saveEdit(){var newUser=cleanUsername(document.getElementById('eUsername').value);notify('Enregistrement...');var users=getUsers();var taken=users.find(function(u){return u.username===newUser&&u.phone!==currentUser.phone});if(taken){document.getElementById('eUsernameMsg').innerText='Ce @nom est déjà pris.';notify('Ce @nom est déjà pris.');return}var oldPass=document.getElementById('eOldPass').value,newPass=document.getElementById('eNewPass').value,newPass2=document.getElementById('eNewPass2').value;if(newPass||newPass2){if(oldPass!==currentUser.pass){document.getElementById('editMsg').innerText='Ancien mot de passe incorrect';notify('Ancien mot de passe incorrect.');return}if(newPass!==newPass2){document.getElementById('editMsg').innerText='Les mots de passe ne correspondent pas';notify('Mots de passe différents.');return}currentUser.pass=newPass}currentUser.nom=document.getElementById('eNom').value.trim()||currentUser.nom;currentUser.prenom=document.getElementById('ePrenom').value.trim()||currentUser.prenom;currentUser.username=newUser;currentUser.dob=document.getElementById('eDOB').value||currentUser.dob;currentUser.formation=document.getElementById('eFormation').value;currentUser.region=document.getElementById('eRegion').value;currentUser.ville=document.getElementById('eVille').value;currentUser.pays=document.getElementById('ePays').value;currentUser.langue=document.getElementById('eLangue').value;currentUser.email=document.getElementById('eEmail').value;currentUser.bio=document.getElementById('eBio').value;var idx=users.findIndex(function(u){return u.phone===currentUser.phone});if(idx>=0)users[idx]=currentUser;saveUsers(users);localStorage.setItem('zedbook_current',JSON.stringify(currentUser));if(supabaseClient){try{await supabaseClient.from('users').update({nom:currentUser.nom,prenom:currentUser.prenom,username:currentUser.username,dob:currentUser.dob,pays:currentUser.pays,pass:currentUser.pass}).eq('phone',currentUser.phone);}catch(e){}}closeEdit();enterSite(currentUser,'Profil modifié.');}
 function changeCover(){document.getElementById('coverInput').click();}
-function uploadCover(inp){var f=inp.files[0];if(!f)return;notify('Couverture en cours de modification...');compressImage(f,function(data){if(!data){notify('Photo trop grosse.');return}currentUser.cover=data;var users=getUsers();var idx=users.findIndex(function(u){return u.phone===currentUser.phone});if(idx>=0)users[idx]=currentUser;saveUsers(users);localStorage.setItem('zedbook_current',JSON.stringify(currentUser));document.getElementById('coverBox').innerHTML='<img src="'+data+'">';notify('Couverture modifiée.');})}
+function uploadCover(inp){var f=inp.files[0];if(!f)return;notify('Couverture en cours...');compressImage(f,function(data){if(!data){notify('Photo trop grosse.');return}currentUser.cover=data;var users=getUsers();var idx=users.findIndex(function(u){return u.phone===currentUser.phone});if(idx>=0)users[idx]=currentUser;saveUsers(users);localStorage.setItem('zedbook_current',JSON.stringify(currentUser));document.getElementById('coverBox').innerHTML='<img src="'+data+'">';notify('Couverture modifiée.');})}
 function changeAvatar(){document.getElementById('avatarInput').click();}
-function uploadAvatar(inp){var f=inp.files[0];if(!f)return;notify('Photo de profil en cours de modification...');compressImage(f,function(data){if(!data){notify('Photo trop grosse.');return}currentUser.avatar=data;var users=getUsers();var idx=users.findIndex(function(u){return u.phone===currentUser.phone});if(idx>=0)users[idx]=currentUser;saveUsers(users);localStorage.setItem('zedbook_current',JSON.stringify(currentUser));enterSite(currentUser,'Photo de profil modifiée.');})}
+function uploadAvatar(inp){var f=inp.files[0];if(!f)return;notify('Photo en cours...');compressImage(f,function(data){if(!data){notify('Photo trop grosse.');return}currentUser.avatar=data;var users=getUsers();var idx=users.findIndex(function(u){return u.phone===currentUser.phone});if(idx>=0)users[idx]=currentUser;saveUsers(users);localStorage.setItem('zedbook_current',JSON.stringify(currentUser));enterSite(currentUser,'Photo de profil modifiée.');})}
 function addFeatured(){document.getElementById('featuredInput').click();}
 function uploadFeatured(inp){var f=inp.files[0];if(!f)return;compressImage(f,function(data){if(!data){notify('Photo trop grosse.');return}currentUser.featured=currentUser.featured||[];currentUser.featured.push(data);var users=getUsers();var idx=users.findIndex(function(u){return u.phone===currentUser.phone});if(idx>=0)users[idx]=currentUser;saveUsers(users);localStorage.setItem('zedbook_current',JSON.stringify(currentUser));document.getElementById('featuredList').innerHTML=currentUser.featured.map(function(src){return '<img src="'+src+'" style="width:90px;height:120px;object-fit:cover;border-radius:10px">'}).join('');notify('Photo à la une ajoutée.');})}
 document.getElementById('loginForm').addEventListener('submit',async function(e){
   e.preventDefault();notify('Connexion en cours...');
   var raw=document.getElementById('loginPhone').value.trim(),pass=document.getElementById('pass').value;
-  if(!raw||!pass){document.getElementById('authMsg').style.color='red';document.getElementById('authMsg').innerText='Veuillez remplir les 2 cases.';notify('Remplissez les 2 cases.');return}
+  if(!raw||!pass){document.getElementById('authMsg').style.color='red';document.getElementById('authMsg').innerText='Remplissez les 2 cases.';notify('Remplissez les 2 cases.');return}
   if(supabaseClient){
     try{
       var q=supabaseClient.from('users').select('*');
       if(raw.startsWith('@')){ q=q.eq('username',cleanUsername(raw)); } else { q=q.eq('phone',cleanPhone(document.getElementById('loginCode').value,raw)); }
       var res=await q.eq('pass',pass).maybeSingle();
-      if(res.data){ notify('Connexion réussie.'); enterSite({nom:res.data.nom,prenom:res.data.prenom,username:res.data.username,phone:res.data.phone,dob:res.data.dob,pass:res.data.pass,pays:res.data.pays||'',formation:'',region:'',ville:'',langue:'Français',email:'',bio:res.data.bio||'Bienvenue sur mon mur Zedbook',avatar:res.data.avatar_url||null,cover:res.data.cover_url||null},'Bienvenue '+safeAuthor(res.data.username)+' ! Vous êtes connecté.'); return; }
+      if(res.data){ notify('Connexion réussie.'); enterSite({nom:res.data.nom,prenom:res.data.prenom,username:res.data.username,phone:res.data.phone,dob:res.data.dob,pass:res.data.pass,pays:res.data.pays||'',formation:'',region:'',ville:'',langue:'Français',email:'',bio:res.data.bio||'Bienvenue sur mon mur Zedbook',avatar:res.data.avatar_url||null,cover:res.data.cover_url||null},'Bienvenue '+safeAuthor(res.data.username)+' !'); return; }
       if(res.error) throw res.error;
     }catch(err){ }
   }
   var users=getUsers();var found=null;
   if(raw.startsWith('@')){ found=users.find(function(u){return u.username===cleanUsername(raw)&&u.pass===pass}); }
   else{ var full=cleanPhone(document.getElementById('loginCode').value,raw); found=users.find(function(u){return u.phone===full&&u.pass===pass}); }
-  if(!found){document.getElementById('authMsg').style.color='red';document.getElementById('authMsg').innerText='Compte invalide. Vérifiez votre numéro / @nom et votre mot de passe.';notify('Compte invalide. Vérifiez vos identifiants.');return}
+  if(!found){document.getElementById('authMsg').style.color='red';document.getElementById('authMsg').innerText='Compte invalide.';notify('Compte invalide.');return}
   document.getElementById('authMsg').innerText='';document.getElementById('loginSuccess').classList.add('hidden');
-  notify('Connexion réussie.');
-  enterSite(found,'Bienvenue '+safeAuthor(found.username)+' ! Vous êtes connecté.');
+  notify('Connexion réussie.'); enterSite(found,'Bienvenue '+safeAuthor(found.username)+' !');
 });
-document.getElementById('sUsername').addEventListener('input',function(){var v=cleanUsername(this.value);if(v.length<4){document.getElementById('usernameSuggest').innerText='';return}var users=getUsers();if(users.find(function(u){return u.username===v})){document.getElementById('errUsername').innerText='Ce @nom est déjà pris. Essayez '+v+'_2';document.getElementById('usernameSuggest').innerText='Suggestions : '+v+'_2, '+v+'_officiel'}else{document.getElementById('errUsername').innerText='';document.getElementById('usernameSuggest').innerText='✅ '+v+' est disponible.'}});
+document.getElementById('sUsername').addEventListener('input',function(){var v=cleanUsername(this.value);if(v.length<4){document.getElementById('usernameSuggest').innerText='';return}var users=getUsers();if(users.find(function(u){return u.username===v})){document.getElementById('errUsername').innerText='Ce @nom est déjà pris. Essayez '+v+'_2';document.getElementById('usernameSuggest').innerText='Suggestions : '+v+'_2'}else{document.getElementById('errUsername').innerText='';document.getElementById('usernameSuggest').innerText='✅ '+v+' est disponible.'}});
 document.getElementById('signupForm').addEventListener('submit',async function(e){
   e.preventDefault();notify('Création du compte en cours...');
   var nom=document.getElementById('sNom').value.trim(),prenom=document.getElementById('sPrenom').value.trim(),username=cleanUsername(document.getElementById('sUsername').value),dob=document.getElementById('sDOB').value,country=document.getElementById('sCountry').value,phone=document.getElementById('sPhone').value.trim(),pass=document.getElementById('sPass').value,pass2=document.getElementById('sPass2').value,code=document.getElementById('sCode').value;
@@ -333,7 +584,7 @@ document.getElementById('signupForm').addEventListener('submit',async function(e
   var ok=true;
   if(!nom){setErr('sNom','errNom','Ce champ est obligatoire.');ok=false}
   if(!prenom){setErr('sPrenom','errPrenom','Ce champ est obligatoire.');ok=false}
-  if(!username||username.length<4){setErr('sUsername','errUsername','Choisissez un @nom, minimum 3 lettres après @.');ok=false}
+  if(!username||username.length<4){setErr('sUsername','errUsername','Choisissez un @nom.');ok=false}
   if(!dob){setErr('sDOB','errDOB','Ce champ est obligatoire.');ok=false}else if(calcAge(dob)<13){setErr('sDOB','errDOB','Vous devez avoir au moins 13 ans.');ok=false}
   if(!country){document.getElementById('errCountry').innerText='Sélectionnez votre pays.';ok=false}else{document.getElementById('errCountry').innerText=''}
   if(!phone){setErr('sPhone','errPhone','Ce champ est obligatoire.');ok=false}
@@ -341,20 +592,18 @@ document.getElementById('signupForm').addEventListener('submit',async function(e
   if(!pass2){setErr('sPass2','errPass2','Ce champ est obligatoire.');ok=false}else if(pass!==pass2){setErr('sPass2','errPass2','Les mots de passe ne correspondent pas.');ok=false}
   if(!ok){notify('Corrigez les champs en rouge.');return}
   var full=cleanPhone(code,phone);
-  if(supabaseClient){
-    try{
-      var check=await supabaseClient.from('users').select('id').or('phone.eq.'+full+',username.eq.'+username).maybeSingle();
-      if(check.data){ document.getElementById('signupMsg').style.color='red'; document.getElementById('signupMsg').innerText='Ce numéro ou ce @nom est déjà utilisé. Connectez-vous.'; notify('Numéro ou @nom déjà utilisé.'); return; }
-      var ins=await supabaseClient.from('users').insert([{nom:nom,prenom:prenom,username:username,phone:full,dob:dob,pays:country,pass:pass}]).select().single();
-      if(ins.error) throw ins.error;
-    }catch(err){ notify('Erreur Supabase : '+err.message); document.getElementById('signupMsg').style.color='red'; document.getElementById('signupMsg').innerText='Erreur Supabase : '+err.message; return; }
-  }
   var users=getUsers();
-  if(users.find(function(u){return u.phone===full})){document.getElementById('signupMsg').style.color='red';document.getElementById('signupMsg').innerText='Ce numéro est déjà utilisé. Connectez-vous.';notify('Numéro déjà utilisé.');return}
+  if(users.find(function(u){return u.phone===full})){document.getElementById('signupMsg').style.color='red';document.getElementById('signupMsg').innerText='Ce numéro est déjà utilisé.';notify('Numéro déjà utilisé.');return}
   if(users.find(function(u){return u.username===username})){setErr('sUsername','errUsername','Ce @nom est déjà pris.');notify('@nom déjà pris.');return}
+  if(supabaseClient){
+    try{ var c1=await supabaseClient.from('users').select('id').eq('phone',full).maybeSingle(); if(c1.data){ document.getElementById('signupMsg').style.color='red'; document.getElementById('signupMsg').innerText='Ce numéro est déjà utilisé.'; notify('Numéro déjà utilisé.'); return; } }catch(e){}
+    try{ var c2=await supabaseClient.from('users').select('id').eq('username',username).maybeSingle(); if(c2.data){ setErr('sUsername','errUsername','Ce @nom est déjà pris.'); notify('@nom déjà pris.'); return; } }catch(e){}
+    try{ var ins=await supabaseClient.from('users').insert([{nom:nom,prenom:prenom,username:username,phone:full,dob:dob,pays:country,pass:pass}]); if(ins.error){ console.log('Supabase insert:', ins.error.message); } }catch(e){ console.log('Supabase insert catch:', e.message); }
+  }
   var user={nom:nom,prenom:prenom,username:username,phone:full,dob:dob,pays:country,pass:pass,formation:'',region:'',ville:'',langue:'Français',email:'',bio:'Bienvenue sur mon mur Zedbook',avatar:null,cover:null,featured:[]};
   users.push(user);saveUsers(users);
   document.getElementById('signupModal').classList.add('hidden');
+  document.getElementById('signupModal').style.display='none';
   document.getElementById('authBox').classList.remove('hidden');
   document.getElementById('app').classList.add('hidden');
   document.getElementById('bottomNav').classList.add('hidden');
@@ -365,129 +614,15 @@ document.getElementById('signupForm').addEventListener('submit',async function(e
   document.getElementById('pass').value='';
   document.getElementById('authMsg').style.color='#15803d';
   document.getElementById('authMsg').innerText='Compte créé. Connectez-vous maintenant.';
-  notify('Compte Zedbook créé avec succès. Connectez-vous maintenant.');
-  document.getElementById('pass').focus();
+  notify('Compte Zedbook créé. Connectez-vous maintenant.');
+  try{document.getElementById('pass').focus();}catch(e){}
   document.getElementById('signupForm').reset();
   buildCountrySelects();
 });
 buildCountrySelects();
 document.getElementById('sCountry').addEventListener('change',syncCountryCode);
+setTimeout(updateNotifBtn,500);
 checkUser();
-</script><script>
-// ZEDBOOK - Likes, commentaires, vues et notifications publics
-async function zbNotify(ownerPhone,type,message,postId){
-  if(!supabaseClient||!currentUser||!ownerPhone||ownerPhone===currentUser.phone)return;
-  try{await supabaseClient.from('notifications').insert([{user_phone:ownerPhone,from_phone:currentUser.phone,from_name:safeAuthor(currentUser.username),type:type,message:message,post_id:postId||null,is_read:false}]);}catch(e){}
-}
-async function loadPublicFromSupabase(){
-  if(!supabaseClient)return;
-  try{
-    var pu=await supabaseClient.from('users').select('*').order('created_at',{ascending:false}).limit(100);
-    if(pu.data)allSupabaseUsers=pu.data.map(function(x){return{nom:x.nom||'Zedbook',prenom:x.prenom||'Utilisateur',username:safeAuthor(x.username),phone:x.phone,dob:x.dob,pays:x.pays||'',avatar:x.avatar_url||null,cover:x.cover_url||null,bio:x.bio||''};});
-    var pp=await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}).limit(100);
-    if(!pp.data)return;
-    var ids=pp.data.map(function(x){return x.id;});
-    var lk=await supabaseClient.from('likes').select('*').in('post_id',ids);
-    var cm=await supabaseClient.from('comments').select('*').in('post_id',ids).order('created_at',{ascending:true});
-    var vw=await supabaseClient.from('post_views').select('*').in('post_id',ids);
-    var sp=pp.data.map(function(x){
-      return{id:'sb_'+x.id,sb_id:x.id,user_phone:x.user_phone||'',author:safeAuthor(x.author||x.author_name),content:x.content||'',media_url:x.media_url||x.image_url||null,media_type:x.media_type||null,privacy:x.privacy||'public',created_at:x.created_at,shares:0,
-      likes:(lk.data||[]).filter(function(l){return l.post_id===x.id;}).map(function(l){return l.user_phone||l.user_id;}),
-      comments:(cm.data||[]).filter(function(c){return c.post_id===x.id;}).map(function(c){return{author:safeAuthor(c.author||c.user_name),text:c.content||''};}),
-      views:(vw.data||[]).filter(function(v){return v.post_id===x.id;}).length,
-      viewed:(vw.data||[]).some(function(v){return v.post_id===x.id&&currentUser&&v.viewer_id===currentUser.phone;})};
-    });
-    var local=getPosts().filter(function(x){return String(x.id).indexOf('sb_')!==0;});
-    var localIds={};local.forEach(function(x){localIds[x.id]=1;});
-    allPosts=sp.concat(local.filter(function(x){
-      return !sp.some(function(y){return y.content===x.content&&y.user_phone===x.user_phone;});
-    })).sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
-    if(currentUser){
-      for(var i=0;i<sp.length;i++){var p=sp[i];
-        if(p.user_phone&&p.user_phone!==currentUser.phone&&!p.viewed){
-          var r=await supabaseClient.from('post_views').insert([{post_id:p.sb_id,viewer_id:currentUser.phone,viewer_name:safeAuthor(currentUser.username),post_content:(p.content||'').substring(0,120)}]);
-          if(!r.error){p.views++;p.viewed=true;zbNotify(p.user_phone,'view','a vu ta publication',p.sb_id);}
-        }
-      }
-    }
-    var ss=await supabaseClient.from('stories').select('*').order('created_at',{ascending:false}).limit(50);
-    if(ss.data)allStories=ss.data.map(function(x){return{id:'sb_'+x.id,author:safeAuthor(x.author||x.author_name),media_url:x.media_url||x.image_url||'',media_type:x.media_type||'image',text:'',created_at:x.created_at};});
-  }catch(e){console.log('ZEDBOOK public',e);}
-}
-var zbOrigRender=renderFeed;
-renderFeed=function(posts){
-  zbOrigRender(posts);
-  try{
-    var pub=(posts||[]).filter(function(p){return p&&p.privacy!=='private';});
-    var divs=document.querySelectorAll('#feed .card div');var n=0;
-    divs.forEach(function(d){
-      if(d.children.length===0&&d.innerText.indexOf('J’aime')>=0&&pub[n]){
-        if(d.innerText.indexOf('vues')<0)d.innerText+=' • '+(pub[n].views||0)+' vues';
-        n++;
-      }
-    });
-  }catch(e){}
-};
-async function likePost(id){
-  var p=allPosts.find(function(x){return String(x.id)===String(id);});
-  if(!p||!currentUser)return;
-  p.likes=p.likes||[];var idx=p.likes.indexOf(currentUser.phone);var liked=false;
-  if(idx>=0)p.likes.splice(idx,1);else{p.likes.push(currentUser.phone);liked=true;}
-  renderFeed(allPosts);
-  if(supabaseClient&&p.sb_id){
-    if(liked){await supabaseClient.from('likes').insert([{post_id:p.sb_id,user_phone:currentUser.phone}]);
-      zbNotify(p.user_phone,'like','a aimé ta publication',p.sb_id);}
-    else await supabaseClient.from('likes').delete().eq('post_id',p.sb_id).eq('user_phone',currentUser.phone);
-  }
-  notify(liked?'J’aime ajouté.':'J’aime retiré.');
-}
-async function commentPost(id){
-  var input=document.getElementById('in'+id);var t=input.value.trim();
-  if(!t){notify('Écrivez un commentaire d’abord.');return;}
-  var p=allPosts.find(function(x){return String(x.id)===String(id);});
-  if(!p||!currentUser)return;
-  p.comments=p.comments||[];p.comments.push({author:safeAuthor(currentUser.username),text:t});
-  renderFeed(allPosts);
-  if(supabaseClient&&p.sb_id){
-    await supabaseClient.from('comments').insert([{post_id:p.sb_id,author:safeAuthor(currentUser.username),user_name:safeAuthor(currentUser.username),content:t}]);
-    zbNotify(p.user_phone,'comment','a commenté : '+t.substring(0,80),p.sb_id);
-  }
-  notify('Commentaire publié.');
-}
-async function loadNotifs(){
-  if(!supabaseClient||!currentUser)return;
-  var r=await supabaseClient.from('notifications').select('*').eq('user_phone',currentUser.phone).order('created_at',{ascending:false}).limit(50);
-  notifs=r.data||[];
-  var unread=notifs.filter(function(n){return !n.is_read;}).length;
-  var bc=document.getElementById('bellCount');bc.innerText=unread;bc.classList.toggle('hidden',unread===0);
-  document.getElementById('notifList').innerHTML=notifs.map(function(n){
-    return '<div style="padding:10px;border-bottom:1px solid #eee;'+(n.is_read?'opacity:.6':'font-weight:700')+'"><b>'+safeAuthor(n.from_name)+'</b> '+(n.message||'')+'</div>';
-  }).join('')||'<p>Aucune notification</p>';
-}
-function toggleNotif(){loadNotifs();document.getElementById('notifBox').classList.toggle('hidden');}
-async function markAllRead(){
-  if(supabaseClient&&currentUser)await supabaseClient.from('notifications').update({is_read:true}).eq('user_phone',currentUser.phone);
-  loadNotifs();notify('Notifications marquées comme lues');
-}
-if(currentUser){loadPublicFromSupabase().then(function(){renderFeed(allPosts);loadNotifs();});}
-setInterval(function(){if(currentUser)loadNotifs();},15000);
-</script><script>
-// ZEDBOOK mondial : relie le compte à cet appareil, sans toucher aux contacts
-var zbLinkedUser=null;
-function zbLinkOneSignal(){
-  if(!window.currentUser || !currentUser.phone) return;
-  if(zbLinkedUser===currentUser.phone) return;
-  window.OneSignalDeferred=window.OneSignalDeferred||[];
-  OneSignalDeferred.push(async function(OneSignal){
-    try{
-      await OneSignal.login(String(currentUser.phone));
-      zbLinkedUser=currentUser.phone;
-      var st=document.getElementById('notifStatus');
-      if(st) st.innerText='Statut : compte relié à cet appareil ✅';
-    }catch(e){}
-  });
-}
-setInterval(zbLinkOneSignal,3000);
 </script>
 </body>
 </html>
