@@ -159,3 +159,18 @@
   document.addEventListener('click',function(){ setTimeout(fixAuthView,50); });
   setInterval(fixAuthView,500);
   fixAuthView();
+  // FIX V7 - cacher aussi le header du haut sur connexion
+  function fixHeaderLogin(){
+    try{
+      var auth=document.getElementById('authBox');
+      var isLogin = auth && !auth.classList.contains('hidden');
+      var h=document.querySelector('.header');
+      if(h){
+        if(isLogin){ h.style.display='none'; }
+        else{ h.style.display=''; }
+      }
+    }catch(e){}
+  }
+  document.addEventListener('click',function(){ setTimeout(fixHeaderLogin,50); });
+  setInterval(fixHeaderLogin,500);
+  fixHeaderLogin();
