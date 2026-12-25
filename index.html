@@ -4,9 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Zedbook</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FFD700">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zedbook">
+<link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){try{await OneSignal.init({appId:"18a1815a-ecde-475d-90bb-74235102250a",allowLocalhostAsSecureOrigin:true})}catch(e){}});</script>
+<script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){try{await OneSignal.init({appId:"18a1815a-ecde-475d-90bb-74235102250a",allowLocalhostAsSecureOrigin:true,notifyButton:{enable:false}})}catch(e){console.log('OneSignal:',e)}});</script>
 <style>
 *{box-sizing:border-box}html,body{margin:0;padding:0;overflow-x:hidden}body{font-family:Inter,Arial,sans-serif;background:#f0f2f5;color:#111;padding-bottom:76px;-webkit-tap-highlight-color:transparent}
 .hidden{display:none!important}button{cursor:pointer;border:0;background:none}button:active{transform:scale(.98)}
@@ -16,7 +22,8 @@
 .hSpacer{flex:1;min-width:4px}
 .iconBtn{width:38px;height:38px;min-width:38px;border-radius:50%;background:#f0f2f5;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
 .iconBtn .dot{position:absolute;top:-2px;right:-2px;background:red;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900}
-.avatar{width:38px;height:38px;min-width:38px;border-radius:50%;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#B8860B);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;cursor:pointer;overflow:hidden;flex-shrink:0}.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar{width:38px;height:38px;min-width:38px;border-radius:50%;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#B8860B);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;cursor:pointer;overflow:hidden;flex-shrink:0;position:relative}.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar .cam{position:absolute;bottom:0;right:0;background:#1877F2;color:#fff;font-size:10px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
 .greet{padding:12px 12px 4px;max-width:100vw;overflow:hidden}.greet h2{margin:0;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.greet p{margin:2px 0 0;color:#666;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card{background:#fff;margin:10px;border-radius:14px;padding:12px;box-shadow:0 1px 6px #0001;max-width:100%;overflow:hidden}
 .successBox{background:#E8F5E9;border:1px solid #22c55e;border-radius:12px;padding:12px;text-align:center;margin-bottom:10px}
@@ -26,8 +33,9 @@
 .story{min-width:220px;width:220px;height:350px;border-radius:20px;background:#ddd;position:relative;overflow:hidden;flex-shrink:0;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;color:#fff;font-weight:800;font-size:15px;cursor:pointer;scroll-snap-align:start;box-shadow:0 6px 20px #0003;transition:transform .2s}
 .story:active{transform:scale(.97)}.story img,.story video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .story .inner{position:relative;z-index:2;overflow:hidden;width:100%}.story .inner div:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;font-size:15px;text-shadow:0 2px 6px #000}
-.story:first-child{background:linear-gradient(180deg,#FFD700,#FF8C00)}.story .plus{width:48px;height:48px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:8px;border:4px solid #FFD700}
+.story:first-child{background:linear-gradient(180deg,#FFD700,#FF8C00)}.story .plus{width:48px;height:48px;border-radius:50%;background:#1877F2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:8px;border:4px solid #fff;box-shadow:0 4px 12px #0005}
 .story .ava{width:52px;height:52px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;border:4px solid #FFD700;margin-bottom:8px;overflow:hidden;flex-shrink:0}.story .ava img{width:100%;height:100%;object-fit:cover}
+.storyCreateCover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .post-img{width:100%;display:block;object-fit:cover;max-height:600px;cursor:pointer;background:#000}video.post-vid{width:100%;display:block;background:#000;max-height:600px;object-fit:contain}.meta{color:#777;font-size:12px}.postActions{display:flex;gap:6px;margin-top:10px;border-top:1px solid #eee;padding-top:10px}.postActions button{flex:1;background:#f0f2f5;padding:9px 4px;border-radius:10px;font-weight:700;font-size:13px;white-space:nowrap}.postActions button.liked{background:#FFE95A}
 .comment{background:#f0f2f5;padding:8px 10px;border-radius:12px;margin-top:6px;font-size:14px;word-break:break-word}.comment .cBtn{font-size:12px;padding:4px 8px;border-radius:8px;background:#fff;margin-left:4px;font-weight:700}
 .bottomNav{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;align-items:center;justify-content:space-around;padding:8px 6px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0002;z-index:60}.bottomNav button{font-size:22px;padding:6px 10px;border-radius:12px;position:relative}.bottomNav button.center{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#7a4d00);color:#fff;font-size:28px;font-weight:900;margin-top:-26px}.bottomNav .dot{position:absolute;top:0;right:2px;background:red;color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center}
@@ -36,7 +44,7 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e
 .overlay{position:fixed;inset:0;background:#0006;z-index:90;opacity:0;pointer-events:none}.overlay.show{opacity:1;pointer-events:auto}.drawer{position:fixed;top:0;right:0;bottom:0;width:320px;max-width:88vw;background:#fff;z-index:100;transform:translateX(105%);overflow-y:auto;padding:14px;transition:transform .25s ease}.drawer.show{transform:translateX(0)}.drawer .item{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;width:100%;text-align:left;font-size:15px;white-space:normal;word-break:break-word}.drawer .item:hover{background:#f0f2f5}.drawer .item span.ic{width:38px;height:38px;min-width:38px;border-radius:50%;background:#f0f2f5;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}.drawer .fullBtn{width:100%;padding:12px;border-radius:10px;font-weight:900;white-space:normal;word-break:break-word}
 .wall{position:fixed;inset:0;background:#fff;z-index:300;display:flex;flex-direction:column;overflow:hidden}.wallTop{background:#fff;padding:16px 14px 10px;text-align:center;border-bottom:2px solid #FFD700;flex-shrink:0}.wallBody{flex:1;overflow-y:auto;padding:16px 14px 30px}.wallBox{max-width:480px;margin:0 auto}
 .modal{position:fixed;inset:0;background:#0006;z-index:200;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none}.modal.show{opacity:1;pointer-events:auto}.modalBox{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px}
-.cover{height:170px;background:linear-gradient(135deg,#111,#B8860B,#FFD700);border-radius:14px;position:relative;overflow:hidden;cursor:pointer}.cover img{width:100%;height:100%;object-fit:cover}.profileHead{background:#fff;margin:10px;border-radius:14px;padding:14px}.bigAva{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#B8860B);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;color:#fff;border:4px solid #fff;overflow:hidden;cursor:pointer;margin-top:-44px;position:relative;z-index:2}.bigAva img{width:100%;height:100%;object-fit:cover}.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 0;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{border:0;background:#f0f2f5;padding:9px 14px;border-radius:20px;font-weight:700;white-space:nowrap;flex-shrink:0}.tabs button.on{background:#111;color:#fff}
+.cover{height:170px;background:linear-gradient(135deg,#111,#B8860B,#FFD700);border-radius:14px;position:relative;overflow:hidden;cursor:pointer}.cover img{width:100%;height:100%;object-fit:cover}.profileHead{background:#fff;margin:10px;border-radius:14px;padding:14px}.bigAva{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#FFF3A3,#FFD700,#FF8C00,#B8860B);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;color:#fff;border:4px solid #fff;overflow:hidden;cursor:pointer;margin-top:-44px;position:relative;z-index:2}.bigAva img{width:100%;height:100%;object-fit:cover}.bigAva .camBadge{position:absolute;bottom:2px;right:2px;background:#1877F2;color:#fff;font-size:14px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff}.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 0;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{border:0;background:#f0f2f5;padding:9px 14px;border-radius:20px;font-weight:700;white-space:nowrap;flex-shrink:0}.tabs button.on{background:#111;color:#fff}
 .toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:11px 18px;border-radius:30px;z-index:1000;font-weight:700;font-size:13px;opacity:0;pointer-events:none;max-width:92vw;text-align:center;box-shadow:0 10px 30px #0005;white-space:normal;word-break:break-word}.toast.show{opacity:1}
 .storyViewer{position:fixed;inset:0;background:#000;z-index:600;display:flex;flex-direction:column}.storyViewer .bars{display:flex;gap:4px;padding:10px}.storyViewer .bars div{flex:1;height:4px;background:#fff5;border-radius:4px;overflow:hidden}.storyViewer .bars div i{display:block;height:100%;background:#fff;width:0%}.storyViewer .media{flex:1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;touch-action:pan-y}.storyViewer .media img,.storyViewer .media video{max-width:100%;max-height:100%;object-fit:contain}
 .chatItem{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;cursor:pointer}.onlineDot{width:12px;height:12px;background:#22c55e;border-radius:50%;border:2px solid #fff;position:absolute;bottom:2px;right:2px}.bubble{max-width:78%;padding:10px 12px;border-radius:16px;margin:6px 0;font-size:15px;word-break:break-word}.bubble.me{background:linear-gradient(135deg,#FFD700,#FF9D00);margin-left:auto}.bubble.other{background:#f0f2f5}
@@ -45,6 +53,7 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e
 .reel{height:68vh;background:#000;border-radius:14px;overflow:hidden;position:relative;margin-bottom:10px}.reel video,.reel img{width:100%;height:100%;object-fit:cover}
 .postText{padding:0 12px;word-break:break-word;white-space:pre-wrap;line-height:1.5}
 .soundBtn{position:absolute;bottom:10px;right:10px;z-index:5;background:#000a;color:#fff;border-radius:20px;padding:9px 12px;font-weight:900;font-size:13px}
+.profilePhotoBox{text-align:center;padding:12px;background:#FFF8DC;border:1px solid #FFD700;border-radius:14px;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -69,8 +78,9 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e
 <div id="reelsSection" class="hidden"><div class="card"><h3 style="margin:0">Reels</h3><div id="reelsFeed" style="margin-top:10px"></div></div></div>
 </div>
 <div id="pageWall" class="hidden">
-<div class="profileHead"><div class="cover" id="coverBox" onclick="changeCover()">Changer la couverture</div><div style="display:flex;gap:12px;align-items:flex-end"><div class="bigAva" id="wallAvatar" onclick="goToMyWall()">Z</div><div style="flex:1;min-width:0"><h2 id="wallUsername" style="margin:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@zana</h2><p id="wallStats" style="color:#777;margin:0;font-size:13px">0 publications</p><p id="wallBio" style="margin:6px 0 0;word-break:break-word">Bienvenue sur mon mur Zedbook</p></div></div>
-<div style="display:flex;gap:8px;margin-top:12px"><button style="flex:1;padding:12px;border-radius:10px;background:linear-gradient(135deg,#FFD700,#FF9D00);font-weight:900" onclick="openCreatePost()">+ Créer</button><button style="flex:1;padding:12px;border-radius:10px;background:#f0f0f0;font-weight:900" onclick="openEditProfile()">Modifier profil</button></div>
+<div class="profileHead"><div class="cover" id="coverBox" onclick="changeCover()">Changer la couverture</div><div style="display:flex;gap:12px;align-items:flex-end"><div class="bigAva" id="wallAvatar" onclick="changeAvatar()" title="Touchez pour changer votre photo de profil">Z<span class="camBadge">📷</span></div><div style="flex:1;min-width:0"><h2 id="wallUsername" style="margin:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@zana</h2><p id="wallStats" style="color:#777;margin:0;font-size:13px">0 publications</p><p id="wallBio" style="margin:6px 0 0;word-break:break-word">Bienvenue sur mon mur Zedbook</p></div></div>
+<button style="width:100%;margin-top:12px;padding:12px;border-radius:10px;background:#1877F2;color:#fff;font-weight:900" onclick="changeAvatar()">📷 Changer ma photo de profil</button>
+<div style="display:flex;gap:8px;margin-top:8px"><button style="flex:1;padding:12px;border-radius:10px;background:linear-gradient(135deg,#FFD700,#FF9D00);font-weight:900" onclick="openCreatePost()">+ Créer</button><button style="flex:1;padding:12px;border-radius:10px;background:#f0f0f0;font-weight:900" onclick="openEditProfile()">Modifier profil</button></div>
 <div class="tabs" id="wallTabs"><button class="on" onclick="setWallTab('all',this)">Tous</button><button onclick="setWallTab('photos',this)">Photos</button><button onclick="setWallTab('public',this)">Publications publiques</button><button onclick="setWallTab('private',this)">Publications privées</button><button onclick="setWallTab('about',this)">À propos</button></div>
 <div id="wallFeatured" class="card"><h3>Photo à la une</h3><div id="featuredList" style="display:flex;gap:8px;overflow-x:auto"></div><button class="ghost" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;font-weight:900" onclick="addFeatured()">+ Ajouter une photo à la une</button></div>
 <div id="wallAbout" class="card hidden"><h3>À propos - Privé</h3><div id="aboutList"></div><button style="width:100%;padding:12px;border-radius:10px;background:linear-gradient(135deg,#FFD700,#FF9D00);font-weight:900" onclick="openEditProfile()">Modifier À propos</button></div>
@@ -85,8 +95,9 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e
 <div id="searchModal" class="wall hidden"><div class="wallTop" style="display:flex;gap:8px;align-items:center"><button class="ghost" style="border-radius:50%;width:38px;height:38px" onclick="closeSearch()">←</button><input id="searchInput" placeholder="Rechercher..." oninput="doSearch(this.value)" style="margin:0"><button class="ghost" style="border-radius:10px;padding:10px" onclick="closeSearch()">Fermer</button></div><div class="wallBody"><div class="wallBox"><h3>Personnes que vous pourriez connaître</h3><div id="searchSuggest"></div><h3>Résultats</h3><div id="searchResults"></div></div></div></div>
 <div id="overlay" class="overlay" onclick="closeSettings()"></div>
 <div id="settingsDrawer" class="drawer"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Paramètres</h3><button class="ghost" style="border-radius:50%;width:36px;height:36px;flex-shrink:0" onclick="closeSettings()">✕</button></div>
-<div style="display:flex;gap:10px;align-items:center;margin:12px 0;cursor:pointer" onclick="goToMyWall();closeSettings()"><div class="avatar" id="setAvatar">Z</div><div style="min-width:0"><b id="setUsername" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@zana</b><div id="setPhone" style="color:#777;font-size:13px"></div><div style="color:#B8860B;font-size:12px;font-weight:800">Voir mon mur - Mon journal ›</div></div></div>
+<div style="display:flex;gap:10px;align-items:center;margin:12px 0;cursor:pointer" onclick="goToMyWall();closeSettings()"><div class="avatar" id="setAvatar" onclick="event.stopPropagation();changeAvatar()">Z</div><div style="min-width:0"><b id="setUsername" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@zana</b><div id="setPhone" style="color:#777;font-size:13px"></div><div style="color:#B8860B;font-size:12px;font-weight:800">Voir mon mur - Mon journal ›</div><button style="margin-top:4px;padding:6px 10px;border-radius:8px;background:#1877F2;color:#fff;font-weight:800;font-size:12px" onclick="event.stopPropagation();changeAvatar()">📷 Changer photo de profil</button></div></div>
 <button class="item" onclick="goToMyWall();closeSettings()"><span class="ic">👤</span> Mon Profil - Mon Mur <span style="margin-left:auto">›</span></button>
+<button class="item" onclick="changeAvatar();closeSettings()"><span class="ic">📷</span> Changer ma photo de profil <span style="margin-left:auto">›</span></button>
 <button class="item" onclick="showPage('friends');closeSettings()"><span class="ic">👥</span> Amis <span style="margin-left:auto">›</span></button>
 <button class="item" onclick="showPage('chat');closeSettings()"><span class="ic">💬</span> ZedChat <span style="margin-left:auto">›</span></button>
 <div style="background:#FFF8DC;border-radius:12px;padding:12px;margin:8px 0"><b>Notifications</b><p id="notifStatusLabel" style="margin:4px 0;color:#555;font-size:13px">Vous recevez les notifications.</p><button id="notifToggleBtn" class="drawer fullBtn" style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff" onclick="toggleNotifSetting()">🔔 Notifications : ACTIVÉES - Cliquer pour désactiver</button><button class="drawer fullBtn" style="background:#f0f0f0;margin-top:6px" onclick="testNotif()">Tester une notification</button></div>
@@ -103,10 +114,11 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e
 <p class="fieldLabel">Mot de passe</p><div class="passRow"><input id="sPass" placeholder="Mot de passe (min 6)" type="password"><button type="button" class="eye" onclick="var e=document.getElementById('sPass');e.type=e.type==='password'?'text':'password';return false;">👁️</button></div><p id="errPass" class="errMsg"></p>
 <p class="fieldLabel">Confirmer</p><div class="passRow"><input id="sPass2" placeholder="Confirmez" type="password"><button type="button" class="eye" onclick="var e=document.getElementById('sPass2');e.type=e.type==='password'?'text':'password';return false;">👁️</button></div><p id="errPass2" class="errMsg"></p>
 <button type="submit" style="width:100%;padding:15px;font-size:16px;background:linear-gradient(135deg,#FFD700,#FF9D00);font-weight:900">Créer mon compte → Aller à la connexion</button><p id="signupMsg" style="text-align:center"></p></form></div></div></div>
-<div id="createModal" class="modal"><div class="modalBox"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Créer une publication</h3><button class="ghost" style="border-radius:50%;width:36px;height:36px" onclick="closeCreatePost()">✕</button></div><div style="display:flex;gap:10px;align-items:center;margin:10px 0"><div class="avatar" id="createAvatar" onclick="goToMyWall()">Z</div><div><b id="createUsername">@zana</b><div><select id="postPrivacy" style="width:auto;padding:6px;margin:0"><option value="public">Public</option><option value="private">Privé - Juste moi</option></select></div></div></div><textarea id="postText" placeholder="Quoi de neuf ?" rows="3"></textarea><div id="postPreview" style="margin-top:8px"></div><input type="file" id="postFile" accept="image/*,video/*" class="hidden" onchange="previewPostFile(this)"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="ghost" style="padding:10px;border-radius:10px" onclick="document.getElementById('postFile').click()">Photo / Vidéo</button></div>
+<div id="createModal" class="modal"><div class="modalBox"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Créer une publication</h3><button class="ghost" style="border-radius:50%;width:36px;height:36px" onclick="closeCreatePost()">✕</button></div><div style="display:flex;gap:10px;align-items:center;margin:10px 0"><div class="avatar" id="createAvatar" onclick="changeAvatar()" title="Touchez pour changer votre photo">Z</div><div><b id="createUsername">@zana</b><div><select id="postPrivacy" style="width:auto;padding:6px;margin:0"><option value="public">Public</option><option value="private">Privé - Juste moi</option></select></div></div></div><textarea id="postText" placeholder="Quoi de neuf ?" rows="3"></textarea><div id="postPreview" style="margin-top:8px"></div><input type="file" id="postFile" accept="image/*,video/*" class="hidden" onchange="previewPostFile(this)"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="ghost" style="padding:10px;border-radius:10px" onclick="document.getElementById('postFile').click()">Photo / Vidéo</button></div>
 <div id="pubStatus" class="pubStatus hidden"></div>
 <button id="btnPublish" style="width:100%;padding:14px;border-radius:10px;background:linear-gradient(135deg,#FFD700,#FF9D00);font-weight:900;margin-top:12px" onclick="doPublish()">Publier</button></div></div>
 <div id="editModal" class="modal"><div class="modalBox"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Modifier mon profil</h3><button class="ghost" style="border-radius:50%;width:36px;height:36px" onclick="closeEdit()">✕</button></div>
+<div class="profilePhotoBox"><div class="bigAva" id="editAvatarPreview" onclick="changeAvatar()" style="margin:0 auto;cursor:pointer">Z<span class="camBadge">📷</span></div><p style="margin:8px 0 0;font-weight:800">Touchez la photo pour la changer</p><button type="button" style="margin-top:8px;padding:12px 16px;border-radius:10px;background:#1877F2;color:#fff;font-weight:900" onclick="changeAvatar()">📷 Choisir ma photo de profil</button></div>
 <input id="eNom" placeholder="Nom"><input id="ePrenom" placeholder="Prénoms"><input id="eUsername" placeholder="@Nom"><p id="eUsernameMsg" style="font-size:13px;color:red"></p><input id="eDOB" type="date"><p style="font-size:13px;color:#777">Âge : <b id="eAge"></b></p>
 <input id="eFormation" placeholder="Formation"><input id="eRegion" placeholder="Région"><input id="eVille" placeholder="Ville"><input id="ePays" placeholder="Pays"><input id="eLangue" placeholder="Langue"><input id="eEmail" placeholder="E-mail"><textarea id="eBio" placeholder="Bio..." rows="2"></textarea>
 <input id="eOldPass" placeholder="Ancien mot de passe" type="password"><input id="eNewPass" placeholder="Nouveau mot de passe" type="password"><input id="eNewPass2" placeholder="Confirmer nouveau" type="password">
@@ -130,7 +142,23 @@ function toast(msg){var el=document.getElementById('toast');if(!el)return;el.inn
 function notify(msg){toast(msg);}
 let currentUser=null,allPosts=[],allStories=[],allSupabaseUsers=[],wallTab='all',storyIdx=0,storyPaused=false,storyTimer=null,storyProgress=0,currentChatUser=null,postFileData=null,postFileType=null,postFileObj=null,notifs=[],isPublishing=false,viewerPost=null,viewerScale=1,viewerRot=0,viewerX=0,viewerY=0,videoObserver=null;
 let videoSoundOn=false; try{ videoSoundOn = localStorage.getItem('zedbook_sound')==='on'; }catch(e){}
+let currentPlayingVideo=null;
 let notifEnabled=true; try{ notifEnabled = localStorage.getItem('zedbook_notif')!=='off'; }catch(e){}
+// ===== OneSignal - LIE A L'UTILISATEUR CONNECTE =====
+function linkOneSignalUser(){
+  if(!currentUser) return;
+  try{
+    if(window.OneSignalDeferred){ OneSignalDeferred.push(async function(OneSignal){
+      try{
+        // On lie le telephone + le @nom a OneSignal, pour envoyer a la bonne personne
+        if(OneSignal.User && OneSignal.User.addAlias){ try{ await OneSignal.User.addAlias('phone', String(currentUser.phone)); }catch(e){} }
+        if(OneSignal.login){ try{ await OneSignal.login(String(currentUser.phone)); }catch(e){} }
+        if(OneSignal.User && OneSignal.User.addTag){ try{ await OneSignal.User.addTag('username', String(currentUser.username)); await OneSignal.User.addTag('phone', String(currentUser.phone)); }catch(e){} }
+        console.log('OneSignal lie a', currentUser.username);
+      }catch(e){ console.log('OneSignal link:', e); }
+    }); }
+  }catch(e){}
+}
 function safeAuthor(a,fallback){if(a&&a!=='undefined'&&a!=='null'&&a!=='')return a;if(fallback&&fallback!=='undefined')return fallback;if(currentUser&&currentUser.username)return currentUser.username;return '@utilisateur';}
 function getUsers(){try{return JSON.parse(localStorage.getItem('zedbook_users')||'[]')}catch(e){return[]}}
 function saveUsers(u){try{localStorage.setItem('zedbook_users',JSON.stringify(u))}catch(e){}}
@@ -147,9 +175,76 @@ function timeAgo(iso){try{var d=new Date(iso),n=new Date(),diff=(n-d)/1000;if(di
 function setPubStatus(t){var el=document.getElementById('pubStatus');if(!el)return;el.classList.remove('hidden');el.innerText=t}
 function openSettings(){document.getElementById('overlay').classList.add('show');document.getElementById('settingsDrawer').classList.add('show');updateNotifBtn();}
 function closeSettings(){document.getElementById('overlay').classList.remove('show');document.getElementById('settingsDrawer').classList.remove('show');}
-// ===== PHOTO DE PROFIL -> MON MUR / MON JOURNAL - CORRIGE DEFINITIF =====
+function findUserByUsername(username){
+  if(!username) return null;
+  if(currentUser && currentUser.username===username) return currentUser;
+  var u=getUsers().find(function(x){return x.username===username});
+  if(u) return u;
+  var s=allSupabaseUsers.find(function(x){return x.username===username});
+  return s||null;
+}
+function avatarHtmlFor(username){
+  var u=findUserByUsername(username);
+  if(u && u.avatar) return '<img src="'+u.avatar+'">';
+  var letter=safeAuthor(username).charAt(1).toUpperCase();
+  return letter;
+}
+function updateAllAvatars(){
+  if(!currentUser) return;
+  var letter=currentUser.username?currentUser.username.charAt(1).toUpperCase():'Z';
+  var imgHtml = currentUser.avatar ? '<img src="'+currentUser.avatar+'">' : letter;
+  ['headerAvatar','myAvatar','createAvatar','setAvatar'].forEach(function(id){
+    var el=document.getElementById(id); if(el) el.innerHTML=imgHtml;
+  });
+  var wall=document.getElementById('wallAvatar'); if(wall) wall.innerHTML=imgHtml+'<span class="camBadge">📷</span>';
+  var edit=document.getElementById('editAvatarPreview'); if(edit) edit.innerHTML=imgHtml+'<span class="camBadge">📷</span>';
+  var chatAv=document.getElementById('chatAvatar'); if(chatAv && currentChatUser && currentChatUser.phone===currentUser.phone) chatAv.innerHTML=imgHtml;
+  var storyAv=document.getElementById('storyAvatar'); if(storyAv) storyAv.innerHTML=imgHtml;
+}
+async function publishProfileChangePost(type, imageUrl){
+  if(!currentUser || !imageUrl) return;
+  var text = type==='couverture' ? safeAuthor(currentUser.username)+' a changé sa photo de couverture.' : safeAuthor(currentUser.username)+' a changé sa photo de profil.';
+  var post={id:Date.now(),user_phone:currentUser.phone,author:safeAuthor(currentUser.username),content:text,media_url:imageUrl,media_type:'image',privacy:'public',created_at:new Date().toISOString(),likes:[],comments:[],shares:0,kind:type==='couverture'?'cover_change':'avatar_change'};
+  try{ var local=getPosts(); local.unshift(post); savePosts(local); allPosts=local; }catch(e){ allPosts=[post].concat(allPosts); }
+  if(supabaseClient){
+    try{
+      var pubUrl = imageUrl;
+      if(imageUrl.startsWith('data:')){ pubUrl = await uploadImageToSupabase(imageUrl) || imageUrl; post.media_url=pubUrl; }
+      var ins=await supabaseClient.from('posts').insert([{user_phone:post.user_phone,author:post.author,content:post.content,media_url:pubUrl,media_type:'image',privacy:'public'}]).select().single();
+      if(ins.data){ post.id='sb_'+ins.data.id; post.sb_id=ins.data.id; try{ var l2=getPosts(); if(l2[0]){ l2[0]=post; savePosts(l2); } }catch(e){} }
+    }catch(e){}
+  }
+  renderFeed(allPosts);
+}
+function pauseAllVideosExcept(keep){
+  document.querySelectorAll('video').forEach(function(v){
+    if(v===keep) return;
+    try{ v.pause(); }catch(e){}
+    try{ v.muted=true; }catch(e){}
+  });
+  if(!keep) currentPlayingVideo=null;
+}
+function pauseAllVideos(){ pauseAllVideosExcept(null); }
+function playOnlyOneVideo(v){
+  if(!v) return;
+  pauseAllVideosExcept(v);
+  currentPlayingVideo=v;
+  v.muted = !videoSoundOn;
+  v.play().catch(function(){});
+  refreshSoundButtons();
+}
+function refreshSoundButtons(){
+  document.querySelectorAll('.soundBtn').forEach(function(b){
+    var container=b.parentElement; var vid=container?container.querySelector('video'):null;
+    var isActive = vid && vid===currentPlayingVideo && videoSoundOn;
+    b.innerText = isActive ? '🔊 Son : ON' : '🔇 Son : OFF';
+    b.style.background = isActive ? '#FFD700' : '#000a';
+    b.style.color = isActive ? '#111' : '#fff';
+  });
+}
 function goToMyWall(){
   if(!currentUser){ toast('Connectez-vous d’abord.'); return; }
+  pauseAllVideos();
   closeSettings();
   try{ document.getElementById('storyViewer').classList.add('hidden'); }catch(e){}
   try{ document.getElementById('viewer').classList.add('hidden'); }catch(e){}
@@ -159,15 +254,11 @@ function goToMyWall(){
   try{ loadFeed(); }catch(e){}
   toast('Mon mur - Mon journal');
 }
-function goToUserWall(username, phone){
-  // Pour l'instant : toute photo de profil mène à MON mur, comme vous l'avez demandé.
-  // Si c'est moi, on va sur mon mur. Si c'est un autre, on va aussi sur mon mur pour ne pas se perdre.
-  return goToMyWall();
-}
+function goToUserWall(username, phone){ return goToMyWall(); }
 function openSignup(){var m=document.getElementById('signupModal');if(!m){alert('Modale inscription introuvable.');return;}m.classList.remove('hidden');m.style.display='flex';m.style.zIndex='9999';document.body.style.overflow='hidden';document.getElementById('authBox').classList.add('hidden');toast('Inscription ouverte.');}
 function goToLogin(){var m=document.getElementById('signupModal');if(m){m.classList.add('hidden');m.style.display='none';}document.body.style.overflow='';document.getElementById('authBox').classList.remove('hidden');document.getElementById('app').classList.add('hidden');document.getElementById('bottomNav').classList.add('hidden');}
-function showPage(p){['pageHome','pageWall','pageFriends','pageShop','pageChat','pageChatRoom'].forEach(function(id){document.getElementById(id).classList.add('hidden')});if(p==='home')document.getElementById('pageHome').classList.remove('hidden');if(p==='wall')document.getElementById('pageWall').classList.remove('hidden');if(p==='friends')document.getElementById('pageFriends').classList.remove('hidden');if(p==='shop')document.getElementById('pageShop').classList.remove('hidden');if(p==='chat'){document.getElementById('pageChat').classList.remove('hidden');loadChatList()}if(p==='chatroom')document.getElementById('pageChatRoom').classList.remove('hidden');window.scrollTo(0,0);closeSettings();}
-function switchMainTab(t){document.getElementById('tabStoriesBtn').classList.toggle('on',t==='stories');document.getElementById('tabReelsBtn').classList.toggle('on',t==='reels');document.getElementById('storiesSection').classList.toggle('hidden',t!=='stories');document.getElementById('reelsSection').classList.toggle('hidden',t!=='reels');if(t==='reels')loadReels();setupAutoplay();}
+function showPage(p){pauseAllVideos();['pageHome','pageWall','pageFriends','pageShop','pageChat','pageChatRoom'].forEach(function(id){document.getElementById(id).classList.add('hidden')});if(p==='home')document.getElementById('pageHome').classList.remove('hidden');if(p==='wall')document.getElementById('pageWall').classList.remove('hidden');if(p==='friends')document.getElementById('pageFriends').classList.remove('hidden');if(p==='shop')document.getElementById('pageShop').classList.remove('hidden');if(p==='chat'){document.getElementById('pageChat').classList.remove('hidden');loadChatList()}if(p==='chatroom')document.getElementById('pageChatRoom').classList.remove('hidden');window.scrollTo(0,0);closeSettings();}
+function switchMainTab(t){pauseAllVideos();document.getElementById('tabStoriesBtn').classList.toggle('on',t==='stories');document.getElementById('tabReelsBtn').classList.toggle('on',t==='reels');document.getElementById('storiesSection').classList.toggle('hidden',t!=='stories');document.getElementById('reelsSection').classList.toggle('hidden',t!=='reels');if(t==='reels')loadReels();setupAutoplay();}
 function setWallTab(t,btn){wallTab=t;document.querySelectorAll('#wallTabs button').forEach(function(b){b.classList.remove('on')});if(btn)btn.classList.add('on');document.getElementById('wallAbout').classList.toggle('hidden',t!=='about');loadFeed();}
 function fixUser(u){if(!u)return u;if(!u.username||u.username==='undefined'||u.username==='null'){u.username='@utilisateur_'+String(u.phone||'1234').slice(-4)}if(!u.nom)u.nom='Zedbook';if(!u.prenom)u.prenom='Utilisateur';return u}
 async function uploadVideoToSupabase(file){
@@ -184,7 +275,7 @@ async function uploadVideoToSupabase(file){
 async function uploadImageToSupabase(dataUrl){
   if(!supabaseClient||!dataUrl||!dataUrl.startsWith('data:')) return null;
   try{
-    var parts=dataUrl.split(','); var mime=parts[0].match(/data:[^;]+/)[0].replace('data:','');
+    var parts=dataUrl.split(','); var mime=parts[0].match(/data:[^;]+/)[0].replace('data:',[STRIPPED]
     var bin=atob(parts[1]); var arr=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
     var blob=new Blob([arr],{type:mime}); var path='images/'+Date.now()+'_'+Math.random().toString(36).slice(2)+'.jpg';
     var up=await supabaseClient.storage.from('media').upload(path,blob,{contentType:mime,upsert:true});
@@ -221,9 +312,9 @@ async function loadPublicFromSupabase(){
     merged.sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)}); allPosts=merged;
   }catch(e){}
 }
-function enterSite(user,msg){try{user=fixUser(user);currentUser=user;localStorage.setItem('zedbook_current',JSON.stringify(user));document.getElementById('signupModal').classList.add('hidden');document.getElementById('authBox').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('bottomNav').classList.remove('hidden');document.body.style.overflow='';var init=user.username?user.username.charAt(1).toUpperCase():'Z';var gn=document.getElementById('greetName');if(gn)gn.innerText=user.username;document.getElementById('myAvatar').innerText=init;document.getElementById('headerAvatar').innerText=init;document.getElementById('wallUsername').innerText=user.username;document.getElementById('wallAvatar').innerText=init;document.getElementById('createAvatar').innerText=init;document.getElementById('createUsername').innerText=user.username;document.getElementById('setUsername').innerText=user.username;document.getElementById('setPhone').innerText=user.phone;document.getElementById('setAvatar').innerText=init;document.getElementById('contentPreview').placeholder='Quoi de neuf, '+user.username+' ?';if(user.avatar){document.getElementById('wallAvatar').innerHTML='<img src="'+user.avatar+'">';document.getElementById('headerAvatar').innerHTML='<img src="'+user.avatar+'">';document.getElementById('myAvatar').innerHTML='<img src="'+user.avatar+'">'}if(user.cover){document.getElementById('coverBox').innerHTML='<img src="'+user.cover+'">'}updateAbout();loadPublicFromSupabase().then(function(){loadFeed();loadStories();loadChatList();});loadFeed();loadStories();loadChatList();loadNotifs();updateNotifBtn();if(msg)notify(msg);}catch(e){toast('Erreur : '+e.message)}}
+function enterSite(user,msg){try{user=fixUser(user);currentUser=user;localStorage.setItem('zedbook_current',JSON.stringify(user));document.getElementById('signupModal').classList.add('hidden');document.getElementById('authBox').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('bottomNav').classList.remove('hidden');document.body.style.overflow='';var gn=document.getElementById('greetName');if(gn)gn.innerText=user.username;document.getElementById('wallUsername').innerText=user.username;document.getElementById('createUsername').innerText=user.username;document.getElementById('setUsername').innerText=user.username;document.getElementById('setPhone').innerText=user.phone;document.getElementById('contentPreview').placeholder='Quoi de neuf, '+user.username+' ?';updateAllAvatars();linkOneSignalUser();if(user.cover){document.getElementById('coverBox').innerHTML='<img src="'+user.cover+'">'}updateAbout();loadPublicFromSupabase().then(function(){loadFeed();loadStories();loadChatList();updateAllAvatars();});loadFeed();loadStories();loadChatList();loadNotifs();updateNotifBtn();if(msg)notify(msg);}catch(e){toast('Erreur : '+e.message)}}
 function checkUser(){try{var u=JSON.parse(localStorage.getItem('zedbook_current')||'null');if(u){var users=getUsers();var fresh=users.find(function(x){return x.phone===u.phone})||u;enterSite(fresh,null);}else{document.getElementById('authBox').classList.remove('hidden');document.getElementById('app').classList.add('hidden');document.getElementById('bottomNav').classList.add('hidden')}}catch(e){document.getElementById('authBox').classList.remove('hidden')}}
-function logout(){localStorage.removeItem('zedbook_current');currentUser=null;closeSettings();document.getElementById('authBox').classList.remove('hidden');document.getElementById('app').classList.add('hidden');document.getElementById('bottomNav').classList.add('hidden');document.getElementById('loginSuccess').classList.add('hidden');notify('Déconnecté.');}
+function logout(){pauseAllVideos();localStorage.removeItem('zedbook_current');currentUser=null;closeSettings();document.getElementById('authBox').classList.remove('hidden');document.getElementById('app').classList.add('hidden');document.getElementById('bottomNav').classList.add('hidden');document.getElementById('loginSuccess').classList.add('hidden');notify('Déconnecté.');}
 function updateAbout(){if(!currentUser)return;var a=currentUser;document.getElementById('aboutList').innerHTML='<p><b>Nom :</b> '+(a.nom||'')+'</p><p><b>Prénoms :</b> '+(a.prenom||'')+'</p><p><b>Nom :</b> '+a.username+'</p><p><b>Formation :</b> '+(a.formation||'')+'</p><p><b>Région :</b> '+(a.region||'')+'</p><p><b>Ville :</b> '+(a.ville||'')+'</p><p><b>Pays :</b> '+(a.pays||'')+'</p><p><b>Âge :</b> '+(calcAge(a.dob)||'')+' ans</p><p><b>Contact :</b> '+a.phone+'</p><p><b>Bio :</b> '+(a.bio||'')+'</p>';document.getElementById('wallBio').innerText=a.bio||'Bienvenue sur mon mur Zedbook'}
 function addNotif(text,from){try{ if(!notifEnabled && from!=='Zedbook') return; notifs.unshift({text:text,from:from||'Zedbook',time:new Date().toISOString(),read:false});if(notifs.length>30)notifs=notifs.slice(0,30);localStorage.setItem('zedbook_notifs_'+(currentUser?currentUser.phone:''),JSON.stringify(notifs));loadNotifs()}catch(e){}}
 function loadNotifs(){try{notifs=JSON.parse(localStorage.getItem('zedbook_notifs_'+(currentUser?currentUser.phone:''))||'[]')}catch(e){notifs=[]}var unread=notifs.filter(function(n){return !n.read}).length;var bc=document.getElementById('bellCount');if(bc){bc.innerText=unread;bc.classList.toggle('hidden',unread===0);}var nl=document.getElementById('notifList');if(nl)nl.innerHTML=notifs.map(function(n){return '<div style="padding:10px;border-bottom:1px solid #eee"><b>'+n.from+'</b> '+n.text+'</div>'}).join('')||'<p>Aucune notification</p>'}
@@ -243,23 +334,24 @@ async function toggleNotifSetting(){
   updateNotifBtn();
   if(notifEnabled){
     try{
-      if(window.OneSignal){ await window.OneSignal.Slidedown.promptPush(); try{ await window.OneSignal.User.PushSubscription.optIn(); }catch(e){} }
+      if(window.OneSignalDeferred){ OneSignalDeferred.push(async function(OneSignal){ try{ await OneSignal.Slidedown.promptPush(); await OneSignal.User.PushSubscription.optIn(); if(currentUser){ try{ await OneSignal.login(String(currentUser.phone)); }catch(e){} } }catch(e){} }); }
       else if('Notification' in window){ await Notification.requestPermission(); }
+      linkOneSignalUser();
       notify('Notifications ACTIVÉES.'); addNotif('Notifications activées.','Zedbook');
     }catch(e){ notify('Notifications activées. Autorisez-les dans votre navigateur.'); }
   } else {
-    try{ if(window.OneSignal){ await window.OneSignal.User.PushSubscription.optOut(); } }catch(e){}
+    try{ if(window.OneSignalDeferred){ OneSignalDeferred.push(async function(OneSignal){ try{ await OneSignal.User.PushSubscription.optOut(); }catch(e){} }); } }catch(e){}
     notify('Notifications DÉSACTIVÉES.');
   }
 }
 function testNotif(){ if(!notifEnabled){ notify('Activez d’abord les notifications dans Paramètres.'); return; } addNotif('Test Zedbook : ça marche !','Zedbook'); notify('Notification de test envoyée.'); }
-function openSearch(){document.getElementById('searchModal').classList.remove('hidden');document.body.style.overflow='hidden';loadSearchSuggest();}
+function openSearch(){pauseAllVideos();document.getElementById('searchModal').classList.remove('hidden');document.body.style.overflow='hidden';loadSearchSuggest();}
 function closeSearch(){document.getElementById('searchModal').classList.add('hidden');document.body.style.overflow='';}
 function loadSearchSuggest(){var allU=getUsers().concat(allSupabaseUsers);var seen={};var others=[];allU.forEach(function(u){if(!currentUser||u.phone===currentUser.phone)return;if(seen[u.phone])return;seen[u.phone]=1;others.push(u);});document.getElementById('searchSuggest').innerHTML=others.slice(0,5).map(function(u){return '<div style="padding:10px;border-bottom:1px solid #eee;cursor:pointer" onclick="openChatByPhone(\''+u.phone+'\')"><b>'+safeAuthor(u.username)+'</b> <span style="color:#1877F2">Discuter ›</span></div>'}).join('')||'<p>Aucune suggestion</p>'}
 function doSearch(q){q=(q||'').toLowerCase();if(!q){document.getElementById('searchResults').innerHTML='<p style="color:#777">Tapez un @nom ou un mot</p>';return}var allU=getUsers().concat(allSupabaseUsers);var users=allU.filter(function(u){return (u.username||'').toLowerCase().includes(q)});var posts=allPosts.filter(function(p){return (p.content||'').toLowerCase().includes(q)});var html='';var seen={};users.forEach(function(u){if(seen[u.phone])return;seen[u.phone]=1;html+='<div style="padding:10px;border-bottom:1px solid #eee;cursor:pointer" onclick="openChatByPhone(\''+u.phone+'\')"><b>'+safeAuthor(u.username)+'</b> <span style="color:#1877F2">Discuter ›</span></div>'});posts.forEach(function(p){html+='<div class="card" style="margin:6px 0"><b>'+safeAuthor(p.author)+'</b><p>'+(p.content||'').substring(0,120)+'</p></div>'});document.getElementById('searchResults').innerHTML=html||'<p>Aucun résultat</p>'}
 function openCreatePost(){document.getElementById('createModal').classList.add('show');document.getElementById('pubStatus').classList.add('hidden');document.getElementById('btnPublish').innerText='Publier';document.getElementById('btnPublish').disabled=false;setTimeout(function(){try{document.getElementById('postText').focus()}catch(e){}},200)}
 function closeCreatePost(){document.getElementById('createModal').classList.remove('show');isPublishing=false;}
-function compressImage(file,cb){var img=new Image();var url=URL.createObjectURL(file);img.onload=function(){var c=document.createElement('canvas');var max=800;var w=img.width,h=img.height;if(w>max){h=h*max/w;w=max}c.width=w;c.height=h;try{c.getContext('2d').drawImage(img,0,0,w,h);cb(c.toDataURL('image/jpeg',0.65))}catch(e){cb(null)}URL.revokeObjectURL(url)};img.onerror=function(){cb(null)};img.src=url}
+function compressImage(file,cb){var img=new Image();var url=URL.createObjectURL(file);img.onload=function(){var c=document.createElement('canvas');var max=900;var w=img.width,h=img.height;if(w>max){h=h*max/w;w=max}c.width=w;c.height=h;try{c.getContext('2d').drawImage(img,0,0,w,h);cb(c.toDataURL('image/jpeg',0.75))}catch(e){cb(null)}URL.revokeObjectURL(url)};img.onerror=function(){cb(null)};img.src=url}
 function previewPostFile(inp){
   var f=inp.files[0]; if(!f) return;
   postFileObj=f; setPubStatus('Préparation...');
@@ -272,21 +364,52 @@ function previewPostFile(inp){
   compressImage(f,function(data){ if(!data){setPubStatus('Photo trop grosse.');return} postFileData=data; postFileType='image'; document.getElementById('postPreview').innerHTML='<img src="'+data+'" style="width:100%;border-radius:12px;max-height:300px;object-fit:cover">'; setPubStatus('Photo prête. Cliquez sur Publier.'); });
 }
 function toggleVideoSound(btn){
-  videoSoundOn = !videoSoundOn;
+  var container = btn ? btn.parentElement : null;
+  var v = container ? container.querySelector('video') : currentPlayingVideo;
+  if(!v){
+    videoSoundOn = !videoSoundOn;
+    try{ localStorage.setItem('zedbook_sound', videoSoundOn ? 'on' : 'off'); }catch(e){}
+    refreshSoundButtons();
+    toast(videoSoundOn ? 'Son activé pour la vidéo en cours.' : 'Son désactivé.');
+    return;
+  }
+  if(currentPlayingVideo && currentPlayingVideo!==v){ videoSoundOn = true; } else { videoSoundOn = !videoSoundOn; }
   try{ localStorage.setItem('zedbook_sound', videoSoundOn ? 'on' : 'off'); }catch(e){}
-  document.querySelectorAll('video.post-vid, .reel video, #viewerStage video, #storyMedia video').forEach(function(v){
-    v.muted = !videoSoundOn;
-    if(videoSoundOn){ v.play().catch(function(){}); }
-  });
-  document.querySelectorAll('.soundBtn').forEach(function(b){ b.innerText = videoSoundOn ? '🔊 Son : ON' : '🔇 Son : OFF'; b.style.background = videoSoundOn ? '#FFD700' : '#000a'; b.style.color = videoSoundOn ? '#111' : '#fff'; });
-  toast(videoSoundOn ? 'Son activé. Vous entendez la vidéo.' : 'Son désactivé.');
+  pauseAllVideosExcept(v);
+  currentPlayingVideo=v;
+  v.muted = !videoSoundOn;
+  v.play().catch(function(){});
+  refreshSoundButtons();
+  toast(videoSoundOn ? 'Son activé. 1 seule vidéo parle maintenant.' : 'Son désactivé.');
 }
 function setupAutoplay(){
   try{ if(videoObserver) videoObserver.disconnect(); }catch(e){}
   if(!('IntersectionObserver' in window)) return;
-  videoObserver=new IntersectionObserver(function(entries){ entries.forEach(function(en){ var v=en.target; v.muted = !videoSoundOn; if(en.isIntersecting){ v.play().catch(function(){}); } else { v.pause(); } }); },{threshold:0.5, rootMargin:'50px 0px'});
-  document.querySelectorAll('video.post-vid, .reel video').forEach(function(v){ v.muted = !videoSoundOn; videoObserver.observe(v); });
-  document.querySelectorAll('.soundBtn').forEach(function(b){ b.innerText = videoSoundOn ? '🔊 Son : ON' : '🔇 Son : OFF'; b.style.background = videoSoundOn ? '#FFD700' : '#000a'; b.style.color = videoSoundOn ? '#111' : '#fff'; });
+  videoObserver=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      var v=en.target;
+      if(en.isIntersecting && en.intersectionRatio>=0.55){
+        pauseAllVideosExcept(v);
+        currentPlayingVideo=v;
+        v.muted = !videoSoundOn;
+        v.play().catch(function(){});
+        refreshSoundButtons();
+      } else {
+        if(v!==currentPlayingVideo || !en.isIntersecting){
+          try{ v.pause(); }catch(e){}
+          v.muted=true;
+          if(v===currentPlayingVideo && !en.isIntersecting) currentPlayingVideo=null;
+        }
+      }
+    });
+  },{threshold:[0.55,0.8], rootMargin:'-10% 0px -10% 0px'});
+  document.querySelectorAll('video.post-vid, .reel video').forEach(function(v){
+    v.muted=true; v.removeAttribute('autoplay'); v.preload='metadata';
+    v.addEventListener('play', function(){ pauseAllVideosExcept(v); currentPlayingVideo=v; v.muted=!videoSoundOn; refreshSoundButtons(); });
+    v.addEventListener('click', function(){ playOnlyOneVideo(v); });
+    videoObserver.observe(v);
+  });
+  refreshSoundButtons();
 }
 async function doPublish(){
   if(isPublishing) return; isPublishing=true;
@@ -318,17 +441,17 @@ function renderFeed(posts){
     var publicPosts=posts.filter(function(p){ return p && p.privacy!=='private' });
     if(publicPosts.length===0){ feed.innerHTML='<div class="card" style="text-align:center;color:#777">Aucune publication publique.<br><button style="margin-top:10px;padding:12px;border-radius:10px;background:linear-gradient(135deg,#FFD700,#FF9D00);font-weight:900" onclick="openCreatePost()">+ Publier</button></div>'; }
     else{
-      var html=''; publicPosts.forEach(function(p){ var author=safeAuthor(p.author); var media=''; if(p.media_url){ if(p.media_type==='video'){ media='<div style="position:relative"><video class="post-vid" src="'+p.media_url+'" autoplay muted loop playsinline preload="auto"></video><button class="soundBtn" onclick="toggleVideoSound(this);event.stopPropagation();" style="position:absolute;bottom:10px;right:10px;z-index:5">🔇 Son : OFF</button><div style="position:absolute;bottom:10px;left:10px;z-index:5;background:#000a;color:#fff;border-radius:20px;padding:8px 12px;font-size:12px;font-weight:700">Touchez 🔊 pour le son</div></div>'; } else { media='<img class="post-img" src="'+p.media_url+'" onclick="openViewer(\''+p.id+'\')" loading="lazy">'; } } var isMine=currentUser&&p.user_phone===currentUser.phone; var liked=(p.likes||[]).indexOf(currentUser?currentUser.phone:'')>=0; var commentsHtml=(p.comments||[]).map(function(c,ci){ var cIsMine = c.user_phone===currentUser.phone || c.author===safeAuthor(currentUser.username); var btns = cIsMine ? '<button class="cBtn" onclick="editComment(\''+p.id+'\','+ci+')">Modifier</button><button class="cBtn" onclick="deleteComment(\''+p.id+'\','+ci+')">Supprimer</button>' : ''; return '<div class="comment"><b>'+safeAuthor(c.author)+':</b> '+(c.text||'').replace(/</g,'&lt;')+'<div>'+btns+'</div></div>'; }).join(''); html+='<div class="card" style="padding:0;overflow:hidden"><div style="padding:12px;display:flex;gap:10px;align-items:center"><div class="avatar" onclick="goToMyWall()" title="Mon mur - Mon journal">'+author.charAt(1).toUpperCase()+'</div><div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer" onclick="goToMyWall()">'+author+'</b><div class="meta">'+timeAgo(p.created_at)+' • Public</div></div>'+(isMine?'<button class="ghost" style="background:#fee;padding:8px 10px;border-radius:10px;flex-shrink:0" onclick="deletePost(\''+p.id+'\')">🗑️</button>':'')+'</div><p class="postText">'+(p.content||'').replace(/</g,'&lt;')+'</p>'+media+'<div style="padding:10px 12px;color:#777;font-size:13px">'+((p.likes||[]).length)+' J’aime • '+((p.comments||[]).length)+' commentaires • '+(p.shares||0)+' partages</div><div class="postActions" style="margin:0 12px 12px"><button class="'+(liked?'liked':'')+'" onclick="likePost(\''+p.id+'\')">'+(liked?'❤️ J’aime':'🤍 J’aime')+'</button><button onclick="document.getElementById(\'c'+p.id+'\').classList.toggle(\'hidden\')">Commenter</button><button onclick="sharePost(\''+p.id+'\')">Partager</button></div><div id="c'+p.id+'" class="hidden" style="padding:0 12px 12px"><div>'+commentsHtml+'</div><div style="display:flex;gap:6px;margin-top:8px"><input id="in'+p.id+'" placeholder="Écrire un commentaire..." style="margin:0"><button style="background:linear-gradient(135deg,#FFD700,#FF9D00);border-radius:10px;padding:10px 14px;font-weight:900" onclick="commentPost(\''+p.id+'\')">Envoyer</button></div></div></div>'; });
+      var html=''; publicPosts.forEach(function(p){ var author=safeAuthor(p.author); var media=''; if(p.media_url){ if(p.media_type==='video'){ media='<div style="position:relative"><video class="post-vid" src="'+p.media_url+'" muted loop playsinline preload="metadata"></video><button class="soundBtn" onclick="toggleVideoSound(this);event.stopPropagation();" style="position:absolute;bottom:10px;right:10px;z-index:5">🔇 Son : OFF</button><div style="position:absolute;bottom:10px;left:10px;z-index:5;background:#000a;color:#fff;border-radius:20px;padding:8px 12px;font-size:12px;font-weight:700">Touchez 🔊 pour le son</div></div>'; } else { media='<img class="post-img" src="'+p.media_url+'" onclick="openViewer(\''+p.id+'\')" loading="lazy">'; } } var isMine=currentUser&&p.user_phone===currentUser.phone; var liked=(p.likes||[]).indexOf(currentUser?currentUser.phone:'')>=0; var commentsHtml=(p.comments||[]).map(function(c,ci){ var cIsMine = c.user_phone===currentUser.phone || c.author===safeAuthor(currentUser.username); var btns = cIsMine ? '<button class="cBtn" onclick="editComment(\''+p.id+'\','+ci+')">Modifier</button><button class="cBtn" onclick="deleteComment(\''+p.id+'\','+ci+')">Supprimer</button>' : ''; return '<div class="comment"><b>'+safeAuthor(c.author)+':</b> '+(c.text||'').replace(/</g,'&lt;')+'<div>'+btns+'</div></div>'; }).join(''); var ava = avatarHtmlFor(author); html+='<div class="card" style="padding:0;overflow:hidden"><div style="padding:12px;display:flex;gap:10px;align-items:center"><div class="avatar" onclick="goToMyWall()" title="Mon mur - Mon journal">'+ava+'</div><div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer" onclick="goToMyWall()">'+author+'</b><div class="meta">'+timeAgo(p.created_at)+' • Public</div></div>'+(isMine?'<button class="ghost" style="background:#fee;padding:8px 10px;border-radius:10px;flex-shrink:0" onclick="deletePost(\''+p.id+'\')">🗑️</button>':'')+'</div><p class="postText">'+(p.content||'').replace(/</g,'&lt;')+'</p>'+media+'<div style="padding:10px 12px;color:#777;font-size:13px">'+((p.likes||[]).length)+' J’aime • '+((p.comments||[]).length)+' commentaires • '+(p.shares||0)+' partages</div><div class="postActions" style="margin:0 12px 12px"><button class="'+(liked?'liked':'')+'" onclick="likePost(\''+p.id+'\')">'+(liked?'❤️ J’aime':'🤍 J’aime')+'</button><button onclick="document.getElementById(\'c'+p.id+'\').classList.toggle(\'hidden\')">Commenter</button><button onclick="sharePost(\''+p.id+'\')">Partager</button></div><div id="c'+p.id+'" class="hidden" style="padding:0 12px 12px"><div>'+commentsHtml+'</div><div style="display:flex;gap:6px;margin-top:8px"><input id="in'+p.id+'" placeholder="Écrire un commentaire..." style="margin:0"><button style="background:linear-gradient(135deg,#FFD700,#FF9D00);border-radius:10px;padding:10px 14px;font-weight:900" onclick="commentPost(\''+p.id+'\')">Envoyer</button></div></div></div>'; });
       feed.innerHTML=html;
     }
     var mine=posts.filter(function(p){return p && currentUser && p.user_phone===currentUser.phone});
     var filtered=mine; if(wallTab==='photos')filtered=mine.filter(function(p){return p.media_url}); if(wallTab==='public')filtered=mine.filter(function(p){return p.privacy!=='private'}); if(wallTab==='private')filtered=mine.filter(function(p){return p.privacy==='private'});
-    document.getElementById('myFeed').innerHTML=filtered.length?filtered.map(function(p){return '<div style="padding:10px;border-bottom:1px solid #eee"><b>'+safeAuthor(p.author)+'</b> • '+timeAgo(p.created_at)+' • '+(p.privacy==='private'?'Privé':'Public')+'<p style="word-break:break-word">'+(p.content||'').substring(0,120)+'</p>'+(p.media_url?(p.media_type==='video'?'<div style="position:relative"><video src="'+p.media_url+'" autoplay muted loop playsinline preload="auto" style="width:100%;border-radius:10px"></video><button class="soundBtn" onclick="toggleVideoSound(this);event.stopPropagation();" style="position:absolute;bottom:10px;right:10px">🔇 Son : OFF</button></div>':'<img src="'+p.media_url+'" style="width:100%;border-radius:10px;max-height:260px;object-fit:cover" onclick="openViewer(\''+p.id+'\')">'):'')+'</div>'}).join(''):'<p style="color:#777">Aucune publication ici.</p>';
+    document.getElementById('myFeed').innerHTML=filtered.length?filtered.map(function(p){return '<div style="padding:10px;border-bottom:1px solid #eee"><b>'+safeAuthor(p.author)+'</b> • '+timeAgo(p.created_at)+' • '+(p.privacy==='private'?'Privé':'Public')+'<p style="word-break:break-word">'+(p.content||'').substring(0,200)+'</p>'+(p.media_url?(p.media_type==='video'?'<div style="position:relative"><video src="'+p.media_url+'" muted loop playsinline preload="metadata" style="width:100%;border-radius:10px"></video><button class="soundBtn" onclick="toggleVideoSound(this);event.stopPropagation();" style="position:absolute;bottom:10px;right:10px">🔇 Son : OFF</button></div>':'<img src="'+p.media_url+'" style="width:100%;border-radius:10px;max-height:260px;object-fit:cover" onclick="openViewer(\''+p.id+'\')">'):'')+'</div>'}).join(''):'<p style="color:#777">Aucune publication ici.</p>';
     document.getElementById('wallStats').innerText=mine.length+' publications';
     setupAutoplay();
   }catch(e){ document.getElementById('feed').innerHTML='<div class="card">Erreur : '+e.message+'</div>'; }
 }
-function loadFeed(){ allPosts=getPosts(); renderFeed(allPosts); loadPublicFromSupabase().then(function(){renderFeed(allPosts);loadStories();loadChatList();}); var names=[...new Set(allPosts.map(function(p){return safeAuthor(p.author)}))]; document.getElementById('friendsList').innerHTML=names.map(function(n){return '<div style="padding:10px;border-bottom:1px solid #eee"><b>'+n+'</b></div>'}).join('')||'Aucun ami'; var allU=getUsers().concat(allSupabaseUsers); var seen={}; var sug=[]; allU.forEach(function(u){if(!currentUser||u.phone===currentUser.phone)return;if(seen[u.phone])return;seen[u.phone]=1;sug.push(u);}); document.getElementById('suggestList').innerHTML=sug.map(function(u){return '<div style="padding:10px;border-bottom:1px solid #eee;cursor:pointer" onclick="openChatByPhone(\''+u.phone+'\')"><b>'+safeAuthor(u.username)+'</b> <span style="color:#1877F2">Discuter ›</span></div>'}).join('')||'Aucune suggestion'; }
+function loadFeed(){ allPosts=getPosts(); renderFeed(allPosts); loadPublicFromSupabase().then(function(){renderFeed(allPosts);loadStories();loadChatList();updateAllAvatars();}); var names=[...new Set(allPosts.map(function(p){return safeAuthor(p.author)}))]; document.getElementById('friendsList').innerHTML=names.map(function(n){return '<div style="padding:10px;border-bottom:1px solid #eee"><b>'+n+'</b></div>'}).join('')||'Aucun ami'; var allU=getUsers().concat(allSupabaseUsers); var seen={}; var sug=[]; allU.forEach(function(u){if(!currentUser||u.phone===currentUser.phone)return;if(seen[u.phone])return;seen[u.phone]=1;sug.push(u);}); document.getElementById('suggestList').innerHTML=sug.map(function(u){return '<div style="padding:10px;border-bottom:1px solid #eee;cursor:pointer" onclick="openChatByPhone(\''+u.phone+'\')"><b>'+safeAuthor(u.username)+'</b> <span style="color:#1877F2">Discuter ›</span></div>'}).join('')||'Aucune suggestion'; }
 async function likePost(id){
   var p=allPosts.find(function(x){return String(x.id)===String(id)}); if(!p) return;
   p.likes=p.likes||[]; var idx=p.likes.indexOf(currentUser.phone); var liked=false;
@@ -375,12 +498,13 @@ async function editComment(postId, commentIdx){
 }
 function deletePost(id){if(!confirm('Supprimer cette publication ?'))return;var posts=getPosts().filter(function(p){return String(p.id)!==String(id)});try{savePosts(posts)}catch(e){}allPosts=posts;loadFeed();notify('Publication supprimée.');}
 function sharePost(id){var posts=getPosts();var p=posts.find(function(x){return String(x.id)===String(id)});if(!p)p=allPosts.find(function(x){return String(x.id)===String(id)});if(!p)return;p.shares=(p.shares||0)+1;savePosts(posts.length?posts:allPosts);loadFeed();var choice=confirm('Partager sur votre fil ? OK = Sur mon fil, Annuler = Copier le lien');if(choice){var np={id:Date.now(),user_phone:currentUser.phone,author:safeAuthor(currentUser.username),content:'Partagé de '+safeAuthor(p.author)+' : '+(p.content||''),media_url:p.media_url,media_type:p.media_type,privacy:'public',created_at:new Date().toISOString(),likes:[],comments:[],shares:0};var all=getPosts();all.unshift(np);savePosts(all);allPosts=all;loadFeed();notify('Partagée sur votre fil.')}else{var url=window.location.origin+window.location.pathname+'?post='+id;try{navigator.clipboard.writeText(url);notify('Lien copié.')}catch(e){notify('Lien : '+url)}}}
-function loadReels(){var vids=allPosts.filter(function(p){return p.media_type==='video'});document.getElementById('reelsFeed').innerHTML=vids.length?vids.map(function(p){return '<div class="reel"><video src="'+p.media_url+'" autoplay muted loop playsinline preload="auto"></video><button class="soundBtn" onclick="toggleVideoSound(this);event.stopPropagation();" style="position:absolute;bottom:50px;right:10px">🔇 Son : OFF</button><div style="position:absolute;bottom:10px;left:10px;color:#fff"><b>'+safeAuthor(p.author)+'</b><p style="margin:4px 0;word-break:break-word">'+(p.content||'')+'</p></div></div>'}).join(''):'<p style="color:#777">Aucun Reel. Publiez une vidéo.</p>';setupAutoplay();}
+function loadReels(){var vids=allPosts.filter(function(p){return p.media_type==='video'});document.getElementById('reelsFeed').innerHTML=vids.length?vids.map(function(p){return '<div class="reel"><video src="'+p.media_url+'" muted loop playsinline preload="metadata"></video><button class="soundBtn" onclick="toggleVideoSound(this);event.stopPropagation();" style="position:absolute;bottom:50px;right:10px">🔇 Son : OFF</button><div style="position:absolute;bottom:10px;left:10px;color:#fff"><b>'+safeAuthor(p.author)+'</b><p style="margin:4px 0;word-break:break-word">'+(p.content||'')+'</p></div></div>'}).join(''):'<p style="color:#777">Aucun Reel. Publiez une vidéo.</p>';setupAutoplay();}
 function openViewer(id){
+  pauseAllVideos();
   var p=allPosts.find(function(x){return String(x.id)===String(id)})||getPosts().find(function(x){return String(x.id)===String(id)}); if(!p||!p.media_url) return;
   viewerPost=p; viewerScale=1; viewerRot=0; viewerX=0; viewerY=0;
   document.getElementById('viewer').classList.remove('hidden');
-  document.getElementById('viewerAvatar').innerText=safeAuthor(p.author).charAt(1).toUpperCase();
+  document.getElementById('viewerAvatar').innerHTML=avatarHtmlFor(p.author);
   document.getElementById('viewerAuthor').innerText=safeAuthor(p.author);
   document.getElementById('viewerTime').innerText=timeAgo(p.created_at)+' • Public';
   document.getElementById('viewerText').innerText=p.content||'';
@@ -399,7 +523,7 @@ function zoomIn(){ viewerScale=Math.min(viewerScale+0.5,4); applyViewerTransform
 function zoomOut(){ viewerScale=Math.max(viewerScale-0.5,1); if(viewerScale===1){viewerX=0;viewerY=0} applyViewerTransform(); toast('Zoom : '+Math.round(viewerScale*100)+'%'); }
 function resetZoom(){ viewerScale=1; viewerRot=0; viewerX=0; viewerY=0; applyViewerTransform(); toast('Zoom réinitialisé.'); }
 function rotateViewer(){ viewerRot=(viewerRot+90)%360; applyViewerTransform(); }
-function closeViewer(){ document.getElementById('viewer').classList.add('hidden'); }
+function closeViewer(){ var v=document.querySelector('#viewerStage video'); if(v){ try{v.pause();}catch(e){} } document.getElementById('viewer').classList.add('hidden'); setupAutoplay(); }
 function viewerLike(){ if(viewerPost) likePost(viewerPost.id); }
 function viewerComment(){ closeViewer(); }
 function viewerShare(){ if(viewerPost) sharePost(viewerPost.id); }
@@ -430,8 +554,10 @@ function loadPublicStories(){
 }
 function renderStoriesRow(){
   var row=document.getElementById('storiesRow'); if(!row) return;
-  var html='<div class="story" onclick="document.getElementById(\'storyInput\').click()"><div class="inner"><div class="plus">+</div><div>Créer une story</div></div></div>';
-  allStories.forEach(function(s,i){ var author=safeAuthor(s.author); var mediaUrl=s.media_url||''; var media=''; if(s.media_type==='video'&&mediaUrl){ media='<video src="'+mediaUrl+'" muted playsinline preload="auto"></video>'; } else if(mediaUrl){ media='<img src="'+mediaUrl+'">'; } else { media='<div style="position:absolute;inset:0;background:linear-gradient(180deg,#FFD700,#FF8C00);display:flex;align-items:center;justify-content:center;font-size:60px">📷</div>'; } html+='<div class="story" onclick="openStory('+i+')">'+media+'<div class="inner"><div class="ava" onclick="event.stopPropagation();goToMyWall()">'+author.charAt(1).toUpperCase()+'</div><div>'+author+'</div></div></div>'; });
+  var myPhoto = currentUser && currentUser.avatar ? '<img class="storyCreateCover" src="'+currentUser.avatar+'">' : '';
+  var myName = currentUser ? safeAuthor(currentUser.username) : '@moi';
+  var html='<div class="story" onclick="document.getElementById(\'storyInput\').click()">'+myPhoto+'<div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#000a)"></div><div class="inner"><div class="plus">+</div><div>Créer une story</div><div style="font-size:12px;opacity:.9">'+myName+'</div></div></div>';
+  allStories.forEach(function(s,i){ var author=safeAuthor(s.author); var mediaUrl=s.media_url||''; var media=''; if(s.media_type==='video'&&mediaUrl){ media='<video src="'+mediaUrl+'" muted playsinline preload="metadata"></video>'; } else if(mediaUrl){ media='<img src="'+mediaUrl+'">'; } else { media='<div style="position:absolute;inset:0;background:linear-gradient(180deg,#FFD700,#FF8C00);display:flex;align-items:center;justify-content:center;font-size:60px">📷</div>'; } var avaHtml = avatarHtmlFor(author); html+='<div class="story" onclick="openStory('+i+')">'+media+'<div class="inner"><div class="ava" onclick="event.stopPropagation();goToMyWall()">'+avaHtml+'</div><div>'+author+'</div></div></div>'; });
   row.innerHTML=html;
 }
 function loadStories(){ allStories=getStories(); renderStoriesRow(); loadPublicStories(); }
@@ -455,14 +581,15 @@ async function createStoryFile(inp){
   if(supabaseClient){ try{ await supabaseClient.from('stories').insert([{user_phone:currentUser.phone, author:safeAuthor(currentUser.username), media_url:pubUrl, media_type:'video'}]); }catch(e){} }
   loadStories(); toast('Story vidéo publique publiée.');
 }
-function openStory(idx){ storyIdx=idx; storyProgress=0; storyPaused=false; showStory(); }
+function openStory(idx){ pauseAllVideos(); storyIdx=idx; storyProgress=0; storyPaused=false; showStory(); }
 function showStory(){
   var s=allStories[storyIdx]; if(!s){ closeStory(); return; }
+  pauseAllVideosExcept(null);
   var author=safeAuthor(s.author); var viewer=document.getElementById('storyViewer'); viewer.classList.remove('hidden');
-  document.getElementById('storyAvatar').innerText=author.charAt(1).toUpperCase(); document.getElementById('storyUser').innerText=author; document.getElementById('storyTime').innerText=' • '+timeAgo(s.created_at);
+  document.getElementById('storyAvatar').innerHTML=avatarHtmlFor(author); document.getElementById('storyUser').innerText=author; document.getElementById('storyTime').innerText=' • '+timeAgo(s.created_at);
   document.getElementById('storyBars').innerHTML=allStories.map(function(_,i){ return '<div><i style="width:'+(i<storyIdx?100:(i===storyIdx?storyProgress:0))+'%"></i></div>'; }).join('');
   var media=document.getElementById('storyMedia'); media.innerHTML=''; media.style.position='relative'; var el;
-  if(s.media_type==='video'&&s.media_url){ el=document.createElement('video'); el.src=s.media_url; el.autoplay=true; el.muted=!videoSoundOn; el.playsInline=true; el.loop=false; el.preload='auto'; el.style.width='100%'; el.style.height='100%'; el.style.objectFit='contain'; el.style.background='#000'; el.onended=function(){ nextStory(); }; el.play().catch(function(){}); }
+  if(s.media_type==='video'&&s.media_url){ el=document.createElement('video'); el.src=s.media_url; el.autoplay=true; el.muted=!videoSoundOn; el.playsInline=true; el.loop=false; el.preload='auto'; el.style.width='100%'; el.style.height='100%'; el.style.objectFit='contain'; el.style.background='#000'; el.onended=function(){ nextStory(); }; el.play().catch(function(){}); currentPlayingVideo=el; }
   else if(s.media_url){ el=document.createElement('img'); el.src=s.media_url; el.style.width='100%'; el.style.height='100%'; el.style.objectFit='contain'; el.style.background='#000'; }
   else { el=document.createElement('div'); el.innerText='📷'; el.style.fontSize='80px'; el.style.display='flex'; el.style.alignItems='center'; el.style.justifyContent='center'; el.style.width='100%'; el.style.height='100%'; }
   media.appendChild(el);
@@ -474,15 +601,13 @@ function attachStorySwipe(media){ var startX=0; media.addEventListener('touchsta
 function nextStory(){ storyIdx++; storyProgress=0; if(storyIdx>=allStories.length){ closeStory(); return; } showStory(); }
 function prevStory(){ storyIdx--; storyProgress=0; if(storyIdx<0) storyIdx=0; showStory(); }
 function toggleStoryPause(){ storyPaused=!storyPaused; var v=document.querySelector('#storyMedia video'); if(v){ if(storyPaused) v.pause(); else v.play(); } }
-function closeStory(){ clearInterval(storyTimer); var v=document.querySelector('#storyMedia video'); if(v) v.pause(); document.getElementById('storyViewer').classList.add('hidden'); }
+function closeStory(){ clearInterval(storyTimer); var v=document.querySelector('#storyMedia video'); if(v) v.pause(); document.getElementById('storyViewer').classList.add('hidden'); currentPlayingVideo=null; setupAutoplay(); }
 function shareStory(){ var s=allStories[storyIdx]; if(!s) return; var choice=confirm('Partager sans lien ? OK = Sans lien, Annuler = Copier le lien'); if(choice) toast('Story partagée sans lien.'); else { var url=window.location.origin+'?story='+s.id; try{ navigator.clipboard.writeText(url); toast('Lien copié.'); }catch(e){ toast('Lien : '+url); } } }
-// ===== BOITE DE DISCUSSION - ZEDCHAT - CORRIGE DEFINITIF =====
 function loadChatList(){
   if(!currentUser){ return; }
   var allU=getUsers().concat(allSupabaseUsers);
   var seen={}; var users=[];
   allU.forEach(function(u){ if(!u || !u.phone) return; if(u.phone===currentUser.phone) return; if(seen[u.phone]) return; seen[u.phone]=1; users.push(u); });
-  // Si aucun autre utilisateur, on affiche quand même un contact de test pour que la boîte fonctionne
   var chats=getChats();
   var html='';
   if(users.length===0){
@@ -500,12 +625,12 @@ function loadChatList(){
 }
 function openChatByPhone(phone){
   if(!currentUser){ toast('Connectez-vous d’abord.'); return; }
+  pauseAllVideos();
   if(phone==='__zedbook__'){
     currentChatUser={phone:'__zedbook__', username:'@zedbook', nom:'Zedbook', prenom:'Officiel', avatar:null};
   } else {
     var user=getUsers().find(function(u){return String(u.phone)===String(phone)}) || allSupabaseUsers.find(function(u){return String(u.phone)===String(phone)});
     if(!user){
-      // Si l'utilisateur n'est pas encore chargé, on crée un contact à partir du téléphone
       user={phone:phone, username:'@utilisateur_'+String(phone).slice(-4), nom:'Zedbook', prenom:'Utilisateur', avatar:null};
     }
     currentChatUser=user;
@@ -546,13 +671,43 @@ function sendChat(){
 }
 function sendChatPhoto(){document.getElementById('chatPhotoInput').click();}
 function sendChatPhotoFile(inp){document.getElementById('chatInput').value='Photo envoyée';sendChat();}
-function openEditProfile(){if(!currentUser)return;document.getElementById('eNom').value=currentUser.nom||'';document.getElementById('ePrenom').value=currentUser.prenom||'';document.getElementById('eUsername').value=currentUser.username||'';document.getElementById('eDOB').value=currentUser.dob||'';document.getElementById('eAge').innerText=calcAge(currentUser.dob)+' ans';document.getElementById('eFormation').value=currentUser.formation||'';document.getElementById('eRegion').value=currentUser.region||'';document.getElementById('eVille').value=currentUser.ville||'';document.getElementById('ePays').value=currentUser.pays||'';document.getElementById('eLangue').value=currentUser.langue||'Français';document.getElementById('eEmail').value=currentUser.email||'';document.getElementById('eBio').value=currentUser.bio||'';document.getElementById('editModal').classList.add('show');}
+function openEditProfile(){if(!currentUser)return;updateAllAvatars();document.getElementById('eNom').value=currentUser.nom||'';document.getElementById('ePrenom').value=currentUser.prenom||'';document.getElementById('eUsername').value=currentUser.username||'';document.getElementById('eDOB').value=currentUser.dob||'';document.getElementById('eAge').innerText=calcAge(currentUser.dob)+' ans';document.getElementById('eFormation').value=currentUser.formation||'';document.getElementById('eRegion').value=currentUser.region||'';document.getElementById('eVille').value=currentUser.ville||'';document.getElementById('ePays').value=currentUser.pays||'';document.getElementById('eLangue').value=currentUser.langue||'Français';document.getElementById('eEmail').value=currentUser.email||'';document.getElementById('eBio').value=currentUser.bio||'';document.getElementById('editModal').classList.add('show');}
 function closeEdit(){document.getElementById('editModal').classList.remove('show');}
 async function saveEdit(){var newUser=cleanUsername(document.getElementById('eUsername').value);notify('Enregistrement...');var users=getUsers();var taken=users.find(function(u){return u.username===newUser&&u.phone!==currentUser.phone});if(taken){document.getElementById('eUsernameMsg').innerText='Ce @nom est déjà pris.';notify('Ce @nom est déjà pris.');return}var oldPass=document.getElementById('eOldPass').value,newPass=document.getElementById('eNewPass').value,newPass2=document.getElementById('eNewPass2').value;if(newPass||newPass2){if(oldPass!==currentUser.pass){document.getElementById('editMsg').innerText='Ancien mot de passe incorrect';notify('Ancien mot de passe incorrect.');return}if(newPass!==newPass2){document.getElementById('editMsg').innerText='Les mots de passe ne correspondent pas';notify('Mots de passe différents.');return}currentUser.pass=newPass}currentUser.nom=document.getElementById('eNom').value.trim()||currentUser.nom;currentUser.prenom=document.getElementById('ePrenom').value.trim()||currentUser.prenom;currentUser.username=newUser;currentUser.dob=document.getElementById('eDOB').value||currentUser.dob;currentUser.formation=document.getElementById('eFormation').value;currentUser.region=document.getElementById('eRegion').value;currentUser.ville=document.getElementById('eVille').value;currentUser.pays=document.getElementById('ePays').value;currentUser.langue=document.getElementById('eLangue').value;currentUser.email=document.getElementById('eEmail').value;currentUser.bio=document.getElementById('eBio').value;var idx=users.findIndex(function(u){return u.phone===currentUser.phone});if(idx>=0)users[idx]=currentUser;saveUsers(users);localStorage.setItem('zedbook_current',JSON.stringify(currentUser));if(supabaseClient){try{await supabaseClient.from('users').update({nom:currentUser.nom,prenom:currentUser.prenom,username:currentUser.username,dob:currentUser.dob,pays:currentUser.pays,pass:currentUser.pass}).eq('phone',currentUser.phone);}catch(e){}}closeEdit();enterSite(currentUser,'Profil modifié.');}
 function changeCover(){document.getElementById('coverInput').click();}
-function uploadCover(inp){var f=inp.files[0];if(!f)return;notify('Couverture en cours...');compressImage(f,function(data){if(!data){notify('Photo trop grosse.');return}currentUser.cover=data;var users=getUsers();var idx=users.findIndex(function(u){return u.phone===currentUser.phone});if(idx>=0)users[idx]=currentUser;saveUsers(users);localStorage.setItem('zedbook_current',JSON.stringify(currentUser));document.getElementById('coverBox').innerHTML='<img src="'+data+'">';notify('Couverture modifiée.');})}
-function changeAvatar(){document.getElementById('avatarInput').click();}
-function uploadAvatar(inp){var f=inp.files[0];if(!f)return;notify('Photo en cours...');compressImage(f,function(data){if(!data){notify('Photo trop grosse.');return}currentUser.avatar=data;var users=getUsers();var idx=users.findIndex(function(u){return u.phone===currentUser.phone});if(idx>=0)users[idx]=currentUser;saveUsers(users);localStorage.setItem('zedbook_current',JSON.stringify(currentUser));enterSite(currentUser,'Photo de profil modifiée.');})}
+function uploadCover(inp){
+  var f=inp.files[0];if(!f)return;notify('Couverture en cours...');
+  compressImage(f, async function(data){
+    if(!data){notify('Photo trop grosse.');return}
+    currentUser.cover=data;
+    var users=getUsers();var idx=users.findIndex(function(u){return u.phone===currentUser.phone});if(idx>=0)users[idx]=currentUser;saveUsers(users);localStorage.setItem('zedbook_current',JSON.stringify(currentUser));
+    document.getElementById('coverBox').innerHTML='<img src="'+data+'">';
+    notify('Couverture modifiée. Publication sur le fil...');
+    if(supabaseClient){ try{ var pubUrl=await uploadImageToSupabase(data); if(pubUrl){ currentUser.cover=pubUrl; var u2=getUsers(); var i2=u2.findIndex(function(x){return x.phone===currentUser.phone}); if(i2>=0) u2[i2]=currentUser; saveUsers(u2); localStorage.setItem('zedbook_current',JSON.stringify(currentUser)); await supabaseClient.from('users').update({cover_url:pubUrl}).eq('phone',currentUser.phone); } }catch(e){} }
+    await publishProfileChangePost('couverture', currentUser.cover||data);
+    notify(safeAuthor(currentUser.username)+' a changé sa photo de couverture.');
+    loadFeed(); loadStories();
+  });
+}
+function changeAvatar(){
+  if(!currentUser){ toast('Connectez-vous d’abord.'); return; }
+  document.getElementById('avatarInput').click();
+}
+function uploadAvatar(inp){
+  var f=inp.files[0];if(!f)return;notify('Photo de profil en cours...');
+  compressImage(f, async function(data){
+    if(!data){notify('Photo trop grosse.');return}
+    currentUser.avatar=data;
+    var users=getUsers();var idx=users.findIndex(function(u){return u.phone===currentUser.phone});if(idx>=0)users[idx]=currentUser;saveUsers(users);localStorage.setItem('zedbook_current',JSON.stringify(currentUser));
+    updateAllAvatars();
+    if(supabaseClient){ try{ var pubUrl=await uploadImageToSupabase(data); if(pubUrl){ currentUser.avatar=pubUrl; var u2=getUsers(); var i2=u2.findIndex(function(x){return x.phone===currentUser.phone}); if(i2>=0) u2[i2]=currentUser; saveUsers(u2); localStorage.setItem('zedbook_current',JSON.stringify(currentUser)); await supabaseClient.from('users').update({avatar_url:pubUrl}).eq('phone',currentUser.phone); } }catch(e){} }
+    updateAllAvatars();
+    notify('Photo de profil modifiée. Publication sur le fil...');
+    await publishProfileChangePost('profil', currentUser.avatar||data);
+    notify(safeAuthor(currentUser.username)+' a changé sa photo de profil.');
+    loadFeed(); loadStories(); loadChatList();
+  });
+}
 function addFeatured(){document.getElementById('featuredInput').click();}
 function uploadFeatured(inp){var f=inp.files[0];if(!f)return;compressImage(f,function(data){if(!data){notify('Photo trop grosse.');return}currentUser.featured=currentUser.featured||[];currentUser.featured.push(data);var users=getUsers();var idx=users.findIndex(function(u){return u.phone===currentUser.phone});if(idx>=0)users[idx]=currentUser;saveUsers(users);localStorage.setItem('zedbook_current',JSON.stringify(currentUser));document.getElementById('featuredList').innerHTML=currentUser.featured.map(function(src){return '<img src="'+src+'" style="width:90px;height:120px;object-fit:cover;border-radius:10px">'}).join('');notify('Photo à la une ajoutée.');})}
 document.getElementById('loginForm').addEventListener('submit',async function(e){
@@ -623,6 +778,15 @@ buildCountrySelects();
 document.getElementById('sCountry').addEventListener('change',syncCountryCode);
 setTimeout(updateNotifBtn,500);
 checkUser();
+document.addEventListener('visibilitychange', function(){ if(document.hidden) pauseAllVideos(); });
+</script>
+<script>
+// PWA + OneSignal : enregistrement sw.js - les fichiers OneSignalSDKWorker.js doivent etre a la racine
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('sw.js').then(function(reg){ console.log('Zedbook SW OK', reg.scope); }).catch(function(e){ console.log('Zedbook SW erreur:', e); });
+  });
+}
 </script>
 </body>
 </html>
