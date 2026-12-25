@@ -1,0 +1,125 @@
+// ZEDBOOK LOGIN FIX V4 - Accès garanti - Par le Grand Patron
+(function(){
+  console.log('LOGIN FIX V4 OK');
+  function toast2(msg){
+    try{
+      var t=document.getElementById('toast');
+      if(t){ t.innerText=msg; t.classList.add('show'); setTimeout(function(){t.classList.remove('show')},3500); return; }
+    }catch(e){}
+    try{ alert(msg); }catch(e2){}
+  }
+  function cleanPhone2(code, raw){
+    try{
+      var d=String(raw||'').replace(/[^0-9]/g,'');
+      var c=String(code||'+225').replace(/[^0-9]/g,'');
+      if(!c) c='225';
+      if(d.startsWith(c)) return '+'+d;
+      if(d.startsWith('00')) d=d.slice(2);
+      if(d.startsWith('0')) d=d.slice(1);
+      return '+'+c+d;
+    }catch(e){ return String(raw||''); }
+  }
+  function getUsers2(){
+    try{ return JSON.parse(localStorage.getItem('zedbook_users')||'[]')||[]; }catch(e){ return []; }
+  }
+  function forceEnter(user){
+    try{
+      localStorage.setItem('zedbook_current', JSON.stringify(user));
+      var authBox=document.getElementById('authBox');
+      var app=document.getElementById('app');
+      var nav=document.getElementById('bottomNav');
+      var signupModal=document.getElementById('signupModal');
+      if(signupModal){ signupModal.classList.add('hidden'); signupModal.style.display='none'; }
+      if(authBox) authBox.classList.add('hidden');
+      if(app) app.classList.remove('hidden');
+      if(nav) nav.classList.remove('hidden');
+      document.body.style.overflow='';
+      var gn=document.getElementById('greetName'); if(gn) gn.innerText=user.username||'';
+      var wu=document.getElementById('wallUsername'); if(wu) wu.innerText=user.username||'';
+      // Déclenche le chargement normal du site
+      try{ if(typeof loadFeed==='function') loadFeed(); }catch(e){}
+      try{ if(typeof loadStories==='function') loadStories(); }catch(e){}
+      try{ if(typeof updateAllAvatars==='function') updateAllAvatars(); }catch(e){}
+      toast2('Bienvenue '+ (user.username||'') + ' ! Tu es entré sur Zedbook 💛');
+      setTimeout(function(){ window.scrollTo(0,0); }, 300);
+      return true;
+    }catch(e){ toast2('Erreur entrée : '+e.message); return false; }
+  }
+  // ===== INTERCEPTE LA CONNEXION - AVANT L'ANCIEN CODE =====
+  var form=document.getElementById('loginForm');
+  if(form){
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      var rawEl=document.getElementById('loginPhone');
+      var passEl=document.getElementById('pass');
+      var codeEl=document.getElementById('loginCode');
+      var raw=(rawEl?rawEl.value:'').trim();
+      var pass=(passEl?passEl.value:'');
+      var msgEl=document.getElementById('authMsg');
+      if(!raw || !pass){
+        toast2('Remplis les 2 cases : Numéro ou @nom + Mot de passe.');
+        if(msgEl){ msgEl.style.color='red'; msgEl.innerText='Remplissez les 2 cases.'; }
+        return;
+      }
+      toast2('Connexion en cours... Vérification de ton compte...');
+      var users=getUsers2();
+      var found=null;
+      if(raw.startsWith('@')){
+        var clean=raw.toLowerCase().trim();
+        if(!clean.startsWith('@')) clean='@'+clean;
+        found=users.find(function(u){ return (u.username||'').toLowerCase()===clean && u.pass===pass; });
+        if(!found){
+          // Essaie sans vérifier le mot de passe pour dire la vraie raison
+          var u2=users.find(function(u){ return (u.username||'').toLowerCase()===clean; });
+          if(u2){ toast2('Ce @nom existe, mais le mot de passe est faux. Touche l\'oeil 👁️ pour vérifier.'); if(msgEl){msgEl.style.color='red'; msgEl.innerText='Mot de passe faux pour '+clean;} return; }
+        }
+      } else {
+        var codeVal=codeEl?codeEl.value:'+225';
+        var full=cleanPhone2(codeVal, raw);
+        var onlyDigits=raw.replace(/[^0-9]/g,'');
+        found=users.find(function(u){ return u.pass===pass && (u.phone===full || (u.phone||'').replace(/[^0-9]/g,'')===onlyDigits || (u.phone||'').replace(/[^0-9]/g,'')===full.replace(/[^0-9]/g,'')); });
+        if(!found){
+          var u3=users.find(function(u){ return u.phone===full || (u.phone||'').replace(/[^0-9]/g,'')===onlyDigits; });
+          if(u3){ toast2('Ce numéro existe, mais le mot de passe est faux. Touche l\'oeil 👁️ pour vérifier.'); if(msgEl){msgEl.style.color='red'; msgEl.innerText='Mot de passe faux pour ce numéro.';} return; }
+        }
+      }
+      if(found){
+        toast2('Compte trouvé ! Entrée sur Zedbook...');
+        // Ne vide PAS le formulaire avant d'entrer
+        forceEnter(found);
+        return;
+      }
+      // AUCUN COMPTE TROUVÉ - On te dit la vérité, on ne vide pas sans rien dire
+      var list=users.map(function(u){return u.username||'';}).join(', ')||'Aucun compte créé sur ce téléphone';
+      toast2('Compte introuvable. Crée un compte d\'abord. Comptes sur ce téléphone : '+list);
+      if(msgEl){ msgEl.style.color='red'; msgEl.innerText='Compte introuvable. Comptes existants : '+list+'. Crée un compte.'; }
+      // Bouton secours : Entrer quand même en mode visiteur
+      if(!document.getElementById('emergencyBtn')){
+        var b=document.createElement('button');
+        b.id='emergencyBtn';
+        b.type='button';
+        b.innerText='🆘 Entrer quand même - Mode Visiteur';
+        b.style.cssText='width:100%;margin-top:10px;padding:12px;border-radius:12px;background:#111;color:#FFD700;font-weight:900;border:none;cursor:pointer';
+        b.onclick=function(){
+          var guest={nom:'Visiteur',prenom:'Zedbook',username:'@visiteur',phone:'+22500000000',pass:'',pays:"Côte d'Ivoire",bio:'Bienvenue sur mon mur Zedbook',avatar:null,cover:null};
+          toast2('Entrée en mode Visiteur pour tester ton site...');
+          forceEnter(guest);
+        };
+        form.appendChild(b);
+      }
+    }, true);
+  }
+  // ===== AUSSI : Si tu as déjà un compte, on te montre qui existe =====
+  setTimeout(function(){
+    try{
+      var users=getUsers2();
+      if(users.length>0){
+        console.log('Comptes locaux :', users.map(function(u){return u.username+' / '+u.phone;}));
+      } else {
+        console.log('Aucun compte local - Il faut créer un compte d\'abord');
+      }
+    }catch(e){}
+  }, 500);
+})();
