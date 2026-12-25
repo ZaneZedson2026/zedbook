@@ -123,3 +123,20 @@
     }catch(e){}
   }, 500);
 })();
+  // FIX CREER UN COMPTE - V5
+  window.openSignup = function(){
+    try{
+      var m=document.getElementById('signupModal');
+      if(m){ m.classList.remove('hidden'); m.style.display=''; m.style.visibility='visible'; m.style.opacity='1'; }
+      var a=document.getElementById('authBox'); if(a) a.classList.add('hidden');
+      document.body.style.overflow='hidden';
+    }catch(e){}
+  };
+  window.goToLogin = function(){
+    try{
+      var m=document.getElementById('signupModal');
+      if(m){ m.classList.add('hidden'); m.style.display='none'; }
+      var a=document.getElementById('authBox'); if(a) a.classList.remove('hidden');
+      document.body.style.overflow='';
+    }catch(e){}
+  };
