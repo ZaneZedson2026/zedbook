@@ -140,3 +140,22 @@
       document.body.style.overflow='';
     }catch(e){}
   };
+  // FIX VUE LOGIN V6 - cacher header + bottomNav sur connexion
+  function fixAuthView(){
+    try{
+      var auth=document.getElementById('authBox');
+      var app=document.getElementById('app');
+      var nav=document.getElementById('bottomNav');
+      var isLogin = auth && !auth.classList.contains('hidden');
+      if(isLogin){
+        if(app) app.classList.add('hidden');
+        if(nav) nav.classList.add('hidden');
+        auth.style.zIndex='9999';
+        auth.style.position='relative';
+      }
+    }catch(e){}
+  }
+  // Lance à chaque clic + toutes les 500ms
+  document.addEventListener('click',function(){ setTimeout(fixAuthView,50); });
+  setInterval(fixAuthView,500);
+  fixAuthView();
