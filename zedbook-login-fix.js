@@ -286,3 +286,9 @@
   window.zedCompteCree = function(){
     zMsg('Compte créé avec succès. Veuillez vous connecter à la page de connexion pour accéder à votre compte.', '#15803d');
   };
+try{
+  var saved = localStorage.getItem('zedbook_current');
+  if(saved && !window.currentUser){
+    window.currentUser = JSON.parse(saved);
+  }
+}catch(e){}
