@@ -39,16 +39,6 @@
     '.zedBigBtn{background:#1877F2!important;color:#fff!important;border:none!important;border-radius:10px!important;padding:13px!important;font-size:16px!important;font-weight:800!important;width:calc(100% - 32px)!important;margin:16px!important;cursor:pointer!important}';
     document.head.appendChild(s);
   }
-  // YEUX
-  var passIds=['pass','sPass','sPass2','eOldPass','eNewPass','eNewPass2'];
-  function fixEyes(){
-    document.querySelectorAll('button').forEach(function(b){
-      if((b.innerText.indexOf('👁')>=0||b.innerText.indexOf('👀')>=0||b.innerText.indexOf('👁️')>=0) && !b.dataset.eyeFixed){
-        b.dataset.eyeFixed='1'; b.type='button';
-        b.onclick=function(e){ e.preventDefault(); e.stopPropagation(); var inp=b.parentElement?b.parentElement.querySelector('input[type="password"], input[type="text"]'):null; if(!inp){ for(var i=0;i<passIds.length;i++){ var c=document.getElementById(passIds[i]); if(c&&c.offsetParent!==null){ inp=c; break; } } } if(!inp) return; if(inp.type==='password'){ inp.type='text'; b.innerText='👁️'; } else { inp.type='password'; b.innerText='👁️'; } };
-      }
-    });
-  }
   // CREER COMPTE
   function fixCreate(){
     document.querySelectorAll('button').forEach(function(b){
