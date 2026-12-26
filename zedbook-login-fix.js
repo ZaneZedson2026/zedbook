@@ -208,3 +208,80 @@
   document.addEventListener('click', function(){ setTimeout(fixButtonsDirect,50); });
   setInterval(fixButtonsDirect,500);
   fixButtonsDirect();
+  // FIX V9 - MESSAGES AUTOMATIQUES
+  function zMsg(txt, color){
+    try{
+      var m = document.getElementById('authMsg');
+      if(m){ m.style.color = color||'#B8860B'; m.innerText = txt; }
+      var s = document.getElementById('signupMsg');
+      if(s && document.getElementById('signupModal') && !document.getElementById('signupModal').classList.contains('hidden')){
+        s.style.color = color||'#B8860B'; s.innerText = txt;
+      }
+      if(window.notify) window.notify(txt);
+      if(window.toast) window.toast(txt);
+    }catch(e){}
+  }
+
+  // 1. INSCRIPTION - champs vides
+  function fixSignupMessages(){
+    try{
+      var f = document.getElementById('signupForm');
+      if(!f || f.dataset.msgFixed) return; f.dataset.msgFixed='1';
+      f.addEventListener('submit', function(ev){
+        try{
+          var nom=document.getElementById('sNom'), prenom=document.getElementById('sPrenom'),
+              user=document.getElementById('sUsername'), dob=document.getElementById('sDOB'),
+              phone=document.getElementById('sPhone'), pass=document.getElementById('sPass'),
+              pass2=document.getElementById('sPass2');
+          if(!nom||!nom.value.trim()){ zMsg('Veuillez remplir ce champ : Nom. Impossible de laisser ce champ vide.', 'red'); return; }
+          if(!prenom||!prenom.value.trim()){ zMsg('Veuillez remplir ce champ : Prénoms. Impossible de laisser ce champ vide.', 'red'); return; }
+          if(!user||!user.value.trim()){ zMsg('Veuillez remplir ce champ : @Nom d\'utilisateur. Impossible de laisser ce champ vide.', 'red'); return; }
+          if(!dob||!dob.value){ zMsg('Veuillez remplir ce champ : Date de naissance. Impossible de laisser ce champ vide.', 'red'); return; }
+          if(!phone||!phone.value.trim()){ zMsg('Veuillez remplir ce champ : Numéro. Impossible de laisser ce champ vide.', 'red'); return; }
+          if(!pass||!pass.value){ zMsg('Veuillez remplir ce champ : Mot de passe. Impossible de laisser ce champ vide.', 'red'); return; }
+          if(pass2 && pass.value !== pass2.value){ zMsg('Code erroné : les mots de passe ne correspondent pas.', 'red'); return; }
+          // Numéro déjà utilisé - vérifié local
+          try{
+            var users = JSON.parse(localStorage.getItem('zed_users')||'[]');
+            var full = phone.value.trim();
+            var existe = users.find(function(u){ return u.phone && (u.phone===full || u.phone.endsWith(full) || full.endsWith(u.phone)); });
+            if(existe){ zMsg('Ce numéro existe déjà.', 'red'); return; }
+          }catch(e){}
+        }catch(e){}
+      }, true);
+    }catch(e){}
+  }
+
+  // 2. CONNEXION - messages
+  function fixLoginMessages(){
+    try{
+      var lf = document.getElementById('loginForm');
+      if(!lf || lf.dataset.msgFixed) return; lf.dataset.msgFixed='1';
+      lf.addEventListener('submit', function(){
+        try{
+          var phone=document.getElementById('loginPhone'), pass=document.getElementById('pass');
+          if(!phone||!phone.value.trim()){ zMsg('Veuillez remplir ce champ : Numéro ou @Nom. Impossible de laisser ce champ vide.', 'red'); return; }
+          if(!pass||!pass.value){ zMsg('Veuillez remplir ce champ : Mot de passe. Impossible de laisser ce champ vide.', 'red'); return; }
+          zMsg('Connexion en cours...', '#B8860B');
+          // Message de succès après connexion
+          setTimeout(function(){
+            try{
+              var app=document.getElementById('app');
+              if(app && !app.classList.contains('hidden')){ zMsg('Bravo ! Vous êtes bien connecté. Bienvenue sur Zedbook.', '#15803d'); }
+            }catch(e){}
+          }, 1200);
+        }catch(e){}
+      }, true);
+    }catch(e){}
+  }
+
+  // 3. COMPTE CRÉÉ - message de succès
+  var _oldOpenSignup = window.openSignup;
+  // On surveille : quand on revient à la connexion après inscription
+  setInterval(function(){ fixSignupMessages(); fixLoginMessages(); }, 500);
+  fixSignupMessages(); fixLoginMessages();
+
+  // Message compte créé - à appeler après inscription
+  window.zedCompteCree = function(){
+    zMsg('Compte créé avec succès. Veuillez vous connecter à la page de connexion pour accéder à votre compte.', '#15803d');
+  };
