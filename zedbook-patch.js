@@ -375,3 +375,27 @@ setTimeout(function(){
     }
   }catch(e){}
 }, 1000);
+setTimeout(function(){
+  // 1. BOUTON MENU = ouvre le tiroir direct
+  var menu = document.querySelector('button[onclick*="openSettings"]');
+  if(menu){
+    menu.onclick = null;
+    menu.addEventListener('click', function(){
+      var d = document.getElementById('settingsDrawer');
+      var o = document.getElementById('overlay');
+      if(d) d.classList.add('open');
+      if(o) o.classList.add('show');
+      alert('MENU OUVERT PAR PATCH');
+    });
+  }
+  // 2. BOUTON + = il clique sur Quoi de neuf qui marche
+  var plus = document.querySelector('button[onclick*="openComposer"]');
+  if(plus){
+    plus.onclick = null;
+    plus.addEventListener('click', function(){
+      var q = document.querySelector('[onclick*="openComposer"]');
+      if(q && q !== plus) q.click();
+      else alert('PLUS CLIQUE PAR PATCH');
+    });
+  }
+}, 1000);
