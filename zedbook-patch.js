@@ -335,8 +335,34 @@
     var txt=(el.innerText||'').toLowerCase(); var ph=(el.getAttribute&&el.getAttribute('placeholder'))||'';
     if(txt.indexOf('quoi de neuf')>=0||ph.toLowerCase().indexOf('quoi de neuf')>=0){ e.preventDefault(); e.stopPropagation(); openRealPublish(); }
   }, true);
+   // PARAMETRES + IA DANS PARAMETRES
+  function openAIBox(){ var box=document.getElementById('zedAIbox'); if(box){ box.style.display='block'; } }
+  function fixSettingsIA(){
+    var btn=document.getElementById('zedAIbtn'); if(btn) btn.style.display='none';
+    document.querySelectorAll('button,div,a').forEach(function(el){
+      var t=(el.innerText||'').trim().toLowerCase();
+      if((t.indexOf('param')>=0||t.indexOf('settings')>=0||t.indexOf('réglages')>=0||t.indexOf('reglages')>=0) && !el.dataset.iaFixed){
+        el.dataset.iaFixed='1';
+        el.addEventListener('click', function(){
+          setTimeout(function(){
+            if(!document.getElementById('zedAIinSettings')){
+              var b=document.createElement('button'); b.id='zedAIinSettings'; b.innerText='💛 IA Zedbook - Poser une question';
+              b.style.cssText='display:block;width:calc(100% - 32px);margin:16px;background:linear-gradient(135deg,#FFD700,#FF9D00);color:#111;font-weight:900;border:none;border-radius:10px;padding:13px;font-size:16px;cursor:pointer';
+              b.onclick=function(){ openAIBox(); };
+              var box=document.getElementById('zedAIbox'); if(box) document.body.appendChild(box);
+              var parent=document.querySelector('.zedModal.open')||document.body; parent.appendChild(b);
+            }
+          },500);
+        });
+      }
+      if((t==='ia zedbook'||t.indexOf('ia zedbook')>=0) && el.id!=='zedAIbtn' && !el.dataset.iaFixed2){
+        el.dataset.iaFixed2='1'; el.onclick=function(){ openAIBox(); };
+      }
+    });
+    var inp=document.getElementById('zedAIinput'); if(inp) inp.placeholder='Écris-moi dans ta langue...';
+  }
   // LANCEMENT
-  fixEyes(); fixCreate(); fillCountries(); fixPhoneCodes(); fixAvatars(); fixPosts(); fixVideos(); findPlusBtn();
-  setInterval(function(){ fixEyes(); fixCreate(); fillCountries(); fixPhoneCodes(); fixAvatars(); fixPosts(); fixVideos(); findPlusBtn(); }, 1500);
+  fixEyes(); fixCreate(); fillCountries(); fixPhoneCodes(); fixAvatars(); fixPosts(); fixVideos(); findPlusBtn(); fixSettingsIA();
+  setInterval(function(){ fixEyes(); fixCreate(); fillCountries(); fixPhoneCodes(); fixAvatars(); fixPosts(); fixVideos(); findPlusBtn(); fixSettingsIA(); }, 1500);
   toast2('Zedbook Total prêt 💛 Yeux + Connexion + Profil + Stories + Posts + + + Upload.');
 })();
