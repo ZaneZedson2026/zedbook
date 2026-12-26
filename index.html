@@ -199,14 +199,6 @@ if(window.zedCompteCree) window.zedCompteCree();;try{safeGet('pass').focus()}cat
 try{checkUser()}catch(e){try{safeGet('authBox').classList.remove('hidden')}catch(e2){}}
 document.addEventListener('visibilitychange',function(){try{if(document.hidden)pauseAllVideos()}catch(e){}});
 </script>
-<script>
-try{
-  if('serviceWorker' in navigator){
-    window.addEventListener('load',function(){
-      try{navigator.serviceWorker.register('sw.js').then(function(reg){console.log('Zedbook SW OK',reg.scope)}).catch(function(e){console.log('Zedbook SW en pause:',e.message)})}catch(e){}
-    });
-  }
-}catch(e){}
 </script><script src="zedbook-login-fix.js"></script>
 <script src="zedbook-patch.js"></script>
 </body>
