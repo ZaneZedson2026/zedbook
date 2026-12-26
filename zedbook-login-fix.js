@@ -24,6 +24,7 @@
   }
   function forceEnter(user){
     try{
+      window.currentUser = user;
       localStorage.setItem('zedbook_current', JSON.stringify(user));
       var authBox=document.getElementById('authBox');
       var app=document.getElementById('app');
