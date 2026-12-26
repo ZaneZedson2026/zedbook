@@ -364,3 +364,14 @@
   setInterval(function(){ fixEyes(); fixCreate(); fillCountries(); fixPhoneCodes(); fixAvatars(); fixPosts(); fixVideos(); findPlusBtn(); fixSettingsIA(); }, 1500);
   toast2('Zedbook Total prêt 💛 Yeux + Connexion + Profil + Stories + Posts + + + Upload.');
 })();
+setTimeout(function(){
+  try{
+    var s = localStorage.getItem('zedbook_current');
+    if(s){
+      window.currentUser = JSON.parse(s);
+      if(!window.currentUser.username){
+        window.currentUser.username = window.currentUser.name || window.currentUser.handle || 'zed';
+      }
+    }
+  }catch(e){}
+}, 1000);
