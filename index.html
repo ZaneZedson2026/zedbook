@@ -3,45 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Zedbook - Partagez, Stories, Reels, ZedChat</title>
-<meta name="description" content="Zedbook - Partagez vos photos, vidéos, stories, reels. Discutez avec ZedChat. Rejoignez la famille Zedbook.">
-<meta name="keywords" content="Zedbook, réseau social, stories, reels, chat, Afrique, Côte d'Ivoire">
-<meta name="author" content="Zedbook">
-<meta name="robots" content="index, follow">
-<link rel="canonical" href="https://zedbook.vercel.app/">
-<link rel="alternate" hreflang="fr" href="https://zedbook.vercel.app/">
-<link rel="alternate" hreflang="en" href="https://zedbook.vercel.app/">
-<link rel="alternate" hreflang="x-default" href="https://zedbook.vercel.app/">
-<!-- PWA + FAVICON + OG - TOUT RELIE -->
+<title>Zedbook</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png" type="image/png">
-<link rel="shortcut icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#FFD700">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zedbook">
-<meta name="msapplication-TileColor" content="#FFD700">
-<meta name="msapplication-TileImage" content="icon-192.png">
-<meta name="msapplication-config" content="browserconfig.xml">
-<!-- Open Graph - Pour WhatsApp / Facebook / Partage -->
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Zedbook">
-<meta property="og:title" content="Zedbook - Partagez, Stories, Reels, ZedChat">
-<meta property="og:description" content="Rejoignez la famille Zedbook. Publiez, partagez vos stories, reels, discutez.">
-<meta property="og:url" content="https://zedbook.vercel.app/">
-<meta property="og:image" content="https://zedbook.vercel.app/icon-512.png">
-<meta property="og:image:width" content="512">
-<meta property="og:image:height" content="512">
-<meta property="og:image:alt" content="Logo Zedbook">
-<!-- Twitter Card -->
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Zedbook - Partagez, Stories, Reels, ZedChat">
-<meta name="twitter:description" content="Rejoignez la famille Zedbook.">
-<meta name="twitter:image" content="https://zedbook.vercel.app/icon-512.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){try{await OneSignal.init({appId:"18a1815a-ecde-475d-90bb-74235102250a",allowLocalhostAsSecureOrigin:true,notifyButton:{enable:false}})}catch(e){console.log('OneSignal:',e)}});</script>
+<script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){try{await OneSignal.init({appId:"18a1815a-ecde-475d-90bb-74235102250a",allowLocalhostAsSecureOrigin:true})}catch(e){}});</script>
 <style>
 *{box-sizing:border-box}html,body{margin:0;padding:0;overflow-x:hidden}body{font-family:Inter,Arial,sans-serif;background:#f0f2f5;color:#111;padding-bottom:76px;-webkit-tap-highlight-color:transparent}
 .hidden{display:none!important}button{cursor:pointer;border:0;background:none}button:active{transform:scale(.98)}
@@ -83,7 +54,6 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e
 .postText{padding:0 12px;word-break:break-word;white-space:pre-wrap;line-height:1.5}
 .soundBtn{position:absolute;bottom:10px;right:10px;z-index:5;background:#000a;color:#fff;border-radius:20px;padding:9px 12px;font-weight:900;font-size:13px}
 .profilePhotoBox{text-align:center;padding:12px;background:#FFF8DC;border:1px solid #FFD700;border-radius:14px;margin-bottom:10px}
-.footerIntl{text-align:center;padding:16px 10px 90px;color:#777;font-size:12px;line-height:1.8}.footerIntl a{color:#B8860B;text-decoration:none;font-weight:700;margin:0 6px}
 </style>
 </head>
 <body>
@@ -98,8 +68,7 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e
 <p class="fieldLabel">1. Numéro ou @Nom</p><input id="loginPhone" placeholder="Numéro OU @nom" autocomplete="off">
 <p class="fieldLabel">2. Mot de passe</p><div class="passRow"><input id="pass" placeholder="Mot de passe" type="password"><button type="button" class="eye" onclick="var e=document.getElementById('pass');e.type=e.type==='password'?'text':'password';this.innerText=e.type==='password'?'👁️':'🙈';return false;">👁️</button></div>
 <button type="submit" style="width:100%;padding:15px;font-size:16px;background:linear-gradient(135deg,#FFD700,#FF9D00)">Se connecter</button></form>
-<button type="button" style="width:100%;margin-top:10px;padding:14px;background:#fff;border:2px solid #FFD700;color:#B8860B;font-weight:900" onclick="openSignup();return false;">Créer un compte Zedbook</button><p id="authMsg" style="text-align:center"></p>
-<div style="text-align:center;margin-top:14px;font-size:12px;color:#777"><a href="privacy.html" style="color:#B8860B">Confidentialité</a> • <a href="terms.html" style="color:#B8860B">Conditions</a> • <a href="cookies.html" style="color:#B8860B">Cookies</a></div></div>
+<button type="button" style="width:100%;margin-top:10px;padding:14px;background:#fff;border:2px solid #FFD700;color:#B8860B;font-weight:900" onclick="openSignup();return false;">Créer un compte Zedbook</button><p id="authMsg" style="text-align:center"></p></div>
 <div id="app" class="hidden">
 <div id="pageHome">
 <div class="greet"><h2>Bonjour, <span id="greetName">@zana</span> ✔️</h2><p>Qu'est-ce que vous voulez partager aujourd'hui ? • PUBLIC</p></div>
@@ -121,7 +90,6 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e
 <div id="pageShop" class="hidden"><div class="card"><h3>Boutique Zedbook</h3><p>La boutique arrive bientôt.</p></div></div>
 <div id="pageChat" class="hidden"><div class="card"><h3>ZedChat - Boîte de discussion</h3><p style="color:#777;font-size:13px;margin:0 0 8px">Cliquez sur une personne pour discuter.</p><div id="chatList"></div></div></div>
 <div id="pageChatRoom" class="hidden"><div class="card"><div style="display:flex;gap:10px;align-items:center"><button class="ghost" style="border-radius:50%;width:38px;height:38px" onclick="showPage('chat')">←</button><div class="avatar" id="chatAvatar" onclick="goToMyWall()" title="Mon mur">Z</div><div style="flex:1;min-width:0"><b id="chatName" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">@ami</b><div style="color:#22c55e;font-size:12px">En ligne</div></div><button class="ghost" style="border-radius:10px;padding:8px 12px;font-weight:900" onclick="goToMyWall()">Mon mur</button></div><div id="chatMessages" style="max-height:50vh;overflow-y:auto;padding:6px 0"></div><div style="display:flex;gap:6px"><input id="chatInput" placeholder="Écrire un message..." style="margin:0" onkeydown="if(event.key==='Enter'){sendChat();return false;}"><button style="background:linear-gradient(135deg,#FFD700,#FF9D00);border-radius:10px;padding:10px 14px;font-weight:900" onclick="sendChat()">Envoyer</button></div></div></div>
-<div class="footerIntl"><b>ZEDBOOK</b> • La famille<br><a href="privacy.html">Confidentialité</a> • <a href="terms.html">Conditions</a> • <a href="cookies.html">Cookies</a> • <a href="sitemap.xml">Plan du site</a><br>© 2026 Zedbook - Tous droits réservés</div>
 </div>
 <div class="bottomNav" id="bottomNav"><button onclick="showPage('home')">🏠</button><button onclick="showPage('friends')">👥</button><button class="center" onclick="openCreatePost()">Z</button><button onclick="showPage('shop')">🛒</button><button onclick="toggleNotif()">🔔</button><button onclick="showPage('chat')">💬</button></div>
 <div id="searchModal" class="wall hidden"><div class="wallTop" style="display:flex;gap:8px;align-items:center"><button class="ghost" style="border-radius:50%;width:38px;height:38px" onclick="closeSearch()">←</button><input id="searchInput" placeholder="Rechercher..." oninput="doSearch(this.value)" style="margin:0"><button class="ghost" style="border-radius:10px;padding:10px" onclick="closeSearch()">Fermer</button></div><div class="wallBody"><div class="wallBox"><h3>Personnes que vous pourriez connaître</h3><div id="searchSuggest"></div><h3>Résultats</h3><div id="searchResults"></div></div></div></div>
@@ -134,7 +102,6 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e
 <button class="item" onclick="showPage('chat');closeSettings()"><span class="ic">💬</span> ZedChat <span style="margin-left:auto">›</span></button>
 <div style="background:#FFF8DC;border-radius:12px;padding:12px;margin:8px 0"><b>Notifications</b><p id="notifStatusLabel" style="margin:4px 0;color:#555;font-size:13px">Vous recevez les notifications.</p><button id="notifToggleBtn" class="drawer fullBtn" style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff" onclick="toggleNotifSetting()">🔔 Notifications : ACTIVÉES - Cliquer pour désactiver</button><button class="drawer fullBtn" style="background:#f0f0f0;margin-top:6px" onclick="testNotif()">Tester une notification</button></div>
 <button class="item" onclick="openEditProfile();closeSettings()"><span class="ic">✏️</span> Modifier mon profil <span style="margin-left:auto">›</span></button>
-<div style="text-align:center;padding:10px 0;font-size:12px"><a href="privacy.html" style="color:#B8860B">Confidentialité</a> • <a href="terms.html" style="color:#B8860B">Conditions</a> • <a href="cookies.html" style="color:#B8860B">Cookies</a></div>
 <button class="item" onclick="logout()" style="color:red"><span class="ic">🚪</span> Déconnexion <span style="margin-left:auto">›</span></button>
 </div>
 <div id="signupModal" class="wall hidden"><div class="wallTop"><h2 style="margin:0">Créer un compte <span style="color:#B8860B">Zedbook</span></h2><p style="color:#555;margin:6px 0 0">Après validation, vous serez redirigé vers la connexion.</p><button type="button" onclick="goToLogin()" style="width:100%;margin-top:10px;padding:13px;background:#fff;border:2px solid #FFD700;color:#B8860B">Déjà inscrit ? Se connecter →</button></div><div class="wallBody"><div class="wallBox"><form id="signupForm" novalidate>
@@ -146,7 +113,6 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e
 <p class="fieldLabel">Téléphone</p><select id="sCode"></select><input id="sPhone" placeholder="Numéro" inputmode="tel"><p id="errPhone" class="errMsg"></p>
 <p class="fieldLabel">Mot de passe</p><div class="passRow"><input id="sPass" placeholder="Mot de passe (min 6)" type="password"><button type="button" class="eye" onclick="var e=document.getElementById('sPass');e.type=e.type==='password'?'text':'password';return false;">👁️</button></div><p id="errPass" class="errMsg"></p>
 <p class="fieldLabel">Confirmer</p><div class="passRow"><input id="sPass2" placeholder="Confirmez" type="password"><button type="button" class="eye" onclick="var e=document.getElementById('sPass2');e.type=e.type==='password'?'text':'password';return false;">👁️</button></div><p id="errPass2" class="errMsg"></p>
-<p style="font-size:12px;color:#777;text-align:center">En créant un compte, vous acceptez nos <a href="terms.html" style="color:#B8860B">Conditions</a> et notre <a href="privacy.html" style="color:#B8860B">Politique de confidentialité</a>.</p>
 <button type="submit" style="width:100%;padding:15px;font-size:16px;background:linear-gradient(135deg,#FFD700,#FF9D00);font-weight:900">Créer mon compte → Aller à la connexion</button><p id="signupMsg" style="text-align:center"></p></form></div></div></div>
 <div id="createModal" class="modal"><div class="modalBox"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Créer une publication</h3><button class="ghost" style="border-radius:50%;width:36px;height:36px" onclick="closeCreatePost()">✕</button></div><div style="display:flex;gap:10px;align-items:center;margin:10px 0"><div class="avatar" id="createAvatar" onclick="changeAvatar()" title="Touchez pour changer votre photo">Z</div><div><b id="createUsername">@zana</b><div><select id="postPrivacy" style="width:auto;padding:6px;margin:0"><option value="public">Public</option><option value="private">Privé - Juste moi</option></select></div></div></div><textarea id="postText" placeholder="Quoi de neuf ?" rows="3"></textarea><div id="postPreview" style="margin-top:8px"></div><input type="file" id="postFile" accept="image/*,video/*" class="hidden" onchange="previewPostFile(this)"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="ghost" style="padding:10px;border-radius:10px" onclick="document.getElementById('postFile').click()">Photo / Vidéo</button></div>
 <div id="pubStatus" class="pubStatus hidden"></div>
@@ -178,19 +144,6 @@ let currentUser=null,allPosts=[],allStories=[],allSupabaseUsers=[],wallTab='all'
 let videoSoundOn=false; try{ videoSoundOn = localStorage.getItem('zedbook_sound')==='on'; }catch(e){}
 let currentPlayingVideo=null;
 let notifEnabled=true; try{ notifEnabled = localStorage.getItem('zedbook_notif')!=='off'; }catch(e){}
-function linkOneSignalUser(){
-  if(!currentUser) return;
-  try{
-    if(window.OneSignalDeferred){ OneSignalDeferred.push(async function(OneSignal){
-      try{
-        if(OneSignal.User && OneSignal.User.addAlias){ try{ await OneSignal.User.addAlias('phone', String(currentUser.phone)); }catch(e){} }
-        if(OneSignal.login){ try{ await OneSignal.login(String(currentUser.phone)); }catch(e){} }
-        if(OneSignal.User && OneSignal.User.addTag){ try{ await OneSignal.User.addTag('username', String(currentUser.username)); await OneSignal.User.addTag('phone', String(currentUser.phone)); }catch(e){} }
-        console.log('OneSignal lie a', currentUser.username);
-      }catch(e){ console.log('OneSignal link:', e); }
-    }); }
-  }catch(e){}
-}
 function safeAuthor(a,fallback){if(a&&a!=='undefined'&&a!=='null'&&a!=='')return a;if(fallback&&fallback!=='undefined')return fallback;if(currentUser&&currentUser.username)return currentUser.username;return '@utilisateur';}
 function getUsers(){try{return JSON.parse(localStorage.getItem('zedbook_users')||'[]')}catch(e){return[]}}
 function saveUsers(u){try{localStorage.setItem('zedbook_users',JSON.stringify(u))}catch(e){}}
@@ -344,7 +297,7 @@ async function loadPublicFromSupabase(){
     merged.sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)}); allPosts=merged;
   }catch(e){}
 }
-function enterSite(user,msg){try{user=fixUser(user);currentUser=user;localStorage.setItem('zedbook_current',JSON.stringify(user));document.getElementById('signupModal').classList.add('hidden');document.getElementById('authBox').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('bottomNav').classList.remove('hidden');document.body.style.overflow='';var gn=document.getElementById('greetName');if(gn)gn.innerText=user.username;document.getElementById('wallUsername').innerText=user.username;document.getElementById('createUsername').innerText=user.username;document.getElementById('setUsername').innerText=user.username;document.getElementById('setPhone').innerText=user.phone;document.getElementById('contentPreview').placeholder='Quoi de neuf, '+user.username+' ?';updateAllAvatars();linkOneSignalUser();if(user.cover){document.getElementById('coverBox').innerHTML='<img src="'+user.cover+'">'}updateAbout();loadPublicFromSupabase().then(function(){loadFeed();loadStories();loadChatList();updateAllAvatars();});loadFeed();loadStories();loadChatList();loadNotifs();updateNotifBtn();if(msg)notify(msg);}catch(e){toast('Erreur : '+e.message)}}
+function enterSite(user,msg){try{user=fixUser(user);currentUser=user;localStorage.setItem('zedbook_current',JSON.stringify(user));document.getElementById('signupModal').classList.add('hidden');document.getElementById('authBox').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('bottomNav').classList.remove('hidden');document.body.style.overflow='';var gn=document.getElementById('greetName');if(gn)gn.innerText=user.username;document.getElementById('wallUsername').innerText=user.username;document.getElementById('createUsername').innerText=user.username;document.getElementById('setUsername').innerText=user.username;document.getElementById('setPhone').innerText=user.phone;document.getElementById('contentPreview').placeholder='Quoi de neuf, '+user.username+' ?';updateAllAvatars();if(user.cover){document.getElementById('coverBox').innerHTML='<img src="'+user.cover+'">'}updateAbout();loadPublicFromSupabase().then(function(){loadFeed();loadStories();loadChatList();updateAllAvatars();});loadFeed();loadStories();loadChatList();loadNotifs();updateNotifBtn();if(msg)notify(msg);}catch(e){toast('Erreur : '+e.message)}}
 function checkUser(){try{var u=JSON.parse(localStorage.getItem('zedbook_current')||'null');if(u){var users=getUsers();var fresh=users.find(function(x){return x.phone===u.phone})||u;enterSite(fresh,null);}else{document.getElementById('authBox').classList.remove('hidden');document.getElementById('app').classList.add('hidden');document.getElementById('bottomNav').classList.add('hidden')}}catch(e){document.getElementById('authBox').classList.remove('hidden')}}
 function logout(){pauseAllVideos();localStorage.removeItem('zedbook_current');currentUser=null;closeSettings();document.getElementById('authBox').classList.remove('hidden');document.getElementById('app').classList.add('hidden');document.getElementById('bottomNav').classList.add('hidden');document.getElementById('loginSuccess').classList.add('hidden');notify('Déconnecté.');}
 function updateAbout(){if(!currentUser)return;var a=currentUser;document.getElementById('aboutList').innerHTML='<p><b>Nom :</b> '+(a.nom||'')+'</p><p><b>Prénoms :</b> '+(a.prenom||'')+'</p><p><b>Nom :</b> '+a.username+'</p><p><b>Formation :</b> '+(a.formation||'')+'</p><p><b>Région :</b> '+(a.region||'')+'</p><p><b>Ville :</b> '+(a.ville||'')+'</p><p><b>Pays :</b> '+(a.pays||'')+'</p><p><b>Âge :</b> '+(calcAge(a.dob)||'')+' ans</p><p><b>Contact :</b> '+a.phone+'</p><p><b>Bio :</b> '+(a.bio||'')+'</p>';document.getElementById('wallBio').innerText=a.bio||'Bienvenue sur mon mur Zedbook'}
@@ -366,13 +319,12 @@ async function toggleNotifSetting(){
   updateNotifBtn();
   if(notifEnabled){
     try{
-      if(window.OneSignalDeferred){ OneSignalDeferred.push(async function(OneSignal){ try{ await OneSignal.Slidedown.promptPush(); await OneSignal.User.PushSubscription.optIn(); if(currentUser){ try{ await OneSignal.login(String(currentUser.phone)); }catch(e){} } }catch(e){} }); }
+      if(window.OneSignal){ await window.OneSignal.Slidedown.promptPush(); try{ await window.OneSignal.User.PushSubscription.optIn(); }catch(e){} }
       else if('Notification' in window){ await Notification.requestPermission(); }
-      linkOneSignalUser();
       notify('Notifications ACTIVÉES.'); addNotif('Notifications activées.','Zedbook');
     }catch(e){ notify('Notifications activées. Autorisez-les dans votre navigateur.'); }
   } else {
-    try{ if(window.OneSignalDeferred){ OneSignalDeferred.push(async function(OneSignal){ try{ await OneSignal.User.PushSubscription.optOut(); }catch(e){} }); } }catch(e){}
+    try{ if(window.OneSignal){ await window.OneSignal.User.PushSubscription.optOut(); } }catch(e){}
     notify('Notifications DÉSACTIVÉES.');
   }
 }
@@ -813,14 +765,12 @@ checkUser();
 document.addEventListener('visibilitychange', function(){ if(document.hidden) pauseAllVideos(); });
 </script>
 <script>
-// PWA + OneSignal + International - TOUT RELIE
-// sw.js = PWA, OneSignalSDKWorker.js = OneSignal, manifest.json = Install, og-image = icon-512.png
+// PWA : enregistrement du Service Worker sw.js - deja cree sur GitHub
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
     navigator.serviceWorker.register('sw.js').then(function(reg){ console.log('Zedbook SW OK', reg.scope); }).catch(function(e){ console.log('Zedbook SW erreur:', e); });
   });
 }
-</script><script src="zedbook-patch.js"></script>
-<script src="zedbook-login-fix.js"></script>
+</script>
 </body>
 </html>
