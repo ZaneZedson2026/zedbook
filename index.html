@@ -787,6 +787,7 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').then(function(reg){ console.log('Zedbook SW OK', reg.scope); }).catch(function(e){ console.log('Zedbook SW erreur:', e); });
   });
 }
-</script>
+</script><script src="zedbook-login-fix.js"></script>
+<script src="zedbook-patch.js"></script>
 </body>
 </html>
