@@ -328,14 +328,12 @@
     m.querySelector('[data-pick-mood]').onclick=function(){ var h=prompt('Humeur ?','🙏 Béni'); if(h){ var t2=m.querySelector('#zedRealText'); t2.value=t2.value+' '+h; } };
     m.querySelector('[data-pick-place]').onclick=function(){ var p=prompt('Tu es où ?','Abidjan'); if(p){ var t3=m.querySelector('#zedRealText'); t3.value=t3.value+' 📍 '+p; } };
   }
-  document.addEventListener('click', function(e){
+    document.addEventListener('click', function(e){
     var t=e.target; if(!t||!t.closest) return;
     if(t.closest('#zedRealPub')) return;
-    var el=t.closest('button, div, textarea'); if(!el) return;
-    var txt=(el.innerText||'').toLowerCase(); var ph=(el.getAttribute&&el.getAttribute('placeholder'))||'';
-    if(txt.indexOf('quoi de neuf')>=0||ph.toLowerCase().indexOf('quoi de neuf')>=0){ e.preventDefault(); e.stopPropagation(); openRealPublish(); }
+    if(t.tagName==='TEXTAREA' || (t.tagName==='INPUT' && (t.placeholder||'').toLowerCase().indexOf('quoi de neuf')>=0)){ e.preventDefault(); e.stopPropagation(); openRealPublish(); }
   }, true);
-   // PARAMETRES + IA DANS PARAMETRES
+  // PARAMETRES + IA DANS PARAMETRES
   function openAIBox(){ var box=document.getElementById('zedAIbox'); if(box){ box.style.display='block'; } }
   function fixSettingsIA(){
     var btn=document.getElementById('zedAIbtn'); if(btn) btn.style.display='none';
