@@ -43,9 +43,9 @@
   var passIds=['pass','sPass','sPass2','eOldPass','eNewPass','eNewPass2'];
   function fixEyes(){
     document.querySelectorAll('button').forEach(function(b){
-      if((b.innerText.indexOf('👁')>=0||b.innerText.indexOf('👀')>=0||b.innerText.indexOf('🙈')>=0) && !b.dataset.eyeFixed){
+      if((b.innerText.indexOf('👁')>=0||b.innerText.indexOf('👀')>=0||b.innerText.indexOf('👁️')>=0) && !b.dataset.eyeFixed){
         b.dataset.eyeFixed='1'; b.type='button';
-        b.onclick=function(e){ e.preventDefault(); e.stopPropagation(); var inp=b.parentElement?b.parentElement.querySelector('input[type="password"], input[type="text"]'):null; if(!inp){ for(var i=0;i<passIds.length;i++){ var c=document.getElementById(passIds[i]); if(c&&c.offsetParent!==null){ inp=c; break; } } } if(!inp) return; if(inp.type==='password'){ inp.type='text'; b.innerText='🙈'; } else { inp.type='password'; b.innerText='👁️'; } };
+        b.onclick=function(e){ e.preventDefault(); e.stopPropagation(); var inp=b.parentElement?b.parentElement.querySelector('input[type="password"], input[type="text"]'):null; if(!inp){ for(var i=0;i<passIds.length;i++){ var c=document.getElementById(passIds[i]); if(c&&c.offsetParent!==null){ inp=c; break; } } } if(!inp) return; if(inp.type==='password'){ inp.type='text'; b.innerText='👁️'; } else { inp.type='password'; b.innerText='👁️'; } };
       }
     });
   }
