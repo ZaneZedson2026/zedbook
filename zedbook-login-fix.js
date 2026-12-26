@@ -174,3 +174,37 @@
   document.addEventListener('click',function(){ setTimeout(fixHeaderLogin,50); });
   setInterval(fixHeaderLogin,500);
   fixHeaderLogin();
+  // FIX V8 - brancher Oeil + Creer un compte SANS safeCall
+  function fixButtonsDirect(){
+    try{
+      // Oeil login - id pass
+      var eyeBtns = document.querySelectorAll('.eye');
+      eyeBtns.forEach(function(b){
+        if(b.dataset.fixed) return; b.dataset.fixed='1';
+        b.addEventListener('click', function(ev){
+          try{ ev.preventDefault(); ev.stopPropagation();
+            var inp = b.parentElement ? b.parentElement.querySelector('input') : null;
+            if(!inp) inp = document.getElementById('pass');
+            if(inp) inp.type = inp.type==='password' ? 'text' : 'password';
+          }catch(e){}
+        });
+      });
+      // Bouton Creer un compte Zedbook sur la page login
+      var allBtns = document.querySelectorAll('button');
+      allBtns.forEach(function(btn){
+        if(btn.dataset.fixed2) return;
+        var txt = (btn.innerText||'').trim();
+        if(txt.indexOf('Créer un compte Zedbook')!==-1){
+          btn.dataset.fixed2='1';
+          btn.addEventListener('click', function(ev){
+            try{ ev.preventDefault(); ev.stopPropagation();
+              if(window.openSignup) window.openSignup();
+            }catch(e){}
+          });
+        }
+      });
+    }catch(e){}
+  }
+  document.addEventListener('click', function(){ setTimeout(fixButtonsDirect,50); });
+  setInterval(fixButtonsDirect,500);
+  fixButtonsDirect();
