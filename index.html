@@ -40,11 +40,9 @@ main{max-width:600px;margin:0 auto;padding:10px}
 </head>
 <body>
 <div id="toast"></div>
-
 <div id="authBox"><div class="authCard"><div class="logo">Z<span>edbook</span></div><p class="slogan">Connecte-toi avec le monde.</p>
 <form id="loginForm"><input id="loginPhone" placeholder="@nom ou numéro"><input id="pass" type="password" placeholder="Mot de passe"><button type="submit">Se connecter</button><p id="authMsg"></p></form>
 <button class="linkBtn" onclick="openSignup()">Créer un compte</button></div></div>
-
 <div id="app" class="hidden">
 <header><b style="font-size:26px;color:#FF9D00">Zedbook</b><div class="headerBtns"><button onclick="toast('Recherche bientôt')">🔍</button><div id="headerAvatar" class="avatar">Z</div></div></header>
 <main>
@@ -58,13 +56,9 @@ main{max-width:600px;margin:0 auto;padding:10px}
 </main>
 <nav id="bottomNav"><button onclick="showPage('home')">🏠</button><button onclick="showPage('friends')">👥</button><button onclick="openCreatePost()">➕</button><button onclick="showPage('chat')">💬</button><button onclick="logout()">🚪</button></nav>
 </div>
-
 <div id="createModal" class="modal hidden"><div class="modalBox"><h3>Créer une publication</h3><textarea id="postText" placeholder="Quoi de neuf ?"></textarea><div id="postPreview"></div><input type="file" id="postFile" accept="image/*,video/*" class="hidden"><button onclick="document.getElementById('postFile').click()">Photo / Vidéo</button><button id="btnPublish" onclick="doPublish()">Publier</button><button onclick="closeCreate()" style="width:100%;margin-top:8px">Annuler</button></div></div>
-
 <div id="signupModal" class="modal hidden"><div class="modalBox"><h3>Créer un compte</h3><form id="signupForm"><input id="sNom" placeholder="Nom"><input id="sPrenom" placeholder="Prénoms"><input id="sUsername" placeholder="@Nom"><input id="sDOB" type="date"><input id="sPhone" placeholder="Numéro WhatsApp"><input id="sPass" type="password" placeholder="Mot de passe (min 6)"><input id="sPass2" type="password" placeholder="Confirmer"><button type="submit">Créer mon compte</button><p id="signupMsg" style="text-align:center;margin-top:10px"></p></form><button onclick="closeSignup()" style="width:100%;margin-top:8px">Annuler</button></div></div>
-
 <input type="file" id="storyInput" accept="image/*,video/*" class="hidden">
-
 <script>
 // ===== CONFIG =====
 var SUPABASE_URL="https://cifypzoizqqzediyaduy.supabase.co";
@@ -81,7 +75,6 @@ function avatarHtml(u){if(u&&u.avatar)return '<img src="'+u.avatar+'">';var n=(u
 function getUsers(){return JSON.parse(localStorage.getItem('zedbook_users')||'[]')}
 function getChats(){return JSON.parse(localStorage.getItem('zedbook_chats')||'{}')}
 function saveChats(c){localStorage.setItem('zedbook_chats',JSON.stringify(c))}
-
 // ===== PAGES =====
 function showPage(p){
   ['Home','Friends','Chat'].forEach(function(x){var e=safeGet('page'+x);if(e)e.classList.add('hidden')});
@@ -90,7 +83,6 @@ function showPage(p){
   if(p==='chat'){loadChatPage();}
   window.scrollTo(0,0);
 }
-
 // ===== FEED =====
 async function loadFeed(reset){
   if(reset){currentPage=0;allPosts=[]}
@@ -121,7 +113,6 @@ async function doPublish(){
   _postData=null;_postType=null;safeGet('postText').value='';safeGet('postPreview').innerHTML='';closeCreate();loadFeed(true);toast('Publication publiée.');btn.innerText='Publier';
 }
 safeGet('postFile').addEventListener('change',function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){_postData=r.result;_postType=f.type.startsWith('video')?'video':'image';safeGet('postPreview').innerHTML=_postType==='video'?'<video src="'+r.result+'" controls style="width:100%"></video>':'<img src="'+r.result+'" style="width:100%">'};r.readAsDataURL(f)});
-
 // ===== STORIES 24H =====
 function renderStories(){
   var row=safeGet('storiesRow');if(!row)return;
@@ -148,7 +139,6 @@ safeGet('storyInput').addEventListener('change',function(){
   r.onload=function(){var s={id:Date.now(),author:currentUser.username,media_url:r.result,media_type:f.type.startsWith('video')?'video':'image',created_at:new Date().toISOString()};allStories.unshift(s);localStorage.setItem('zedbook_stories',JSON.stringify(allStories));renderStories();toast('Story publiée. Visible 24h.')};
   r.readAsDataURL(f);
 });
-
 // ===== AMIS =====
 function loadFriendsPage(){
   var el=safeGet('pageFriends');if(!el)return;
@@ -156,7 +146,6 @@ function loadFriendsPage(){
   el.innerHTML='<div style="padding:10px"><h3>Amis & Suggestions</h3>'+(users.length?users.map(function(u){return '<div class="card" style="display:flex;gap:10px;align-items:center"><div class="avatar">'+avatarHtml(u)+'</div><div style="flex:1"><b>'+u.username+'</b><div style="color:#777;font-size:12px">'+(u.nom||'')+' '+(u.prenom||'')+'</div></div><button onclick="openChatByPhone(\''+u.phone+'\')">Message</button></div>'}).join(''):'<div class="card"><p>Aucun ami. Invite tes amis à créer un compte.</p></div>')+'</div>';
   el.classList.remove('hidden');
 }
-
 // ===== CHAT =====
 function loadChatPage(){
   var el=safeGet('pageChat');if(!el)return;
@@ -181,7 +170,6 @@ function sendChatMsg(){
   var inp=safeGet('chatInp');if(!inp)return;var t=inp.value.trim();if(!t||!currentChatUser)return;
   var key=[currentUser.phone,currentChatUser.phone].sort().join('_');var chats=getChats();chats[key]=chats[key]||[];chats[key].push({from:currentUser.phone,text:t,time:new Date().toISOString()});saveChats(chats);inp.value='';renderChatMsgs();
 }
-
 // ===== AUTH =====
 function enterSite(user,msg){
   currentUser=user;localStorage.setItem('zed_user',JSON.stringify(user));
@@ -218,9 +206,7 @@ safeGet('signupForm').addEventListener('submit',async function(e){
   closeSignup();safeGet('loginPhone').value=username;safeGet('authMsg').innerText='Compte créé. Connecte-toi.';toast('Compte créé. Connecte-toi !');
 });
 try{var saved=localStorage.getItem('zed_user');if(saved){var u=JSON.parse(saved);if(u&&u.phone)enterSite(u)}}catch(e){}
-
 // ===== V15 - VRAIE RECHERCHE + VRAI ECRITURE =====
-
 // 1. Crée la fenêtre de recherche
 if(!document.getElementById('searchBox')){
   var sb = document.createElement('div');
@@ -252,7 +238,6 @@ try{
   var hBtns = document.querySelectorAll('header button');
   if(hBtns[0]) hBtns[0].onclick = openSearchBox;
 }catch(e){}
-
 // 2. VRAIS COMMENTAIRES qui s'enregistrent
 window.commentPost = function(id){
   var t = prompt('Ton commentaire :');
@@ -269,7 +254,6 @@ window.commentPost = function(id){
   toast('Commentaire publié.');
 };
 console.log('V15 Recherche + Ecriture OK');
-
 // ===== V16 - TOUT PUBLIC =====
 async function syncPostToCloud(p){
   try{
@@ -307,7 +291,7 @@ if(_oldPublish){
 setTimeout(loadCloudPosts, 800);
 setInterval(loadCloudPosts, 15000);
 console.log('V16 TOUT PUBLIC OK');
-// ===== V15B - RECHERCHE DANS SUPABASE AUSSI =====
+  // ===== V15B - RECHERCHE DANS SUPABASE AUSSI =====
 window.doRealSearch = async function(q){
   q = String(q||'').toLowerCase().trim().replace('@','');
   var res = document.getElementById('searchRes');
