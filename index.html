@@ -359,43 +359,34 @@ window.loadChatPage = async function(){
   el.classList.remove('hidden');
 };
 console.log('V17 Amis+Chat+Recherche OK');
-// ===== V18C CORRIGE - SYNC USERS =====
+// ===== V18C FINAL - COLONNES REELLES =====
 async function syncUserToSupabase(user){
   if(!user || !user.username) return;
   try{
-    if(!window.supabaseClient) return;
-    const payload = {
-      username: String(user.username).toLowerCase().replace('@',''),
-      display_name: user.displayName || user.name || user.username,
-      avatar: user.avatar || user.photo || '',
-      bio: user.bio || '',
-      is_admin: !!user.is_admin,
-      last_seen: new Date().toISOString()
-    };
-    // On n'envoie PAS id, Supabase génère le uuid tout seul
-    // On fait upsert sur username
-    const { error } = await window.supabaseClient
-      .from('users')
-      .upsert(payload, { onConflict: 'username' });
-    if(error) console.log('SYNC USER ERROR:', error.message);
-    else console.log('SYNC USER OK:', payload.username);
-  }catch(e){ console.log('SYNC USER EXCEPTION:', e.message); }
+    const sb = window.supabaseClient;
+    if(!sb) return;
+    const { error } = await sb.from('users').upsert({
+      username: user.username,
+      nom: user.nom || user.lastName || '',
+      prenom: user.prenom || user.firstName || user.name || user.username,
+      avatar_url: user.avatar || user.photo || user.avatar_url || ''
+    }, { onConflict: 'username' });
+    if(error) console.log('SYNC ERROR:', error.message);
+    else console.log('SYNC OK:', user.username);
+  }catch(e){ console.log('SYNC EX:', e.message); }
 }
 
 async function loadUsersFromSupabase(){
   try{
-    if(!window.supabaseClient) return [];
-    const { data, error } = await window.supabaseClient
-      .from('users')
-      .select('*');
-    if(error){ console.log('LOAD USERS ERROR:', error.message); return []; }
-    console.log('LOAD USERS OK total:', data ? data.length : 0);
-    return (data || []).map(u => ({
+    const sb = window.supabaseClient;
+    if(!sb) return [];
+    const { data, error } = await sb.from('users').select('username, nom, prenom, avatar_url');
+    if(error){ console.log('LOAD ERROR:', error.message); return []; }
+    return (data||[]).map(u => ({
       username: u.username,
-      displayName: u.display_name || u.username,
-      avatar: u.avatar || '',
-      bio: u.bio || '',
-      is_admin: !!u.is_admin
+      name: ((u.prenom||'') + ' ' + (u.nom||'')).trim() || u.username,
+      avatar: u.avatar_url || '',
+      photo: u.avatar_url || ''
     }));
   }catch(e){ return []; }
 }
