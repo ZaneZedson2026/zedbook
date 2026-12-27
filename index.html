@@ -218,7 +218,7 @@ safeGet('signupForm').addEventListener('submit',async function(e){
   closeSignup();safeGet('loginPhone').value=username;safeGet('authMsg').innerText='Compte créé. Connecte-toi.';toast('Compte créé. Connecte-toi !');
 });
 try{var saved=localStorage.getItem('zed_user');if(saved){var u=JSON.parse(saved);if(u&&u.phone)enterSite(u)}}catch(e){}
-<script>
+
 // ===== V15 - VRAIE RECHERCHE + VRAI ECRITURE =====
 
 // 1. Crée la fenêtre de recherche
