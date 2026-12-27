@@ -316,6 +316,49 @@ window.doRealSearch = async function(q){
   res.innerHTML = html || '<p>Aucun résultat pour "'+q+'"</p>';
 };
 console.log('V15B Recherche Supabase OK');
+// ===== V17 - AMIS + CHAT + RECHERCHE DEPUIS SUPABASE =====
+async function getAllUsersCloud(){
+  var users = [];
+  try{ users = getUsers(); }catch(e){}
+  try{
+    if(window.supabaseClient){
+      var r = await supabaseClient.from('users').select('*');
+      if(r.data) r.data.forEach(function(u){
+        if(!users.find(function(x){ return (x.username||'').toLowerCase()===(u.username||'').toLowerCase(); })) users.push(u);
+      });
+    }
+  }catch(e){}
+  return users;
+}
+window.doRealSearch = async function(q){
+  q = String(q||'').toLowerCase().trim().replace('@','');
+  var res = document.getElementById('searchRes');
+  if(!q){ res.innerHTML='<p>Tape un nom</p>'; return; }
+  var users = await getAllUsersCloud();
+  var me = ''; try{ me = (currentUser.username||'').toLowerCase(); }catch(e){}
+  var html = '';
+  users.filter(function(u){ return (u.username||'').toLowerCase().includes(q) && (u.username||'').toLowerCase()!==me; }).forEach(function(u){
+    html += '<div class="card" style="display:flex;gap:10px;align-items:center"><div class="avatar">'+avatarHtml(u)+'</div><div style="flex:1"><b>@'+u.username+'</b></div><button onclick="openChatByPhone(\''+u.phone+'\')">Message</button></div>';
+  });
+  res.innerHTML = html || '<p>Aucun résultat pour "'+q+'" - total: '+users.length+'</p>';
+};
+window.loadFriendsPage = async function(){
+  var el = safeGet('pageFriends'); if(!el) return;
+  var users = await getAllUsersCloud();
+  var me = ''; try{ me = (currentUser.username||'').toLowerCase(); }catch(e){}
+  var others = users.filter(function(u){ return (u.username||'').toLowerCase()!==me; });
+  el.innerHTML = '<div style="padding:14px"><h3>Amis ('+others.length+')</h3>' + (others.map(function(u){ return '<div class="card" style="display:flex;gap:10px;align-items:center"><div class="avatar">'+avatarHtml(u)+'</div><div style="flex:1"><b>@'+u.username+'</b></div><button onclick="openChatByPhone(\''+u.phone+'\')">Message</button></div>'; }).join('') || '<p>Aucun ami pour le moment</p>') + '</div>';
+  el.classList.remove('hidden');
+};
+window.loadChatPage = async function(){
+  var el = safeGet('pageChat'); if(!el) return;
+  var users = await getAllUsersCloud();
+  var me = ''; try{ me = (currentUser.username||'').toLowerCase(); }catch(e){}
+  var others = users.filter(function(u){ return (u.username||'').toLowerCase()!==me; });
+  el.innerHTML = '<div style="padding:14px"><h3>Messages ('+others.length+')</h3>' + (others.map(function(u){ return '<div class="card" style="display:flex;gap:10px;align-items:center"><div class="avatar">'+avatarHtml(u)+'</div><div style="flex:1"><b>@'+u.username+'</b></div><button onclick="openChatByPhone(\''+u.phone+'\')">Discuter</button></div>'; }).join('') || '<p>Aucune discussion</p>') + '</div>';
+  el.classList.remove('hidden');
+};
+console.log('V17 Amis+Chat+Recherche OK');
 </script>
 </body>
 </html>
