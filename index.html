@@ -150,7 +150,7 @@ function loadFriendsPage(){
 function loadChatPage(){
   var el=safeGet('pageChat');if(!el)return;
   var users=getUsers().filter(function(u){return !currentUser||u.phone!==currentUser.phone});
-  el.innerHTML='<div style="padding:10px"><h3>Messages</h3>'+(users.length?users.map(function(u){return '<div class="card" style="display:flex;gap:10px;align-items:center;cursor:pointer" onclick="openChatByPhone(\''+u.phone+'\')"><div class="avatar">'+avatarHtml(u)+'</div><div style="flex:1"><b>'+u.username+'</b><div style="color:#777;font-size:13px">Touchez pour discuter</div></div><span>›</span></div>'}).join(''):'<div class="card"><p>Aucune discussion. Crée un 2ème compte pour tester.</p></div>')+'</div>';
+  el.innerHTML='<div style="padding:10px"><h3>Messages</h3>'+(users.length?users.map(function(u){return '<div class="card" style="display:flex;gap:10px;align-items:center;cursor:pointer" onclick="openChatByPhone(\''+u.phone+'\')"><div class="avatar">'+avatarHtml(u)+'</div><div style="flex:1"><b>'+u.username+'</b><div style="color:#777;font-size:13px">Touchez pour discuter</div></div><span>›</span></div>'}).join(''):'<div class="card"><p>Aucun utilisateur trouvé. Invite tes amis à rejoindre la communauté.</p></div>')+'</div>';
   el.classList.remove('hidden');
 }
 function openChatByPhone(phone){
