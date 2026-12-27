@@ -390,6 +390,26 @@ async function loadUsersFromSupabase(){
     }));
   }catch(e){ return []; }
 }
+// ===== V18D AUTO-SYNC - se lance tout seul =====
+setTimeout(async () => {
+  try{
+    let saved = null;
+    const keys = ['currentUser','user','zan_current_user','current_user','loggedUser'];
+    for(const k of keys){
+      try{ const v = JSON.parse(localStorage.getItem(k)||'null'); if(v && v.username){ saved = v; break; } }catch(e){}
+    }
+    if(!saved){
+      // cherche dans la liste des users locaux
+      try{ const all = JSON.parse(localStorage.getItem('users')||localStorage.getItem('zan_users')||'[]'); if(all.length) saved = all[0]; }catch(e){}
+    }
+    if(saved){
+      console.log('AUTO-SYNC:', saved.username);
+      await syncUserToSupabase(saved);
+    } else {
+      console.log('AUTO-SYNC: aucun user local trouvé');
+    }
+  }catch(e){ console.log('AUTO-SYNC EX:', e.message); }
+}, 3000);
 </script>
 </body>
 </html>
