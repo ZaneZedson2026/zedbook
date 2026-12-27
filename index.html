@@ -359,6 +359,17 @@ window.loadChatPage = async function(){
   el.classList.remove('hidden');
 };
 console.log('V17 Amis+Chat+Recherche OK');
+// ===== V18 - ENVOYER MON COMPTE DANS SUPABASE A CHAQUE CONNEXION =====
+async function syncMeToCloud(){
+  try{
+    if(!window.supabaseClient || !window.currentUser) return;
+    var u = currentUser;
+    var r = await supabaseClient.from('users').upsert([{ username: u.username, nom: u.nom||u.username, phone: u.phone, password: u.password, avatar: u.avatar||'' }], {onConflict:'username'});
+    console.log('syncMe', r.error||'OK');
+  }catch(e){ console.log('syncMe err', e); }
+}
+setTimeout(syncMeToCloud, 1500);
+var _oldShow = window.showPage;
 </script>
 </body>
 </html>
