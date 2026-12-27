@@ -429,7 +429,7 @@ window.doRealSearch = async function(q){
   var found = users.filter(function(u){
     var un = (u.username||'').toLowerCase();
     var nm = (u.name||'').toLowerCase();
-    return (un.includes(q) || nm.includes(q)) && un !== me;
+    return (un.includes(q) || nm.includes(q));
   });
   if(!found.length){
     if(res) res.innerHTML = '<p>Aucun résultat pour "'+q+'".<br>Invite tes amis à rejoindre la communauté.</p>';
