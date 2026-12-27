@@ -359,21 +359,46 @@ window.loadChatPage = async function(){
   el.classList.remove('hidden');
 };
 console.log('V17 Amis+Chat+Recherche OK');
-// ===== V18C - SYNC TOUTES LES 10 SECONDES =====
-async function syncMeToCloud3(){
+// ===== V18C CORRIGE - SYNC USERS =====
+async function syncUserToSupabase(user){
+  if(!user || !user.username) return;
   try{
-    if(!window.supabaseClient || !window.currentUser || !currentUser.username) return;
-    var u = currentUser;
-    var payload = { username: u.username, phone: u.phone||'' };
-    if(u.nom) payload.nom = u.nom;
-    var r1 = await supabaseClient.from('users').select('id').eq('username', u.username).maybeSingle();
-    if(r1.data){ await supabaseClient.from('users').update(payload).eq('username', u.username); }
-    else { var r2 = await supabaseClient.from('users').insert([payload]); console.log('insert', r2.error||'OK'); }
-  }catch(e){ console.log('sync3 err', e); }
+    if(!window.supabaseClient) return;
+    const payload = {
+      username: String(user.username).toLowerCase().replace('@',''),
+      display_name: user.displayName || user.name || user.username,
+      avatar: user.avatar || user.photo || '',
+      bio: user.bio || '',
+      is_admin: !!user.is_admin,
+      last_seen: new Date().toISOString()
+    };
+    // On n'envoie PAS id, Supabase génère le uuid tout seul
+    // On fait upsert sur username
+    const { error } = await window.supabaseClient
+      .from('users')
+      .upsert(payload, { onConflict: 'username' });
+    if(error) console.log('SYNC USER ERROR:', error.message);
+    else console.log('SYNC USER OK:', payload.username);
+  }catch(e){ console.log('SYNC USER EXCEPTION:', e.message); }
 }
-setInterval(syncMeToCloud3, 10000);
-setTimeout(syncMeToCloud3, 2000);
-console.log('V18C OK');
+
+async function loadUsersFromSupabase(){
+  try{
+    if(!window.supabaseClient) return [];
+    const { data, error } = await window.supabaseClient
+      .from('users')
+      .select('*');
+    if(error){ console.log('LOAD USERS ERROR:', error.message); return []; }
+    console.log('LOAD USERS OK total:', data ? data.length : 0);
+    return (data || []).map(u => ({
+      username: u.username,
+      displayName: u.display_name || u.username,
+      avatar: u.avatar || '',
+      bio: u.bio || '',
+      is_admin: !!u.is_admin
+    }));
+  }catch(e){ return []; }
+}
 </script>
 </body>
 </html>
