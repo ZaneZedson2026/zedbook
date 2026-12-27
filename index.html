@@ -218,44 +218,41 @@ safeGet('signupForm').addEventListener('submit',async function(e){
   closeSignup();safeGet('loginPhone').value=username;safeGet('authMsg').innerText='Compte créé. Connecte-toi.';toast('Compte créé. Connecte-toi !');
 });
 try{var saved=localStorage.getItem('zed_user');if(saved){var u=JSON.parse(saved);if(u&&u.phone)enterSite(u)}}catch(e){}
-<script>
-// ===== V16 - TOUT PUBLIC =====
-async function syncPostToCloud(p){
+// zedbook-patch.js - V15 + V16 SECURISE
+(function(){
   try{
-    if(!window.supabaseClient || !p) return;
-    await supabaseClient.from('posts').insert([{author:p.author, author_phone:p.author_phone||'', content:p.content||'', image_url:p.image||'', likes:p.likes||0}]);
-  }catch(e){}
-}
-async function loadCloudPosts(){
-  try{
-    if(!window.supabaseClient) return;
-    var r = await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}).limit(50);
-    var cloud = r.data || [];
-    if(!cloud.length) return;
-    var seen = {};
-    allPosts.forEach(function(x){ seen[x.content+'|'+x.author]=1; });
-    cloud.forEach(function(c){
-      var key = (c.content||'')+'|'+c.author;
-      if(!seen[key]){
-        allPosts.push({id:'cloud-'+c.id, author:c.author, content:c.content, image:c.image_url, likes:c.likes||0, comments:[], time:new Date(c.created_at).getTime()});
-      }
-    });
-    if(typeof renderFeed==='function') renderFeed();
-  }catch(e){}
-}
-var _oldPublish = window.publishPost;
-if(_oldPublish){
-  window.publishPost = function(){
-    var before = allPosts.length;
-    _oldPublish();
-    setTimeout(function(){
-      if(allPosts.length>before) syncPostToCloud(allPosts[0]);
-    }, 300);
-  };
-}
-setTimeout(loadCloudPosts, 800);
-setInterval(loadCloudPosts, 15000);
-console.log('V16 TOUT PUBLIC OK');
+    // --- V15 RECHERCHE ---
+    window.openSearchBox = function(){
+      var q = prompt('Rechercher @nom ou mot :');
+      if(!q) return;
+      q = q.toLowerCase().trim();
+      var users = [];
+      try{ users = JSON.parse(localStorage.getItem('zedbook_users')||'[]'); }catch(e){}
+      var found = users.filter(function(u){ return (u.username||'').toLowerCase().includes(q); });
+      if(found.length) alert('Trouvé : ' + found.map(function(u){return u.username;}).join(', '));
+      else alert('Aucun résultat pour '+q);
+    };
+    // --- V16 TOUT PUBLIC - lecture seule, ne bloque jamais la connexion ---
+    async function loadCloudPostsSafe(){
+      try{
+        if(!window.supabaseClient || !window.allPosts) return;
+        var r = await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}).limit(50);
+        var cloud = r.data || [];
+        if(!cloud.length) return;
+        var seen = {};
+        window.allPosts.forEach(function(x){ seen[(x.content||'')+'|'+x.author]=1; });
+        cloud.forEach(function(c){
+          var key = (c.content||'')+'|'+c.author;
+          if(!seen[key]) window.allPosts.push({id:'cloud-'+c.id, author:c.author, content:c.content, image:c.image_url, likes:c.likes||0, comments:[], time:new Date(c.created_at).getTime()});
+        });
+        if(typeof window.renderFeed==='function') window.renderFeed();
+      }catch(e){ console.log('cloud posts skip', e); }
+    }
+    setTimeout(loadCloudPostsSafe, 1000);
+    setInterval(loadCloudPostsSafe, 20000);
+    console.log('patch.js V15+V16 OK');
+  }catch(e){ console.log('patch.js erreur ignorée', e); }
+})();
 </script>
 </body>
 </html>
