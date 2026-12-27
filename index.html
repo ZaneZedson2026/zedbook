@@ -218,6 +218,58 @@ safeGet('signupForm').addEventListener('submit',async function(e){
   closeSignup();safeGet('loginPhone').value=username;safeGet('authMsg').innerText='Compte créé. Connecte-toi.';toast('Compte créé. Connecte-toi !');
 });
 try{var saved=localStorage.getItem('zed_user');if(saved){var u=JSON.parse(saved);if(u&&u.phone)enterSite(u)}}catch(e){}
+<script>
+// ===== V15 - VRAIE RECHERCHE + VRAI ECRITURE =====
+
+// 1. Crée la fenêtre de recherche
+if(!document.getElementById('searchBox')){
+  var sb = document.createElement('div');
+  sb.id = 'searchBox';
+  sb.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:3000;padding:14px;display:none;overflow:auto';
+  sb.innerHTML = '<div style="display:flex;gap:8px"><input id="searchInp" placeholder="Rechercher @nom ou mot..." style="margin:0"><button onclick="closeSearchBox()" style="background:#eee">✕</button></div><div id="searchRes" style="margin-top:14px"></div>';
+  document.body.appendChild(sb);
+  document.getElementById('searchInp').addEventListener('input', function(){ doRealSearch(this.value); });
+}
+function openSearchBox(){ document.getElementById('searchBox').style.display='block'; setTimeout(function(){ document.getElementById('searchInp').focus(); },100); }
+function closeSearchBox(){ document.getElementById('searchBox').style.display='none'; }
+function doRealSearch(q){
+  q = String(q||'').toLowerCase().trim();
+  var res = document.getElementById('searchRes');
+  if(!q){ res.innerHTML='<p style="color:#777">Tape un @nom ou un mot d’une publication</p>'; return; }
+  var users = getUsers().filter(function(u){ return (u.username||'').toLowerCase().includes(q) || (u.nom||'').toLowerCase().includes(q); });
+  var posts = allPosts.filter(function(p){ return (p.content||'').toLowerCase().includes(q); });
+  var html = '';
+  users.forEach(function(u){
+    html += '<div class="card" style="display:flex;gap:10px;align-items:center"><div class="avatar">'+avatarHtml(u)+'</div><div style="flex:1"><b>'+u.username+'</b></div><button onclick="openChatByPhone(\''+u.phone+'\')">Message</button></div>';
+  });
+  posts.forEach(function(p){
+    html += '<div class="card"><b>'+p.author+'</b><p>'+String(p.content||'').substring(0,120)+'</p></div>';
+  });
+  res.innerHTML = html || '<p>Aucun résultat pour "'+q+'"</p>';
+}
+// Branche le bouton 🔍 du haut sur la vraie recherche
+try{
+  var hBtns = document.querySelectorAll('header button');
+  if(hBtns[0]) hBtns[0].onclick = openSearchBox;
+}catch(e){}
+
+// 2. VRAIS COMMENTAIRES qui s'enregistrent
+window.commentPost = function(id){
+  var t = prompt('Ton commentaire :');
+  if(!t || !t.trim()) return;
+  t = t.trim();
+  var p = allPosts.find(function(x){ return String(x.id)===String(id); });
+  if(!p) return;
+  p.comments = p.comments || [];
+  p.comments.push({author: currentUser.username, text: t, time: Date.now()});
+  var local = JSON.parse(localStorage.getItem('zedbook_posts')||'[]');
+  var lp = local.find(function(x){ return String(x.id)===String(id); });
+  if(lp){ lp.comments = p.comments; localStorage.setItem('zedbook_posts', JSON.stringify(local)); }
+  renderFeed();
+  toast('Commentaire publié.');
+};
+console.log('V15 Recherche + Ecriture OK');
+</script>
 </script>
 </body>
 </html>
