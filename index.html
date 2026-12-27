@@ -410,18 +410,33 @@ setTimeout(async () => {
     }
   }catch(e){ console.log('AUTO-SYNC EX:', e.message); }
 }, 3000);
-// ===== V19 RECHERCHE SUPABASE =====
+// ===== V19B RECHERCHE SUPABASE - REMPLACE ANCIENNE =====
 (function(){
-  const input = document.getElementById('searchInput');
+  const oldInput = document.getElementById('searchInput');
   const box = document.getElementById('searchResults');
-  if(!input || !box) return;
+  if(!oldInput || !box) return;
+  // On tue l'ancienne recherche en clonant l'input
+  const input = oldInput.cloneNode(true);
+  oldInput.replaceWith(input);
   let timer = null;
   input.addEventListener('input', () => {
     clearTimeout(timer);
     timer = setTimeout(async () => {
       const q = (input.value||'').trim().toLowerCase();
       if(q.length < 2){ box.innerHTML=''; return; }
-      const users = await loadUsersFromSupabase();
+      let users = [];
+      try{
+        // 1. Essaie Supabase direct
+        const client = window.supabaseClient || window.supabase;
+        if(client){
+          const { data } = await client.from('profiles').select('*');
+          if(data) users = data;
+        }
+      }catch(e){}
+      // 2. Sinon localStorage
+      if(!users.length){
+        try{ users = JSON.parse(localStorage.getItem('users')||'[]'); }catch(e){}
+      }
       const found = users.filter(u =>
         (u.username||'').toLowerCase().includes(q) ||
         (u.name||'').toLowerCase().includes(q)
