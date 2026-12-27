@@ -307,6 +307,31 @@ if(_oldPublish){
 setTimeout(loadCloudPosts, 800);
 setInterval(loadCloudPosts, 15000);
 console.log('V16 TOUT PUBLIC OK');
+// ===== V15B - RECHERCHE DANS SUPABASE AUSSI =====
+window.doRealSearch = async function(q){
+  q = String(q||'').toLowerCase().trim().replace('@','');
+  var res = document.getElementById('searchRes');
+  if(!q){ res.innerHTML='<p style="color:#777">Tape un @nom</p>'; return; }
+  var users = [];
+  try{ users = getUsers(); }catch(e){}
+  try{
+    if(window.supabaseClient){
+      var r = await supabaseClient.from('users').select('*').ilike('username','%'+q+'%');
+      if(r.data) r.data.forEach(function(u){ if(!users.find(function(x){return x.username===u.username;})) users.push(u); });
+    }
+  }catch(e){}
+  var posts = [];
+  try{ posts = allPosts.filter(function(p){ return (p.content||'').toLowerCase().includes(q); }); }catch(e){}
+  var html = '';
+  users.filter(function(u){ return (u.username||'').toLowerCase().includes(q); }).forEach(function(u){
+    html += '<div class="card" style="display:flex;gap:10px;align-items:center"><div class="avatar">'+avatarHtml(u)+'</div><div style="flex:1"><b>@'+u.username+'</b></div><button onclick="openChatByPhone(\''+u.phone+'\')">Message</button></div>';
+  });
+  posts.forEach(function(p){
+    html += '<div class="card"><b>'+p.author+'</b><p>'+String(p.content||'').substring(0,120)+'</p></div>';
+  });
+  res.innerHTML = html || '<p>Aucun résultat pour "'+q+'"</p>';
+};
+console.log('V15B Recherche Supabase OK');
 </script>
 </body>
 </html>
