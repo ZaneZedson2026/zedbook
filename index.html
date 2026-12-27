@@ -359,17 +359,21 @@ window.loadChatPage = async function(){
   el.classList.remove('hidden');
 };
 console.log('V17 Amis+Chat+Recherche OK');
-// ===== V18 - ENVOYER MON COMPTE DANS SUPABASE A CHAQUE CONNEXION =====
-async function syncMeToCloud(){
+// ===== V18C - SYNC TOUTES LES 10 SECONDES =====
+async function syncMeToCloud3(){
   try{
-    if(!window.supabaseClient || !window.currentUser) return;
+    if(!window.supabaseClient || !window.currentUser || !currentUser.username) return;
     var u = currentUser;
-    var r = await supabaseClient.from('users').upsert([{ username: u.username, nom: u.nom||u.username, phone: u.phone, password: u.password, avatar: u.avatar||'' }], {onConflict:'username'});
-    console.log('syncMe', r.error||'OK');
-  }catch(e){ console.log('syncMe err', e); }
+    var payload = { username: u.username, phone: u.phone||'' };
+    if(u.nom) payload.nom = u.nom;
+    var r1 = await supabaseClient.from('users').select('id').eq('username', u.username).maybeSingle();
+    if(r1.data){ await supabaseClient.from('users').update(payload).eq('username', u.username); }
+    else { var r2 = await supabaseClient.from('users').insert([payload]); console.log('insert', r2.error||'OK'); }
+  }catch(e){ console.log('sync3 err', e); }
 }
-setTimeout(syncMeToCloud, 1500);
-var _oldShow = window.showPage;
+setInterval(syncMeToCloud3, 10000);
+setTimeout(syncMeToCloud3, 2000);
+console.log('V18C OK');
 </script>
 </body>
 </html>
