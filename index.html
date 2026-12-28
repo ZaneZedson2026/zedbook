@@ -25,11 +25,13 @@
 .post-head{display:flex;align-items:center;gap:10px}
 .z-mini{width:40px;height:40px;border-radius:50%;background:#000;color:#FFD700;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;overflow:hidden;flex-shrink:0;border:2px solid #FFD700}
 .z-mini img{width:100%;height:100%;object-fit:cover}
-.actions{display:flex;align-items:center;gap:22px;padding:8px 4px;border-top:1px solid #eee;border-bottom:1px solid #eee;margin-top:10px}
-.actions span{cursor:pointer;font-size:24px}
+.actions{display:flex;align-items:center;gap:18px;padding:8px 4px;border-top:1px solid #eee;border-bottom:1px solid #eee;margin-top:10px;flex-wrap:wrap}
+.actions span{cursor:pointer;font-size:24px;user-select:none}
 .actions span small{font-size:16px;color:#333;margin-left:2px}
 .counts{display:flex;justify-content:space-between;color:#666;font-size:13px;padding:6px 2px}
 .comment{background:#f0f2f5;border-radius:12px;padding:8px 10px;margin:6px 0 6px 20px;position:relative}
+.comment .com-actions{display:flex;gap:14px;margin-top:6px;font-size:18px}
+.comment .com-actions span{cursor:pointer}
 .comment-input{display:flex;gap:6px;margin-top:8px}
 .comment-input input{flex:1;border-radius:20px;background:#f0f2f5;border:none;padding:10px 12px;outline:none}
 .comment-input button{width:52px;background:#FFD700;border:none;border-radius:20px;font-weight:900;cursor:pointer}
@@ -54,6 +56,8 @@
 .zoom-full .close-zoom{position:absolute;top:12px;right:12px;background:#fff;border:none;width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer;z-index:10}
 .zoom-full .tools{display:flex;gap:10px;margin-top:12px}
 .zoom-full .tools button{background:#FFD700;border:none;padding:10px 16px;border-radius:20px;font-weight:900;cursor:pointer;width:auto}
+.story-viewer{position:fixed;inset:0;background:#000;z-index:9999;display:none;flex-direction:column}
+.story-viewer video,.story-viewer img{width:100%;height:100%;object-fit:contain}
 input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #ddd}
 .item{display:flex;gap:10px;align-items:center;padding:10px;background:#f8f8f8;border-radius:10px;margin:6px 0}
 </style>
@@ -64,7 +68,7 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 
 <div class="feed">
   <div class="story-box"><div class="avatar" id="avatarStory" onclick="ouvrirSheet('sheetMur')">Z</div><input placeholder="Quoi de neuf ?" onclick="ouvrirSheet('sheetPub')" readonly><button onclick="ouvrirSheet('sheetPub')" style="border:none;background:#FFD700;border-radius:50%;width:46px;height:46px;font-size:20px;cursor:pointer">📷</button></div>
-  <div class="stories">
+  <div class="stories" id="storiesBox">
     <div class="story" id="story1" onclick="ouvrirSheet('sheetPub')"><b>+ Créer une story</b><span>Ma story</span></div>
     <div class="story" id="story2" onclick="ouvrirSheet('sheetMur')"><b>Zana</b><span>@zed</span></div>
     <div class="story" id="story3" onclick="ouvrirSheet('sheetAmis')"><b>Amis</b><span>Stories amis</span></div>
@@ -99,6 +103,7 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
   <div style="display:flex;align-items:center;gap:10px"><div class="avatar">Z</div><div><b>Zana Ousmane Coulibaly</b><br><small>🌍 Public</small></div></div>
   <textarea id="textePub" placeholder="Dites quelque chose à propos de cette photo / vidéo..." style="min-height:90px"></textarea>
   <select id="visibilite"><option>Public</option><option>Entre amis</option><option>Privé</option><option>Moi uniquement</option></select>
+  <select id="typePub"><option value="post">📝 Publication</option><option value="story">⭐ Story - 24h</option></select>
   <input type="file" id="photoPub" accept="image/*,video/*" onchange="apercuPhoto(this)">
   <img id="apercuImg" style="width:100%;border-radius:12px;display:none;margin-top:8px">
   <video id="apercuVideo" controls style="width:100%;border-radius:12px;display:none;margin-top:8px"></video>
@@ -136,6 +141,13 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
   <div class="tools"><button onclick="zoomPlus()">🔍 +</button><button onclick="zoomMoins()">🔍 -</button><button onclick="zoomReset()">↺</button></div>
 </div>
 
+<div class="story-viewer" id="storyViewer">
+  <div style="display:flex;justify-content:space-between;padding:12px;color:#fff;z-index:10"><b>⭐ Story</b><button onclick="fermerStoryViewer()" style="background:#fff;border:none;border-radius:50%;width:40px;height:40px;font-size:20px">✕</button></div>
+  <img id="storyImg" style="display:none">
+  <video id="storyVideo" autoplay playsinline controls style="display:none"></video>
+  <div style="display:flex;gap:10px;padding:12px"><button onclick="telechargerStory()" style="flex:1;background:#FFD700;border:none;padding:12px;border-radius:12px;font-weight:900">⬇️ Télécharger</button><button onclick="fermerStoryViewer()" style="flex:1;background:#fff;border:none;padding:12px;border-radius:12px">Fermer</button></div>
+</div>
+
 <div class="bottom">
   <button onclick="allerAccueil()">🏠</button>
   <button onclick="ouvrirSheet('sheetAmis')">👥</button>
@@ -149,8 +161,9 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 const SUPABASE_URL = "https://cifypzoizqqzediyaduy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let prive=false, photoChoisie="", photoType="image", postAParager=null, postAParagerUrl="";
+let prive=false, photoChoisie="", photoType="image", postAParager=null, storyActuelle=null;
 let zoomLevel=1, posX=0, posY=0, startDist=0, startScale=1, startX=0, startY=0, enTrainDeBouger=false;
+let sonActif = localStorage.getItem('zed_son')==='on';
 let vuesDejaCompte = new Set(JSON.parse(localStorage.getItem('zed_vues')||'[]'));
 let monId = localStorage.getItem('zed_device_id');
 if(!monId){ monId='zed_'+Date.now()+'_'+Math.floor(Math.random()*99999); localStorage.setItem('zed_device_id',monId); }
@@ -174,10 +187,15 @@ function zoomZ(){ let p=localStorage.getItem('zed_photo'); let m=document.getEle
 function fermerZoom(){ document.getElementById('modalZoom').style.display='none'; }
 function deconnexion(){ if(confirm('Déconnexion ?')){ localStorage.clear(); alert('Déconnecté'); } }
 
-const bellesImages = ["https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400","https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400","https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400","https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400","https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400","https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400"];
+const bellesImages = ["https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400","https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400","https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400","https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400"];
 let idxStory=0;
-function changerStories(){ idxStory++; ['story1','story2','story3','story4'].forEach((id,i)=>{ let el=document.getElementById(id); if(el) el.style.backgroundImage="url('"+bellesImages[(idxStory+i)%bellesImages.length]+"')"; }); }
-changerStories(); setInterval(changerStories,4000);
+function changerStoriesSiPasDeVraies(){
+  // Si pas de vraies stories, belles images qui changent
+  let box=document.getElementById('storiesBox');
+  if(box.querySelectorAll('.story-vraie').length>0) return;
+  idxStory++; ['story1','story2','story3','story4'].forEach((id,i)=>{ let el=document.getElementById(id); if(el) el.style.backgroundImage="url('"+bellesImages[(idxStory+i)%bellesImages.length]+"')"; });
+}
+changerStoriesSiPasDeVraies(); setInterval(changerStoriesSiPasDeVraies,4000);
 
 function apercuPhoto(input){ let f=input.files?input.files[0]:null; if(!f) return; photoType=f.type.indexOf('video')!==-1?'video':'image'; let r=new FileReader(); r.onload=function(){ photoChoisie=r.result; let img=document.getElementById('apercuImg'); let vid=document.getElementById('apercuVideo'); if(photoType==='video'){ img.style.display='none'; vid.src=photoChoisie; vid.style.display='block'; } else { vid.style.display='none'; img.src=photoChoisie; img.style.display='block'; } }; r.readAsDataURL(f); }
 
@@ -185,7 +203,7 @@ function mediaHTML(p){
   let url=p.image_url||p.media_url||"";
   if(!url) return "";
   if(url.indexOf('data:video')===0||url.indexOf('.mp4')!==-1||p.media_type==='video'){
-    return '<video data-post="'+p.id+'" src="'+url+'" muted loop playsinline preload="metadata" onclick="ouvrirZoomFull(\''+encodeURIComponent(url)+'\',true)" style="width:100%;border-radius:10px;margin-top:8px;cursor:zoom-in"></video>';
+    return '<video data-post="'+p.id+'" src="'+url+'" loop playsinline preload="metadata" onclick="ouvrirZoomFull(\''+encodeURIComponent(url)+'\',true)" style="width:100%;border-radius:10px;margin-top:8px;cursor:zoom-in"></video>';
   }
   return '<img data-post="'+p.id+'" src="'+url+'" onclick="ouvrirZoomFull(\''+encodeURIComponent(url)+'\',false)" style="width:100%;border-radius:10px;margin-top:8px;cursor:zoom-in">';
 }
@@ -195,7 +213,6 @@ async function chargerGlobal(){
   let r=await supabaseClient.from('posts').select('*').order('created_at',{ascending:false});
   if(r.error){ box.innerHTML='<div class="post"><p>Erreur : '+r.error.message+'</p></div>'; return; }
   let posts=r.data||[];
-  if(posts.length===0){ box.innerHTML='<div class="post"><p>Aucune publication pour le moment. Sois le premier !</p></div>'; return; }
   let likesR=await supabaseClient.from('likes').select('*');
   let disR=await supabaseClient.from('dislikes').select('*');
   let comR=await supabaseClient.from('commentaires').select('*').order('created_at',{ascending:true});
@@ -203,23 +220,65 @@ async function chargerGlobal(){
   let vuesR=await supabaseClient.from('vues').select('*');
   let likes=likesR.data||[], dislikes=disR.data||[], coms=comR.data||[], reps=repR.data||[], vues=vuesR.data||[];
   document.getElementById('statsDashboard').innerHTML='Posts : '+posts.length+'<br>Likes : '+likes.length+'<br>Commentaires : '+coms.length+'<br>Vues : '+vues.length;
+  if(posts.length===0){ box.innerHTML='<div class="post"><p>Aucune publication pour le moment. Sois le premier !</p></div>'; chargerStories(); return; }
   box.innerHTML=posts.map(p=>{
     let nbLike=likes.filter(l=>l.post_id==p.id).length;
+    let nbDis=dislikes.filter(d=>d.post_id==p.id).length;
     let nbVue=vues.filter(v=>v.post_id==p.id).length;
+    let nbPartage=0;
     let myComs=coms.filter(c=>c.post_id==p.id);
     let comHtml=myComs.map(c=>{
       let myReps=reps.filter(rp=>rp.commentaire_id==c.id);
-      let repHtml=myReps.map(rp=>'<div class="comment" style="margin-left:40px" oncontextmenu="ouvrirMenuDore(event,\'reponse\','+rp.id+',\''+(rp.content||'').replace(/'/g,"\\'")+'\')" ontouchstart="demarrerAppuiLong(event,\'reponse\','+rp.id+')"><b>'+(rp.author||'Zed')+'</b> : '+(rp.content||'')+' <span style="float:right">⋯</span></div>').join('');
-      return '<div class="comment" oncontextmenu="ouvrirMenuDore(event,\'commentaire\','+c.id+',\''+(c.content||'').replace(/'/g,"\\'")+'\')" ontouchstart="demarrerAppuiLong(event,\'commentaire\','+c.id+')"><b>'+(c.author||'Zed')+'</b> : '+(c.content||'')+' <span style="float:right">⋯</span><div style="margin-top:4px"><span onclick="afficherReponseInput('+c.id+','+p.id+')" style="font-size:18px;cursor:pointer">↪</span></div><div id="rep-input-'+c.id+'" style="display:none" class="comment-input"><input id="rep-txt-'+c.id+'" placeholder="Répondre..."><button onclick="envoyerReponse('+c.id+','+p.id+')">➤</button></div></div>'+repHtml;
+      let repHtml=myReps.map(rp=>'<div class="comment" style="margin-left:40px" oncontextmenu="ouvrirMenuDore(event,\'reponse\','+rp.id+',\''+(rp.content||'').replace(/'/g,"\\'")+'\')" ontouchstart="demarrerAppuiLong(event,\'reponse\','+rp.id+',\''+(rp.content||'').replace(/'/g,"\\'")+'\')"><b>'+(rp.author||'Zed')+'</b> : '+(rp.content||'')+'<div class="com-actions"><span onclick="likerCommentaire(this)">👍 <small>0</small></span><span onclick="dislikerCommentaire(this)">👎 <small>0</small></span><span onclick="afficherReponseInput('+c.id+','+p.id+')">↪</span></div></div>').join('');
+      return '<div class="comment" oncontextmenu="ouvrirMenuDore(event,\'commentaire\','+c.id+',\''+(c.content||'').replace(/'/g,"\\'")+'\')" ontouchstart="demarrerAppuiLong(event,\'commentaire\','+c.id+',\''+(c.content||'').replace(/'/g,"\\'")+'\')"><b>'+(c.author||'Zed')+'</b> : '+(c.content||'')+'<div class="com-actions"><span onclick="likerCommentaire(this)">👍 <small>0</small></span><span onclick="dislikerCommentaire(this)">👎 <small>0</small></span><span onclick="afficherReponseInput('+c.id+','+p.id+')">↪</span></div><div id="rep-input-'+c.id+'" style="display:none" class="comment-input"><input id="rep-txt-'+c.id+'" placeholder="Répondre..."><button onclick="envoyerReponse('+c.id+','+p.id+')">➤</button></div></div>'+repHtml;
     }).join('');
     let dateJolie=p.created_at?new Date(p.created_at).toLocaleString('fr-FR'):'';
-    return '<div class="post"><div class="post-head"><div class="z-mini" onclick="ouvrirSheet(\'sheetMur\')">Z</div><div><b>'+(p.author||'Zed')+'</b><br><small>🌍 '+(p.privacy||'Public')+' • '+dateJolie+'</small></div><button onclick="ouvrirMenuDore(event,\'post\','+p.id+',\'\')" style="margin-left:auto;border:none;background:none;font-size:22px;cursor:pointer">⋯</button></div>'+(p.content&&p.content!=='📷 Photo'?'<p>'+p.content+'</p>':'')+mediaHTML(p)+'<div class="counts"><span>👍 '+nbLike+' • 👁️ '+nbVue+' vues</span><span>'+myComs.length+' commentaires</span></div><div class="actions"><span onclick="likerPost('+p.id+',this)">👍 <small id="like-'+p.id+'">'+nbLike+'</small></span><span onclick="commenterFocus('+p.id+')">💬 <small>'+myComs.length+'</small></span><span onclick="ouvrirPartage('+p.id+')">↗</span><span onclick="enregistrerPost('+p.id+')">🔖</span></div><div id="coms-'+p.id+'">'+comHtml+'</div><div class="comment-input"><input id="input-com-'+p.id+'" placeholder="Écrire un commentaire..."><button onclick="envoyerCommentaire('+p.id+')">➤</button></div></div>';
+    let sonIcone = sonActif ? '🔔' : '🔕';
+    return '<div class="post"><div class="post-head"><div class="z-mini" onclick="ouvrirSheet(\'sheetMur\')">Z</div><div><b>'+(p.author||'Zed')+'</b><br><small>🌍 '+(p.privacy||'Public')+' • '+dateJolie+'</small></div><button onclick="ouvrirMenuDore(event,\'post\','+p.id+',\'\')" style="margin-left:auto;border:none;background:none;font-size:22px;cursor:pointer">⋯</button></div>'+(p.content&&p.content!=='📷 Photo'?'<p>'+p.content+'</p>':'')+mediaHTML(p)+'<div class="actions"><span onclick="likerPost('+p.id+',this)">👍 <small id="like-'+p.id+'">'+nbLike+'</small></span><span onclick="dislikerPost('+p.id+',this)">👎 <small id="dis-'+p.id+'">'+nbDis+'</small></span><span onclick="toggleCommentaires('+p.id+')">💬 <small>'+myComs.length+'</small></span><span onclick="ouvrirPartage('+p.id+')">↗ <small id="share-'+p.id+'">'+nbPartage+'</small></span><span onclick="enregistrerPost('+p.id+')">🔖</span><span style="margin-left:auto" onclick="toggleSon()">'+sonIcone+'</span><span>👁️ <small>'+nbVue+'</small></span></div><div id="bloc-com-'+p.id+'" style="display:none"><div id="coms-'+p.id+'">'+comHtml+'</div><div class="comment-input"><input id="input-com-'+p.id+'" placeholder="Écrire un commentaire..."><button onclick="envoyerCommentaire('+p.id+')">➤</button></div></div></div>';
   }).join('');
   observerToutesVideos();
+  chargerStories();
+}
+
+async function chargerStories(){
+  let r=await supabaseClient.from('stories').select('*').order('created_at',{ascending:false}).limit(10);
+  if(!r.data||r.data.length===0) return;
+  let box=document.getElementById('storiesBox');
+  let html='<div class="story" onclick="ouvrirSheet(\'sheetPub\')"><b>+ Créer une story</b><span>Ma story</span></div>';
+  html+=r.data.map(s=>{
+    let url=s.image_url||'';
+    let isVid=s.media_type==='video'||url.indexOf('data:video')===0;
+    return '<div class="story story-vraie" style="background-image:url(\''+(isVid?'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400':url)+'\')" onclick="ouvrirStoryViewer(\''+encodeURIComponent(url)+'\','+isVid+')"><b>'+(s.author||'Zed')+'</b><span>⭐ Story • Voir</span></div>';
+  }).join('');
+  box.innerHTML=html;
+}
+
+function toggleCommentaires(pid){
+  let b=document.getElementById('bloc-com-'+pid);
+  if(!b) return;
+  b.style.display = b.style.display==='none' ? 'block' : 'none';
+  if(b.style.display==='block'){ let inp=document.getElementById('input-com-'+pid); if(inp) inp.focus(); }
+}
+function likerCommentaire(el){ let s=el.querySelector('small'); let v=parseInt(s.innerText)||0; s.innerText=v+1; }
+function dislikerCommentaire(el){ let s=el.querySelector('small'); let v=parseInt(s.innerText)||0; s.innerText=v+1; }
+function toggleSon(){
+  sonActif=!sonActif; localStorage.setItem('zed_son', sonActif?'on':'off');
+  document.querySelectorAll('.post video').forEach(v=>{ v.muted=!sonActif; if(sonActif) v.play().catch(()=>{}); });
+  chargerGlobalSansSaut();
 }
 
 async function publierGlobal(){
-  let t=document.getElementById('textePub').value; let v=document.getElementById('visibilite').value;
+  let t=document.getElementById('textePub').value; let v=document.getElementById('visibilite').value; let type=document.getElementById('typePub').value;
+  if(type==='story'){
+    let r=await supabaseClient.from('stories').insert([{author:'Zana Ousmane Coulibaly', content:t||'', image_url:photoChoisie, media_type:photoType}]);
+    if(r.error) return alert('Erreur Story : '+r.error.message);
+    document.getElementById('textePub').value=''; photoChoisie=""; photoType="image";
+    fermerSheets(); chargerGlobal();
+    // Lecture auto immédiate de la story
+    setTimeout(()=>{ ouvrirStoryViewer(encodeURIComponent(photoChoisie||''), photoType==='video'); },500);
+    alert('Story publiée ✅ Elle se lit automatiquement');
+    return;
+  }
   let r=await supabaseClient.from('posts').insert([{author:'Zana Ousmane Coulibaly', content:t||'', privacy:v, image_url:photoChoisie, media_type:photoType}]);
   if(r.error){ let r2=await supabaseClient.from('posts').insert([{author:'Zana Ousmane Coulibaly', content:t||'', privacy:v}]); if(r2.error) return alert('Erreur : '+r2.error.message); }
   document.getElementById('textePub').value=''; photoChoisie=""; photoType="image";
@@ -227,7 +286,6 @@ async function publierGlobal(){
   let pp=document.getElementById('photoPub'); if(pp) pp.value=''; fermerSheets(); chargerGlobal();
 }
 
-// Like sans saut - on change juste le chiffre
 async function likerPost(id, el){
   let check=await supabaseClient.from('likes').select('*').eq('post_id',id).eq('user_phone',monId);
   let span=document.getElementById('like-'+id); let val=parseInt(span?span.innerText:'0')||0;
@@ -235,31 +293,32 @@ async function likerPost(id, el){
   let r=await supabaseClient.from('likes').insert([{post_id:id,user_phone:monId,author:'Zana'}]);
   if(r.error) alert('Erreur Like : '+r.error.message); else if(span) span.innerText=val+1;
 }
-function commenterFocus(id){ let i=document.getElementById('input-com-'+id); if(i) i.focus(); }
+async function dislikerPost(id, el){
+  let check=await supabaseClient.from('dislikes').select('*').eq('post_id',id).eq('user_phone',monId);
+  let span=document.getElementById('dis-'+id); let val=parseInt(span?span.innerText:'0')||0;
+  if(check.data&&check.data.length>0){ await supabaseClient.from('dislikes').delete().eq('id',check.data[0].id); if(span) span.innerText=Math.max(0,val-1); return; }
+  let r=await supabaseClient.from('dislikes').insert([{post_id:id,user_phone:monId,author:'Zana'}]);
+  if(r.error) alert('Erreur Dislike : '+r.error.message); else if(span) span.innerText=val+1;
+}
 async function envoyerCommentaire(pid){
   let input=document.getElementById('input-com-'+pid); let txt=input.value.trim(); if(!txt) return;
   let r=await supabaseClient.from('commentaires').insert([{post_id:pid,user_phone:monId,author:'Zana',content:txt}]);
   if(r.error) return alert('Erreur Commentaire : '+r.error.message);
   input.value='';
   let box=document.getElementById('coms-'+pid);
-  if(box) box.innerHTML+='<div class="comment"><b>Zana</b> : '+txt+' <span style="float:right">⋯</span></div>';
+  if(box) box.innerHTML+='<div class="comment"><b>Zana</b> : '+txt+'<div class="com-actions"><span onclick="likerCommentaire(this)">👍 <small>0</small></span><span onclick="dislikerCommentaire(this)">👎 <small>0</small></span><span>↪</span></div></div>';
 }
 function afficherReponseInput(cid,pid){ let d=document.getElementById('rep-input-'+cid); if(d) d.style.display=(d.style.display==='none'?'flex':'none'); }
 async function envoyerReponse(cid,pid){
   let input=document.getElementById('rep-txt-'+cid); let txt=input.value.trim(); if(!txt) return;
   let r=await supabaseClient.from('reponses').insert([{commentaire_id:cid,post_id:pid,user_phone:monId,author:'Zana',content:txt}]);
   if(r.error) return alert('Erreur Réponse : '+r.error.message);
-  input.value=''; document.getElementById('rep-input-'+cid).style.display='none';
-  // On rajoute la réponse sans recharger tout
-  let all=document.querySelectorAll('.comment'); let parent=null;
-  // On recharge juste ce post en douceur sans saut : on ajoute à la fin du bloc
-  chargerGlobalSansSaut();
+  input.value=''; document.getElementById('rep-input-'+cid).style.display='none'; chargerGlobalSansSaut();
 }
 async function chargerGlobalSansSaut(){ let y=window.scrollY; await chargerGlobal(); window.scrollTo(0,y); }
 
-// Menu doré appui long
 let timerLong=null, menuCible=null;
-function demarrerAppuiLong(e,type,id){ clearTimeout(timerLong); timerLong=setTimeout(()=>{ ouvrirMenuDore(e,type,id,''); },600); }
+function demarrerAppuiLong(e,type,id,texte){ clearTimeout(timerLong); timerLong=setTimeout(()=>{ ouvrirMenuDore(e,type,id,texte); },600); }
 document.addEventListener('touchend',()=>{ clearTimeout(timerLong); });
 document.addEventListener('click',(e)=>{ let m=document.getElementById('menuDore'); if(m&&!m.contains(e.target)&&!e.target.closest('.comment')) m.style.display='none'; });
 function ouvrirMenuDore(e,type,id,texte){
@@ -271,8 +330,7 @@ function ouvrirMenuDore(e,type,id,texte){
 }
 function fermerMenuDore(){ document.getElementById('menuDore').style.display='none'; }
 async function supprimerCible(){
-  if(!menuCible) return;
-  if(!confirm('Supprimer ?')) return;
+  if(!menuCible) return; if(!confirm('Supprimer ?')) return;
   if(menuCible.type==='commentaire') await supabaseClient.from('commentaires').delete().eq('id',menuCible.id);
   if(menuCible.type==='reponse') await supabaseClient.from('reponses').delete().eq('id',menuCible.id);
   if(menuCible.type==='post') await supabaseClient.from('posts').delete().eq('id',menuCible.id);
@@ -287,11 +345,10 @@ async function modifierCible(){
 function copierCible(){ if(menuCible&&menuCible.texte) navigator.clipboard.writeText(menuCible.texte); alert('Copié ✅'); fermerMenuDore(); }
 function enregistrerPost(id){ alert('Enregistré 🔖 ✅'); }
 
-// Partage + téléchargement
 function ouvrirPartage(id){
   postAParager=id;
   let lien=location.origin+location.pathname+'?post='+id;
-  document.getElementById('apercuPartage').innerHTML='<b>Zedbook</b><br><a href="'+lien+'">'+lien+'</a><br><small>La personne verra le post en cliquant sur le lien</small>';
+  document.getElementById('apercuPartage').innerHTML='<b>Zedbook</b><br><a href="'+lien+'">'+lien+'</a><br><small>La personne verra le post en cliquant</small>';
   ouvrirSheet('sheetPartage');
 }
 function partagerVers(type){
@@ -301,20 +358,26 @@ function partagerVers(type){
   if(type==='natif'&&navigator.share){ navigator.share({title:'Zedbook',text:texte,url:lien}); return; }
   let urls={whatsapp:'https://wa.me/?text='+encodeURIComponent(texte),facebook:'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(lien),telegram:'https://t.me/share/url?url='+encodeURIComponent(lien)+'&text='+encodeURIComponent(texte),x:'https://twitter.com/intent/tweet?text='+encodeURIComponent(texte),messenger:'https://www.facebook.com/dialog/send?link='+encodeURIComponent(lien),tiktok:'https://www.tiktok.com/'};
   window.open(urls[type],'_blank');
+  let s=document.getElementById('share-'+postAParager); if(s) s.innerText=parseInt(s.innerText||0)+1;
 }
 async function telechargerPost(){
   let r=await supabaseClient.from('posts').select('*').eq('id',postAParager).single();
   if(!r.data||!r.data.image_url) return alert('Pas de photo / vidéo à télécharger');
   let a=document.createElement('a'); a.href=r.data.image_url; a.download='zedbook-'+postAParager; a.target='_blank'; a.click();
 }
+function telechargerStory(){
+  if(!storyActuelle) return;
+  let a=document.createElement('a'); a.href=storyActuelle; a.download='zedbook-story'; a.target='_blank'; a.click();
+}
 
-// VRAIES VUES + LECTURE AUTO - sans saut
+// VRAIES VUES + LECTURE AUTO AVEC SON
 let timersVues={};
 let observerVideo=new IntersectionObserver((entries)=>{
   entries.forEach(e=>{
     let v=e.target; let pid=v.getAttribute('data-post');
     if(e.isIntersecting){
-      v.play().catch(()=>{});
+      v.muted=!sonActif;
+      v.play().catch(()=>{ v.muted=true; v.play().catch(()=>{}); });
       if(pid&&!timersVues[pid]&&!vuesDejaCompte.has(String(pid))){
         timersVues[pid]=setTimeout(async()=>{
           let check=await supabaseClient.from('vues').select('*').eq('post_id',pid).eq('user_phone',monId);
@@ -324,21 +387,18 @@ let observerVideo=new IntersectionObserver((entries)=>{
           }
         },2000);
       }
-    } else {
-      v.pause(); if(timersVues[pid]){ clearTimeout(timersVues[pid]); delete timersVues[pid]; }
-    }
+    } else { v.pause(); if(timersVues[pid]){ clearTimeout(timersVues[pid]); delete timersVues[pid]; } }
   });
 },{threshold:0.5});
 function observerToutesVideos(){
-  document.querySelectorAll('.post video').forEach(v=>{ v.muted=true; v.setAttribute('playsinline',''); observerVideo.observe(v); });
+  document.querySelectorAll('.post video').forEach(v=>{ v.muted=!sonActif; v.setAttribute('playsinline',''); observerVideo.observe(v); });
   document.querySelectorAll('.post img[data-post]').forEach(img=>{
-    // Vues aussi pour les photos
     let pid=img.getAttribute('data-post');
     let obs=new IntersectionObserver((en)=>{ en.forEach(e=>{ if(e.isIntersecting&&!vuesDejaCompte.has(String(pid))){ setTimeout(async()=>{ let c=await supabaseClient.from('vues').select('*').eq('post_id',pid).eq('user_phone',monId); if(!c.data||c.data.length===0){ await supabaseClient.from('vues').insert([{post_id:pid,user_phone:monId}]); vuesDejaCompte.add(String(pid)); localStorage.setItem('zed_vues',JSON.stringify([...vuesDejaCompte])); } },2000); } }); },{threshold:0.5}); obs.observe(img);
   });
 }
 
-// Zoom plein écran doigts
+// Zoom doigts
 function ouvrirZoomFull(urlEnc,isVideo){
   let url=decodeURIComponent(urlEnc); let box=document.getElementById('zoomFull'); let img=document.getElementById('zoomImg'); let vid=document.getElementById('zoomVideo');
   zoomLevel=1; posX=0; posY=0; appliquerZoom();
@@ -357,6 +417,16 @@ zoomImgEl.addEventListener('touchstart',(e)=>{ if(e.touches.length===2){ startDi
 zoomImgEl.addEventListener('touchmove',(e)=>{ if(e.touches.length===2){ e.preventDefault(); let nd=getDist(e.touches); zoomLevel=Math.max(1,Math.min(4,startScale*(nd/startDist))); appliquerZoom(); } else if(e.touches.length===1&&enTrainDeBouger){ posX=e.touches[0].clientX-startX; posY=e.touches[0].clientY-startY; appliquerZoom(); } },{passive:false});
 zoomImgEl.addEventListener('touchend',()=>{ enTrainDeBouger=false; if(zoomLevel===1){ posX=0; posY=0; } });
 zoomImgEl.addEventListener('dblclick',()=>{ zoomLevel=zoomLevel===1?2:1; posX=0; posY=0; appliquerZoom(); });
+
+// Stories viewer - lecture auto
+function ouvrirStoryViewer(urlEnc,isVid){
+  let url=decodeURIComponent(urlEnc); storyActuelle=url;
+  let box=document.getElementById('storyViewer'); let img=document.getElementById('storyImg'); let vid=document.getElementById('storyVideo');
+  if(isVid){ img.style.display='none'; vid.style.display='block'; vid.src=url; vid.muted=false; vid.play(); }
+  else { vid.pause(); vid.style.display='none'; img.style.display='block'; img.src=url; }
+  box.style.display='flex';
+}
+function fermerStoryViewer(){ document.getElementById('storyViewer').style.display='none'; document.getElementById('storyVideo').pause(); }
 
 let saved=localStorage.getItem('zed_photo'); if(saved) afficherPhoto(saved);
 chargerGlobal();
