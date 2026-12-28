@@ -456,13 +456,13 @@ window.doRealSearch = async function(q){
   <div onclick="alert('Enregistrements')" style="padding:13px;border-bottom:1px solid #eee">🔖 Enregistrements</div>
   <div onclick="alert('Souvenirs')" style="padding:13px;border-bottom:1px solid #eee">🕰️ Souvenirs</div>
   <div onclick="alert('Déconnexion')" style="padding:13px;color:red">🚪 Déconnexion</div>
-</div>
-function toggleMenu(){
+  function toggleMenu(){
   let m = document.getElementById('menuPrincipal');
   m.style.display = (m.style.display === 'block') ? 'none' : 'block';
 }
 function ouvrirParametres(){ alert('Paramètres du profil'); }
 function ouvrirMur(){ alert('Mon mur'); }
+<button onclick="toggleMenu()">☰</button>
 </script>
 </body>
 </html>
