@@ -98,7 +98,7 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 <div class="sheet" id="sheetSouvenirs"><h3>🕰️ Souvenirs</h3><p>Tes souvenirs apparaîtront ici.</p><button onclick="fermerSheets()">Fermer</button></div>
 <div class="sheet" id="sheetNouveauMsg"><h3>Nouvelle discussion</h3><input placeholder="Nom de l'ami..."><button onclick="alert('Discussion créée ✅');fermerSheets()">Créer</button><button onclick="fermerSheets()">Fermer</button></div>
 <div class="sheet" id="sheetRecherche"><h3>🔍 Recherche</h3><input id="inputRecherche" placeholder="Chercher un utilisateur, un groupe..."><div id="resultatRecherche"></div><button onclick="faireRecherche()">Rechercher</button><button onclick="fermerSheets()">Fermer</button></div>
-<div class="sheet" id="sheetPub"><h3>Publier - Visible par tout le monde</h3><textarea id="textePub" placeholder="Quoi de neuf ?"></textarea><select id="visibilite"><option>Public</option><option>Entre amis</option><option>Privé</option><option>Moi uniquement</option></select><input type="file" accept="image/*,video/*" onchange="alert('Photo / Vidéo ajoutée')"><div style="display:flex;gap:8px"><button onclick="alert('Zoom')">🔍 Zoom</button><button onclick="alert('Rotation')">🔄 Rotation</button><button onclick="alert('Rogner')">✂️ Rogner</button><button onclick="alert('Ajustements')">🎛️ Ajustements</button></div><button onclick="publierGlobal()" style="background:#FFD700;font-weight:900">Publier pour tout le monde</button><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetPub"><h3>Publier - Visible par tout le monde</h3><textarea id="textePub" placeholder="Quoi de neuf ? (pas obligatoire si tu mets une photo)"></textarea><select id="visibilite"><option>Public</option><option>Entre amis</option><option>Privé</option><option>Moi uniquement</option></select><input type="file" id="photoPub" accept="image/*,video/*" onchange="apercuPhoto(this)"><img id="apercuImg" style="width:100%;border-radius:10px;display:none;margin-top:8px"><div style="display:flex;gap:8px"><button onclick="alert('Zoom')">🔍 Zoom</button><button onclick="alert('Rotation')">🔄 Rotation</button><button onclick="alert('Rogner')">✂️ Rogner</button><button onclick="alert('Ajustements')">🎛️ Ajustements</button></div><button onclick="publierGlobal()" style="background:#FFD700;font-weight:900">Publier pour tout le monde</button><button onclick="fermerSheets()">Fermer</button></div>
 <div class="sheet" id="sheetProfil"><h3>⚙️ Paramètres du profil</h3><button onclick="changerPhoto()">📷 Changer ma photo de profil</button><button onclick="alert('Photo de couverture modifiée ✅')">🖼️ Modifier ma photo de couverture</button><button onclick="modifierProfil()">✏️ Modifier mon profil</button><button onclick="ouvrirSheet('sheetRecherche')">🔍 Trouver des amis</button><button onclick="alert('Inviter : partage le lien Zedbook')">📩 Inviter des amis</button><button onclick="rendrePrive()">🔒 Rendre mon profil privé</button><button onclick="rendrePublic()">🌍 Rendre mon profil public</button><button onclick="alert('Personnes bloquées : aucune')">🚫 Liste des personnes bloquées</button><button onclick="bloquer()">🚫 Bloquer</button><div style="background:#f8f8f8;padding:10px;border-radius:10px;margin-top:10px"><b>À propos</b><br>Nom, Prénoms, Formation, Profession, Région, Pays, Résidence, Langues, Âge<br><button onclick="modifierProfil()">Modifier À propos</button></div><input type="file" id="inputPhoto" accept="image/*" style="display:none" onchange="appliquerPhoto(this)"><button onclick="fermerSheets()">Fermer</button></div>
 <div class="sheet" id="sheetPost"><h3>Ma publication</h3><button onclick="alert('Modifier : change ton texte')">✏️ Modifier</button><button onclick="supprimerPost()" style="color:red">🗑️ Supprimer</button><button onclick="fermerSheets()">Fermer</button></div>
 <div class="sheet" id="sheetMur"><h3>👤 Mon mur</h3><div style="text-align:center"><div class="avatar" style="width:90px;height:90px;font-size:40px;margin:auto" id="avatarMur" onclick="zoomZ()">Z</div><h3 id="nomMur">Zana Ousmane Coulibaly</h3><p>@zed • <span id="statutProfil">Public</span></p><button onclick="ouvrirSheet('sheetProfil')">⚙️ Paramètres à côté de la photo</button></div><button onclick="fermerSheets()">Fermer</button></div>
@@ -121,6 +121,7 @@ const SUPABASE_KEY = "sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 window.supabaseClient = supabaseClient;
 let prive = false;
+let photoChoisie = "";
 
 function toggleMenuZed(){ var m=document.getElementById('menuZed'); m.style.display=(m.style.display==='block')?'none':'block'; }
 function fermerSheets(){ document.querySelectorAll('.sheet').forEach(s=>s.style.display='none'); document.getElementById('menuZed').style.display='none'; }
@@ -140,6 +141,17 @@ function choisirAvatar(a){ alert('Avatar '+a+' choisi ✅'); }
 function zoomZ(){ let p=localStorage.getItem('zed_photo'); let m=document.getElementById('modalZoom'); let img=document.getElementById('imgZoom'); if(p){ img.src=p; m.style.display='flex'; } else { alert('Z - Mets ta photo pour la remplacer. Le Z est zoomable et cliquable.'); } }
 function fermerZoom(){ document.getElementById('modalZoom').style.display='none'; }
 function deconnexion(){ if(confirm('Déconnexion ?')){ localStorage.clear(); alert('Déconnecté'); } }
+
+function apercuPhoto(e){
+  let f=e.target.files[0]; if(!f) return;
+  let r=new FileReader();
+  r.onload=function(){
+    photoChoisie=r.result;
+    let img=document.getElementById('apercuImg');
+    img.src=photoChoisie; img.style.display='block';
+  };
+  r.readAsDataURL(f);
+}
 
 async function chargerGlobal(){
   let box=document.getElementById('listePosts');
@@ -168,10 +180,18 @@ async function chargerGlobal(){
 async function publierGlobal(){
   let t=document.getElementById('textePub').value;
   let v=document.getElementById('visibilite').value;
-  if(!t) return alert('Écris quelque chose');
-  let r=await supabaseClient.from('posts').insert([{author:'Zana Ousmane Coulibaly', content:t, privacy:v}]);
-  if(r.error) return alert('Erreur : '+r.error.message);
-  document.getElementById('textePub').value=''; fermerSheets(); chargerGlobal(); alert('Publié pour tout le monde ✅');
+  if(!t && !photoChoisie) return alert('Écris quelque chose OU choisis une photo');
+  let r=await supabaseClient.from('posts').insert([{author:'Zana Ousmane Coulibaly', content:t || '📷 Photo', privacy:v, image_url:photoChoisie}]);
+  if(r.error){
+    console.log('Erreur 1er essai :', r.error);
+    let r2=await supabaseClient.from('posts').insert([{author:'Zana Ousmane Coulibaly', content:t || '📷 Photo', privacy:v}]);
+    if(r2.error) return alert('Erreur exacte : '+r2.error.message+' | Code : '+r2.error.code);
+  }
+  document.getElementById('textePub').value='';
+  photoChoisie="";
+  let ap=document.getElementById('apercuImg'); if(ap) ap.style.display='none';
+  let pp=document.getElementById('photoPub'); if(pp) pp.value='';
+  fermerSheets(); chargerGlobal(); alert('Publié pour tout le monde ✅');
 }
 async function likerPost(id){
   let r=await supabaseClient.from('likes').insert([{post_id:id, user_phone:'zed'}]);
