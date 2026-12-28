@@ -441,6 +441,30 @@ window.doRealSearch = async function(q){
   });
   if(res) res.innerHTML = html;
 };
+<!-- PARAMETRE ZED - VERSION SANS CONFLIT -->
+<div id="menuZed" style="position:fixed;bottom:75px;right:10px;background:#fff;width:275px;border-radius:14px;box-shadow:0 5px 20px #999;display:none;z-index:9999;overflow:hidden">
+  <div onclick="ouvrirMurZed()" style="padding:13px;border-bottom:1px solid #eee">👤 Mon profil</div>
+  <div onclick="ouvrirParametresZed()" style="padding:13px;border-bottom:1px solid #eee">⚙️ Paramètres</div>
+  <div onclick="alert('Tableau de bord')" style="padding:13px;border-bottom:1px solid #eee">📊 Tableau de bord</div>
+  <div onclick="alert('Zedbook IA')" style="padding:13px;border-bottom:1px solid #eee">🤖 Zedbook IA</div>
+  <div onclick="alert('Aide')" style="padding:13px;border-bottom:1px solid #eee">🆘 Aide et assistance</div>
+  <div onclick="alert('Confidentialité')" style="padding:13px;border-bottom:1px solid #eee">🔒 Confidentialité</div>
+  <div onclick="alert('Règles Zedbook')" style="padding:13px;border-bottom:1px solid #eee">📜 Règles de la communauté</div>
+  <div onclick="alert('Groupes')" style="padding:13px;border-bottom:1px solid #eee">👨‍👩‍👧 Groupes</div>
+  <div onclick="alert('Avatars')" style="padding:13px;border-bottom:1px solid #eee">🎭 Avatars</div>
+  <div onclick="alert('Enregistrements')" style="padding:13px;border-bottom:1px solid #eee">🔖 Enregistrements</div>
+  <div onclick="alert('Souvenirs')" style="padding:13px;border-bottom:1px solid #eee">🕰️ Souvenirs</div>
+  <div onclick="alert('Déconnexion')" style="padding:13px;color:red">🚪 Déconnexion</div>
+</div>
+
+<script>
+function toggleMenuZed(){
+  var m = document.getElementById('menuZed');
+  if(m.style.display === 'block'){ m.style.display = 'none'; }
+  else { m.style.display = 'block'; }
+}
+function ouvrirParametresZed(){ alert('Paramètres du profil'); }
+function ouvrirMurZed(){ alert('Mon mur'); }
 </script>
 </body>
 </html>
