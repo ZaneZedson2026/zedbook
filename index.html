@@ -16,7 +16,8 @@
 .post{background:#fff;margin-bottom:12px;padding:12px 0 0}.post-head{display:flex;align-items:center;gap:10px;padding:0 12px}.post-text{padding:8px 12px}
 .z-mini{width:40px;height:40px;border-radius:50%;background:#000;color:#FFD700;display:flex;align-items:center;justify-content:center;font-weight:900;border:2px solid #FFD700;flex-shrink:0;overflow:hidden}.z-mini img{width:100%;height:100%;object-fit:cover}
 .media-wrap{position:relative;background:#000;margin-top:8px}.media-wrap img,.media-wrap video{width:100%;display:block;max-height:600px;object-fit:cover;cursor:zoom-in}
-.son-blanc{position:absolute;bottom:12px;right:12px;width:44px;height:44px;border-radius:50%;background:#fff;border:none;font-size:22px;z-index:5}
+/* PETITE ICÔNE SON COMME FACEBOOK - 28px, blanche, petite */
+.son-blanc{position:absolute;bottom:8px;right:8px;width:28px;height:28px;border-radius:50%;background:#fff;border:none;font-size:14px;z-index:5;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer;padding:0;line-height:1}
 .actions{display:flex;align-items:center;gap:14px;padding:10px 12px;border-top:1px solid #eee;border-bottom:1px solid #eee;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}
 .actions span{cursor:pointer;font-size:24px;display:flex;align-items:center;gap:4px;flex-shrink:0}.actions small{font-size:16px;color:#333}
 .actions .actif{background:#e7f3ff;color:#1877F2;border-radius:20px;padding:4px 10px}.share-pro{width:36px;height:36px;border-radius:50%;background:#f0f2f5;display:flex;align-items:center;justify-content:center;font-size:20px}
@@ -67,8 +68,9 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 <script>
 const SUPABASE_URL="https://cifypzoizqqzediyaduy.supabase.co";const SUPABASE_KEY="sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";const supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let photoChoisie="",photoType="image",postAParager=null,storyActuelle=null,zoomLevel=1,posX=0,posY=0,startDist=0,startScale=1,startX=0,startY=0,enTrainDeBouger=false,zoomOuvert=false;
-let sonActif=localStorage.getItem('zed_son')!=='off';let monId=localStorage.getItem('zed_device_id');if(!monId){monId='zed_'+Date.now()+'_'+Math.floor(Math.random()*99999);localStorage.setItem('zed_device_id',monId);}
+let monId=localStorage.getItem('zed_device_id');if(!monId){monId='zed_'+Date.now()+'_'+Math.floor(Math.random()*99999);localStorage.setItem('zed_device_id',monId);}
 let mesLikes=new Set(JSON.parse(localStorage.getItem('zed_likes')||'[]'));let mesDislikes=new Set(JSON.parse(localStorage.getItem('zed_dislikes')||'[]'));
+let videoAvecSon=null;
 const MOI='Ousmane Coulibaly';
 function toast(m){let t=document.getElementById('toast');t.innerText=m;t.style.display='block';clearTimeout(t._timer);t._timer=setTimeout(()=>{t.style.display='none'},2800);}
 function toggleMenuZed(){let m=document.getElementById('menuZed');m.style.display=m.style.display==='block'?'none':'block';}
@@ -91,17 +93,28 @@ function deconnexion(){if(confirm('Déconnexion ?')){localStorage.clear();toast(
 const bellesImages=["https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400","https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400","https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400","https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400"];
 let idxStory=0;function changerStories(){let box=document.getElementById('storiesBox');if(box.querySelectorAll('.story-vraie').length>0)return;idxStory++;['story1','story2','story3','story4'].forEach((id,i)=>{let el=document.getElementById(id);if(el)el.style.backgroundImage="url('"+bellesImages[(idxStory+i)%bellesImages.length]+"')";});}changerStories();setInterval(changerStories,4000);
 function apercuPhoto(input){let f=input.files?input.files[0]:null;if(!f)return;photoType=f.type.indexOf('video')!==-1?'video':'image';let r=new FileReader();r.onload=function(){photoChoisie=r.result;let img=document.getElementById('apercuImg');let vid=document.getElementById('apercuVideo');if(photoType==='video'){img.style.display='none';vid.src=photoChoisie;vid.style.display='block';}else{vid.style.display='none';img.src=photoChoisie;img.style.display='block';}toast('Photo / vidéo prête ✅');};r.readAsDataURL(f);}
-function mediaHTML(p){let url=p.media_url||p.image_url||"";if(!url)return"";let btn='<button class="son-blanc" onclick="event.stopPropagation();toggleSonPost(this)">'+(sonActif?'🔊':'🔇')+'</button>';if(url.indexOf('data:video')===0||url.indexOf('.mp4')!==-1||p.media_type==='video'){return '<div class="media-wrap"><video data-post="'+p.id+'" src="'+url+'" loop playsinline preload="metadata" onclick="toggleZoomFeed(\''+encodeURIComponent(url)+'\',true)"></video>'+btn+'</div>';}return '<div class="media-wrap"><img data-post="'+p.id+'" src="'+url+'" onclick="toggleZoomFeed(\''+encodeURIComponent(url)+'\',false)">'+btn+'</div>';}
-function toggleZoomFeed(u,v){if(zoomOuvert){fermerZoomFull();return;}ouvrirZoomFull(u,v);}
-function toggleSonPost(btn){sonActif=!sonActif;localStorage.setItem('zed_son',sonActif?'on':'off');document.querySelectorAll('.son-blanc').forEach(b=>{b.innerText=sonActif?'🔊':'🔇';});document.querySelectorAll('.post video').forEach(v=>{v.muted=!sonActif;if(sonActif)v.play().catch(()=>{});});toast(sonActif?'Son activé 🔊':'Son coupé 🔇');}
-document.addEventListener('click',()=>{if(sonActif){document.querySelectorAll('.post video').forEach(v=>{v.muted=false;v.play().catch(()=>{});});}},{once:true});
+function mediaHTML(p){
+let url=p.media_url||p.image_url||"";if(!url)return"";
+if(url.indexOf('data:video')===0||url.indexOf('.mp4')!==-1||p.media_type==='video'){
+return '<div class="media-wrap"><video data-post="'+p.id+'" src="'+url+'" loop muted playsinline preload="metadata" onclick="toggleZoomFeed(\''+encodeURIComponent(url)+'\',true)"></video><button class="son-blanc" onclick="event.stopPropagation();toggleSonPost(this)">🔇</button></div>';
+}
+return '<div class="media-wrap"><img data-post="'+p.id+'" src="'+url+'" onclick="toggleZoomFeed(\''+encodeURIComponent(url)+'\',false)"></div>';
+}
+// SON INDÉPENDANT PAR VIDÉO - ne touche que SA vidéo
+function toggleSonPost(btn){
+let wrap=btn.closest('.media-wrap');let v=wrap?wrap.querySelector('video'):null;if(!v)return;
+if(v.muted){
+// Couper le son de toutes les autres, et mettre son icône à 🔇
+document.querySelectorAll('.post video').forEach(o=>{if(o!==v){o.muted=true;}});document.querySelectorAll('.son-blanc').forEach(b=>{if(b!==btn)b.innerText='🔇';});
+v.muted=false;videoAvecSon=v;btn.innerText='🔊';v.play().catch(()=>{});toast('Son activé pour cette vidéo 🔊');
+}else{v.muted=true;videoAvecSon=null;btn.innerText='🔇';toast('Son coupé 🔇');}
+}
 async function chargerGlobal(){
 let box=document.getElementById('listePosts');
 try{
 let r=await supabaseClient.from('posts').select('*').order('created_at',{ascending:false});
 if(r.error){box.innerHTML='<div class="post"><p style="padding:12px">Erreur : '+r.error.message+'</p></div>';return;}
 let posts=r.data||[];
-// On récupère anciennes réactions + commentaires SANS bloquer si une table bug
 let likesT=[],disT=[],coms=[],reps=[];
 try{let x=await supabaseClient.from('likes').select('*');likesT=x.data||[];}catch(e){}
 try{let x=await supabaseClient.from('dislikes').select('*');disT=x.data||[];}catch(e){}
@@ -112,10 +125,8 @@ if(posts.length===0){box.innerHTML='<div class="post"><p style="padding:12px">Au
 box.innerHTML=posts.map(p=>{
 let nom=p.author_name||p.author||'Zed';
 let vis=p.visibility||p.privacy||'Public';
-// Anciennes réactions : on prend le plus grand entre colonne posts et table likes
-let nbLikeTable=likesT.filter(l=>l.post_id==p.id).length;
-let nbLike=Math.max(nbLikeTable,p.likes||0);
-let nbDis=Math.max(disT.filter(d=>d.post_id==p.id).length,0);
+let nbLike=Math.max(likesT.filter(l=>l.post_id==p.id).length,p.likes||0);
+let nbDis=disT.filter(d=>d.post_id==p.id).length;
 let nbVue=p.views||0;
 let myComs=coms.filter(c=>c.post_id==p.id);
 let jaiLike=mesLikes.has(String(p.id))?'actif':'';
@@ -182,8 +193,19 @@ function partagerVers(type){let lien=location.origin+location.pathname+'?post='+
 async function telechargerPost(){toast('Téléchargement en cours... ⬇️');let r=await supabaseClient.from('posts').select('*').eq('id',postAParager).single();if(!r.data||!(r.data.media_url||r.data.image_url)){toast('Pas de photo / vidéo');return;}let a=document.createElement('a');a.href=r.data.media_url||r.data.image_url;a.download='zedbook-'+postAParager;a.target='_blank';a.click();toast('Téléchargement lancé ✅');}
 async function telechargerPostDirect(pid){toast('Téléchargement en cours... ⬇️');let r=await supabaseClient.from('posts').select('*').eq('id',pid).single();if(!r.data||!(r.data.media_url||r.data.image_url)){toast('Pas de photo / vidéo');return;}let a=document.createElement('a');a.href=r.data.media_url||r.data.image_url;a.download='zedbook-'+pid;a.target='_blank';a.click();fermerMenuDore();toast('Téléchargement lancé ✅');}
 function telechargerStory(){if(!storyActuelle)return;toast('Téléchargement story... ⬇️');let a=document.createElement('a');a.href=storyActuelle;a.download='zedbook-story';a.target='_blank';a.click();toast('Story téléchargée ✅');}
-let observerVideo=new IntersectionObserver((entries)=>{entries.forEach(e=>{let v=e.target;if(e.isIntersecting){v.muted=!sonActif;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});});}else{v.pause();}});},{threshold:0.5});
-function observerToutesVideos(){document.querySelectorAll('.post video').forEach(v=>{v.muted=!sonActif;v.setAttribute('playsinline','');observerVideo.observe(v);});}
+// UNE SEULE VIDÉO JOUE À LA FOIS, COMME FACEBOOK
+let observerVideo=new IntersectionObserver((entries)=>{
+entries.forEach(e=>{
+let v=e.target;
+if(e.isIntersecting){
+// Pause toutes les autres
+document.querySelectorAll('.post video').forEach(o=>{if(o!==v)o.pause();});
+if(v===videoAvecSon){v.muted=false;}else{v.muted=true;}
+v.play().catch(()=>{});
+}else{v.pause();}
+});
+},{threshold:0.5});
+function observerToutesVideos(){document.querySelectorAll('.post video').forEach(v=>{v.muted=true;v.setAttribute('playsinline','');observerVideo.observe(v);});}
 function ouvrirZoomFull(urlEnc,isVideo){let url=decodeURIComponent(urlEnc);let box=document.getElementById('zoomFull');let img=document.getElementById('zoomImg');let vid=document.getElementById('zoomVideo');zoomLevel=1;posX=0;posY=0;appliquerZoom();zoomOuvert=true;if(isVideo){img.style.display='none';vid.style.display='block';vid.src=url;vid.muted=false;vid.play();}else{vid.pause();vid.style.display='none';img.style.display='block';img.src=url;}box.style.display='flex';document.body.style.overflow='hidden';}
 function fermerZoomFull(){document.getElementById('zoomFull').style.display='none';document.getElementById('zoomVideo').pause();document.body.style.overflow='';zoomOuvert=false;}
 function appliquerZoom(){document.getElementById('zoomImg').style.transform='scale('+zoomLevel+') translate('+posX+'px,'+posY+'px)';}
