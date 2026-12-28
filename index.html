@@ -158,7 +158,6 @@ function zoomZ(){ let p=localStorage.getItem('zed_photo'); let m=document.getEle
 function fermerZoom(){ document.getElementById('modalZoom').style.display='none'; }
 function deconnexion(){ if(confirm('Déconnexion ?')){ localStorage.clear(); alert('Déconnecté'); } }
 
-// Belles images stories qui changent toutes seules
 const bellesImages = [
   "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400",
   "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400",
@@ -231,7 +230,6 @@ async function chargerGlobal(){
 async function publierGlobal(){
   let t=document.getElementById('textePub').value;
   let v=document.getElementById('visibilite').value;
-  // Plus de vilain message qui bloque. On publie même si c'est juste une photo ou juste un texte.
   let contenu = t || '';
   let r=await supabaseClient.from('posts').insert([{author:'Zana Ousmane Coulibaly', content:contenu, privacy:v, image_url:photoChoisie, media_type:photoType}]);
   if(r.error){
@@ -247,21 +245,34 @@ async function publierGlobal(){
 }
 
 async function likerPost(id){
-  let r=await supabaseClient.from('likes').insert([{post_id:id, user_phone:'zed'}]);
-  if(r.error) alert('Erreur Like : '+r.error.message); else chargerGlobal();
+  let check = await supabaseClient.from('likes').select('*').eq('post_id', id).eq('user_phone','zed');
+  if(check.data && check.data.length > 0){
+    await supabaseClient.from('likes').delete().eq('id', check.data[0].id);
+    chargerGlobal(); return;
+  }
+  let r = await supabaseClient.from('likes').insert([{post_id:id, user_phone:'zed', author:'Zana'}]);
+  if(r.error) alert('Erreur Like exacte : ' + r.error.message);
+  else chargerGlobal();
 }
 async function dislikerPost(id){
-  let r=await supabaseClient.from('dislikes').insert([{post_id:id, user_phone:'zed'}]);
-  if(r.error) alert('Erreur Dislike : '+r.error.message); else chargerGlobal();
+  let check = await supabaseClient.from('dislikes').select('*').eq('post_id', id).eq('user_phone','zed');
+  if(check.data && check.data.length > 0){
+    await supabaseClient.from('dislikes').delete().eq('id', check.data[0].id);
+    chargerGlobal(); return;
+  }
+  let r = await supabaseClient.from('dislikes').insert([{post_id:id, user_phone:'zed', author:'Zana'}]);
+  if(r.error) alert('Erreur Dislike exacte : ' + r.error.message);
+  else chargerGlobal();
 }
 async function commenterPost(id){
-  let txt=prompt('Ton commentaire ?'); if(!txt) return;
-  let r=await supabaseClient.from('commentaires').insert([{post_id:id, user_phone:'zed', content:txt}]);
-  if(r.error) alert('Erreur Commentaire : '+r.error.message); else chargerGlobal();
+  let txt = prompt('Ton commentaire ?'); if(!txt) return;
+  let r = await supabaseClient.from('commentaires').insert([{post_id:id, user_phone:'zed', author:'Zana', content:txt}]);
+  if(r.error) alert('Erreur Commentaire exacte : ' + r.error.message);
+  else chargerGlobal();
 }
 async function repondreCommentaire(cid,pid){
   let txt=prompt('Ta réponse ?'); if(!txt) return;
-  let r=await supabaseClient.from('reponses').insert([{commentaire_id:cid, post_id:pid, user_phone:'zed', content:txt}]);
+  let r=await supabaseClient.from('reponses').insert([{commentaire_id:cid, post_id:pid, user_phone:'zed', author:'Zana', content:txt}]);
   if(r.error) alert('Erreur Réponse : '+r.error.message); else chargerGlobal();
 }
 let saved=localStorage.getItem('zed_photo'); if(saved) afficherPhoto(saved);
