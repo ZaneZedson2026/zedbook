@@ -29,7 +29,6 @@
 .media-wrap{position:relative;width:100%;margin-top:8px;background:#000}
 .media-wrap img,.media-wrap video{width:100%;display:block;border-radius:0;cursor:zoom-in;max-height:600px;object-fit:cover}
 .son-blanc{position:absolute;bottom:12px;right:12px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.95);border:none;font-size:22px;cursor:pointer;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center}
-/* Oeil sur la MEME ligne */
 .actions{display:flex;align-items:center;gap:14px;padding:10px 12px;border-top:1px solid #eee;border-bottom:1px solid #eee;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}
 .actions span{cursor:pointer;font-size:24px;user-select:none;display:flex;align-items:center;gap:4px;flex-shrink:0}
 .actions span small{font-size:16px;color:#333}
@@ -168,13 +167,7 @@ let mesDislikes = new Set(JSON.parse(localStorage.getItem('zed_dislikes')||'[]')
 let monId = localStorage.getItem('zed_device_id');
 if(!monId){ monId='zed_'+Date.now()+'_'+Math.floor(Math.random()*99999); localStorage.setItem('zed_device_id',monId); }
 const MOI = 'Zana Ousmane Coulibaly';
-
-// Messages automatiques
-function toast(msg){
-  let t=document.getElementById('toast'); t.innerText=msg; t.style.display='block';
-  clearTimeout(t._timer); t._timer=setTimeout(()=>{ t.style.display='none'; },2800);
-}
-
+function toast(msg){ let t=document.getElementById('toast'); t.innerText=msg; t.style.display='block'; clearTimeout(t._timer); t._timer=setTimeout(()=>{ t.style.display='none'; },2800); }
 function toggleMenuZed(){ var m=document.getElementById('menuZed'); m.style.display=(m.style.display==='block')?'none':'block'; }
 function fermerSheets(){ document.querySelectorAll('.sheet').forEach(s=>s.style.display='none'); document.getElementById('menuZed').style.display='none'; document.getElementById('menuDore').style.display='none'; }
 function ouvrirSheet(id){ fermerSheets(); document.getElementById(id).style.display='block'; }
@@ -192,14 +185,11 @@ function choisirAvatar(a){ toast('Avatar '+a+' choisi ✅'); }
 function zoomZ(){ let p=localStorage.getItem('zed_photo'); let m=document.getElementById('modalZoom'); let img=document.getElementById('imgZoom'); if(p){ img.src=p; m.style.display='flex'; } }
 function fermerZoom(){ document.getElementById('modalZoom').style.display='none'; }
 function deconnexion(){ if(confirm('Déconnexion ?')){ localStorage.clear(); toast('Déconnecté'); } }
-
 const bellesImages = ["https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400","https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400","https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400","https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400"];
 let idxStory=0;
 function changerStoriesSiPasDeVraies(){ let box=document.getElementById('storiesBox'); if(box.querySelectorAll('.story-vraie').length>0) return; idxStory++; ['story1','story2','story3','story4'].forEach((id,i)=>{ let el=document.getElementById(id); if(el) el.style.backgroundImage="url('"+bellesImages[(idxStory+i)%bellesImages.length]+"')"; }); }
 changerStoriesSiPasDeVraies(); setInterval(changerStoriesSiPasDeVraies,4000);
-
 function apercuPhoto(input){ let f=input.files?input.files[0]:null; if(!f) return; photoType=f.type.indexOf('video')!==-1?'video':'image'; let r=new FileReader(); r.onload=function(){ photoChoisie=r.result; let img=document.getElementById('apercuImg'); let vid=document.getElementById('apercuVideo'); if(photoType==='video'){ img.style.display='none'; vid.src=photoChoisie; vid.style.display='block'; } else { vid.style.display='none'; img.src=photoChoisie; img.style.display='block'; } toast('Photo / vidéo prête ✅'); }; r.readAsDataURL(f); }
-
 function mediaHTML(p){
   let url=p.image_url||p.media_url||"";
   if(!url) return "";
@@ -210,65 +200,66 @@ function mediaHTML(p){
   }
   return '<div class="media-wrap"><img data-post="'+p.id+'" src="'+url+'" onclick="toggleZoomFeed(\''+encodeURIComponent(url)+'\',false)">'+btnSon+'</div>';
 }
-// 1 clic = plein écran, 2ème clic = retour
-function toggleZoomFeed(urlEnc,isVid){
-  if(zoomOuvert){ fermerZoomFull(); return; }
-  ouvrirZoomFull(urlEnc,isVid);
-}
+function toggleZoomFeed(urlEnc,isVid){ if(zoomOuvert){ fermerZoomFull(); return; } ouvrirZoomFull(urlEnc,isVid); }
 function toggleSonPost(btn){
   sonActif=!sonActif; localStorage.setItem('zed_son', sonActif?'on':'off');
   document.querySelectorAll('.son-blanc').forEach(b=>{ b.innerText=sonActif?'🔊':'🔇'; });
   document.querySelectorAll('.post video').forEach(v=>{ v.muted=!sonActif; if(sonActif) v.play().catch(()=>{}); });
   toast(sonActif?'Son activé 🔊':'Son coupé 🔇');
 }
-// Premier toucher = autorise le son pour toutes les vidéos
 document.addEventListener('click',()=>{ if(sonActif){ document.querySelectorAll('.post video').forEach(v=>{ v.muted=false; v.play().catch(()=>{}); }); } },{once:true});
 
 async function chargerGlobal(){
   let box=document.getElementById('listePosts');
-  let r=await supabaseClient.from('posts').select('*').order('created_at',{ascending:false});
-  if(r.error){ box.innerHTML='<div class="post"><p style="padding:12px">Erreur : '+r.error.message+'</p></div>'; return; }
-  let posts=r.data||[];
-  let likesR=await supabaseClient.from('likes').select('*');
-  let disR=await supabaseClient.from('dislikes').select('*');
-  let comR=await supabaseClient.from('commentaires').select('*').order('created_at',{ascending:true});
-  let repR=await supabaseClient.from('reponses').select('*').order('created_at',{ascending:true});
-  let vuesR=await supabaseClient.from('vues').select('*');
-  let likes=likesR.data||[], dislikes=disR.data||[], coms=comR.data||[], reps=repR.data||[], vues=vuesR.data||[];
-  document.getElementById('statsDashboard').innerHTML='Posts : '+posts.length+'<br>Likes : '+likes.length+'<br>Commentaires : '+coms.length+'<br>Vues : '+vues.length;
-  if(posts.length===0){ box.innerHTML='<div class="post"><p style="padding:12px">Aucune publication pour le moment. Sois le premier !</p></div>'; chargerStories(); return; }
-  box.innerHTML=posts.map(p=>{
-    let nbLike=likes.filter(l=>l.post_id==p.id).length;
-    let nbDis=dislikes.filter(d=>d.post_id==p.id).length;
-    let nbVue=vues.filter(v=>v.post_id==p.id).length;
-    let myComs=coms.filter(c=>c.post_id==p.id);
-    let jaiLike = mesLikes.has(String(p.id)) ? 'actif' : '';
-    let jaiDis = mesDislikes.has(String(p.id)) ? 'actif' : '';
-    let comHtml=myComs.map(c=>{
-      let myReps=reps.filter(rp=>rp.commentaire_id==c.id);
-      let repHtml=myReps.map(rp=>'<div class="comment" style="margin-left:40px" oncontextmenu="ouvrirMenuDore(event,\'reponse\','+rp.id+',\''+(rp.content||'').replace(/'/g,"\\'")+'\')" ontouchstart="demarrerAppuiLong(event,\'reponse\','+rp.id+',\''+(rp.content||'').replace(/'/g,"\\'")+'\')"><b>'+(rp.author||'Zed')+'</b> : '+(rp.content||'')+'<div class="com-actions"><span onclick="likerCommentaire(this)">👍 <small>0</small></span><span onclick="dislikerCommentaire(this)">👎 <small>0</small></span><span onclick="afficherReponseInput('+c.id+','+p.id+')">↪</span></div></div>').join('');
-      return '<div class="comment" oncontextmenu="ouvrirMenuDore(event,\'commentaire\','+c.id+',\''+(c.content||'').replace(/'/g,"\\'")+'\')" ontouchstart="demarrerAppuiLong(event,\'commentaire\','+c.id+',\''+(c.content||'').replace(/'/g,"\\'")+'\')"><b>'+(c.author||'Zed')+'</b> : '+(c.content||'')+'<div class="com-actions"><span onclick="likerCommentaire(this)">👍 <small>0</small></span><span onclick="dislikerCommentaire(this)">👎 <small>0</small></span><span onclick="afficherReponseInput('+c.id+','+p.id+')">↪</span></div><div id="rep-input-'+c.id+'" style="display:none" class="comment-input"><input id="rep-txt-'+c.id+'" placeholder="Répondre..."><button onclick="envoyerReponse('+c.id+','+p.id+')">➤</button></div></div>'+repHtml;
+  box.innerHTML='<p style="text-align:center">Chargement du fil...</p>';
+  try{
+    let r=await supabaseClient.from('posts').select('*').order('created_at',{ascending:false});
+    if(r.error){ box.innerHTML='<div class="post"><p style="padding:12px">Erreur posts : '+r.error.message+'<br><button onclick="chargerGlobal()" style="background:#FFD700;font-weight:900">↻ Réessayer</button></p></div>'; return; }
+    let posts=r.data||[];
+    let likes=[], dislikes=[], coms=[], reps=[], vues=[];
+    try{ let x=await supabaseClient.from('likes').select('*'); likes=x.data||[]; }catch(e){}
+    try{ let x=await supabaseClient.from('dislikes').select('*'); dislikes=x.data||[]; }catch(e){}
+    try{ let x=await supabaseClient.from('commentaires').select('*').order('created_at',{ascending:true}); coms=x.data||[]; }catch(e){}
+    try{ let x=await supabaseClient.from('reponses').select('*').order('created_at',{ascending:true}); reps=x.data||[]; }catch(e){}
+    try{ let x=await supabaseClient.from('vues').select('*'); vues=x.data||[]; }catch(e){}
+    document.getElementById('statsDashboard').innerHTML='Posts : '+posts.length+'<br>Likes : '+likes.length+'<br>Commentaires : '+coms.length+'<br>Vues : '+vues.length;
+    if(posts.length===0){ box.innerHTML='<div class="post"><p style="padding:12px">Aucune publication pour le moment. Sois le premier !</p></div>'; chargerStories(); return; }
+    box.innerHTML=posts.map(p=>{
+      let nbLike=likes.filter(l=>l.post_id==p.id).length;
+      let nbDis=dislikes.filter(d=>d.post_id==p.id).length;
+      let nbVue=vues.filter(v=>v.post_id==p.id).length;
+      let myComs=coms.filter(c=>c.post_id==p.id);
+      let jaiLike = mesLikes.has(String(p.id)) ? 'actif' : '';
+      let jaiDis = mesDislikes.has(String(p.id)) ? 'actif' : '';
+      let comHtml=myComs.map(c=>{
+        let myReps=reps.filter(rp=>rp.commentaire_id==c.id);
+        let repHtml=myReps.map(rp=>'<div class="comment" style="margin-left:40px" oncontextmenu="ouvrirMenuDore(event,\'reponse\','+rp.id+',\''+(rp.content||'').replace(/\'/g,"\\\'")+'\')" ontouchstart="demarrerAppuiLong(event,\'reponse\','+rp.id+',\''+(rp.content||'').replace(/\'/g,"\\\'")+'\')"><b>'+(rp.author||'Zed')+'</b> : '+(rp.content||'')+'<div class="com-actions"><span onclick="likerCommentaire(this)">👍 <small>0</small></span><span onclick="dislikerCommentaire(this)">👎 <small>0</small></span><span onclick="afficherReponseInput('+c.id+','+p.id+')">↪</span></div></div>').join('');
+        return '<div class="comment" oncontextmenu="ouvrirMenuDore(event,\'commentaire\','+c.id+',\''+(c.content||'').replace(/\'/g,"\\\'")+'\')" ontouchstart="demarrerAppuiLong(event,\'commentaire\','+c.id+',\''+(c.content||'').replace(/\'/g,"\\\'")+'\')"><b>'+(c.author||'Zed')+'</b> : '+(c.content||'')+'<div class="com-actions"><span onclick="likerCommentaire(this)">👍 <small>0</small></span><span onclick="dislikerCommentaire(this)">👎 <small>0</small></span><span onclick="afficherReponseInput('+c.id+','+p.id+')">↪</span></div><div id="rep-input-'+c.id+'" style="display:none" class="comment-input"><input id="rep-txt-'+c.id+'" placeholder="Répondre..."><button onclick="envoyerReponse('+c.id+','+p.id+')">➤</button></div></div>'+repHtml;
+      }).join('');
+      let dateJolie=p.created_at?new Date(p.created_at).toLocaleString('fr-FR'):'';
+      let estMoi = (p.author===MOI || p.author==='Zed' || p.author==='Zana');
+      return '<div class="post"><div class="post-head"><div class="z-mini" onclick="ouvrirSheet(\'sheetMur\')">Z</div><div><b>'+(p.author||'Zed')+'</b><br><small>🌍 '+(p.privacy||'Public')+' • '+dateJolie+'</small></div><button onclick="ouvrirMenuPost(event,'+p.id+',\''+(p.content||'').replace(/\'/g,"\\\'")+'\','+estMoi+')" style="margin-left:auto;border:none;background:none;font-size:26px;cursor:pointer">⋯</button></div>'+(p.content&&p.content!=='📷 Photo'?'<p class="post-text">'+p.content+'</p>':'')+mediaHTML(p)+'<div class="actions"><span class="'+jaiLike+'" onclick="likerPost('+p.id+',this)">👍 <small id="like-'+p.id+'">'+nbLike+'</small></span><span class="'+jaiDis+'" onclick="dislikerPost('+p.id+',this)">👎 <small id="dis-'+p.id+'">'+nbDis+'</small></span><span onclick="toggleCommentaires('+p.id+')">💬 <small>'+myComs.length+'</small></span><span onclick="ouvrirPartage('+p.id+')"><span class="share-pro">➦</span> <small id="share-'+p.id+'">0</small></span><span onclick="enregistrerPost('+p.id+')">🔖</span><span>👁️ <small>'+nbVue+'</small></span></div><div id="bloc-com-'+p.id+'" style="display:none"><div id="coms-'+p.id+'">'+comHtml+'</div><div class="comment-input"><input id="input-com-'+p.id+'" placeholder="Écrire un commentaire..."><button onclick="envoyerCommentaire('+p.id+')">➤</button></div></div></div>';
     }).join('');
-    let dateJolie=p.created_at?new Date(p.created_at).toLocaleString('fr-FR'):'';
-    let estMoi = (p.author===MOI || p.author==='Zed' || p.author==='Zana');
-    // Oeil sur la MEME ligne, pas de margin-left auto qui le fait tomber
-    return '<div class="post"><div class="post-head"><div class="z-mini" onclick="ouvrirSheet(\'sheetMur\')">Z</div><div><b>'+(p.author||'Zed')+'</b><br><small>🌍 '+(p.privacy||'Public')+' • '+dateJolie+'</small></div><button onclick="ouvrirMenuPost(event,'+p.id+',\''+(p.content||'').replace(/'/g,"\\'")+'\','+estMoi+')" style="margin-left:auto;border:none;background:none;font-size:26px;cursor:pointer">⋯</button></div>'+(p.content&&p.content!=='📷 Photo'?'<p class="post-text">'+p.content+'</p>':'')+mediaHTML(p)+'<div class="actions"><span class="'+jaiLike+'" onclick="likerPost('+p.id+',this)">👍 <small id="like-'+p.id+'">'+nbLike+'</small></span><span class="'+jaiDis+'" onclick="dislikerPost('+p.id+',this)">👎 <small id="dis-'+p.id+'">'+nbDis+'</small></span><span onclick="toggleCommentaires('+p.id+')">💬 <small>'+myComs.length+'</small></span><span onclick="ouvrirPartage('+p.id+')"><span class="share-pro">➦</span> <small id="share-'+p.id+'">0</small></span><span onclick="enregistrerPost('+p.id+')">🔖</span><span>👁️ <small>'+nbVue+'</small></span></div><div id="bloc-com-'+p.id+'" style="display:none"><div id="coms-'+p.id+'">'+comHtml+'</div><div class="comment-input"><input id="input-com-'+p.id+'" placeholder="Écrire un commentaire..."><button onclick="envoyerCommentaire('+p.id+')">➤</button></div></div></div>';
-  }).join('');
-  observerToutesVideos();
-  chargerStories();
+    observerToutesVideos();
+    chargerStories();
+  }catch(err){
+    box.innerHTML='<div class="post"><p style="padding:12px">Erreur fil : '+err.message+'<br><button onclick="chargerGlobal()" style="background:#FFD700;font-weight:900">↻ Réessayer</button></p></div>';
+  }
 }
 
 async function chargerStories(){
-  let r=await supabaseClient.from('stories').select('*').order('created_at',{ascending:false}).limit(10);
-  if(!r.data||r.data.length===0) return;
-  let box=document.getElementById('storiesBox');
-  let html='<div class="story" onclick="ouvrirSheet(\'sheetPub\')"><b>+ Créer une story</b><span>Ma story</span></div>';
-  html+=r.data.map(s=>{
-    let url=s.image_url||'';
-    let isVid=s.media_type==='video'||url.indexOf('data:[STRIPPED]
-    return '<div class="story story-vraie" style="background-image:url(\''+(isVid?'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400':url)+'\')" onclick="ouvrirStoryViewer(\''+encodeURIComponent(url)+'\','+isVid+')"><b>'+(s.author||'Zed')+'</b><span>⭐ Story • Voir</span></div>';
-  }).join('');
-  box.innerHTML=html;
+  try{
+    let r=await supabaseClient.from('stories').select('*').order('created_at',{ascending:false}).limit(10);
+    if(!r.data||r.data.length===0) return;
+    let box=document.getElementById('storiesBox');
+    let html='<div class="story" onclick="ouvrirSheet(\'sheetPub\')"><b>+ Créer une story</b><span>Ma story</span></div>';
+    html+=r.data.map(s=>{
+      let url=s.image_url||'';
+      let isVid=s.media_type==='video'||url.indexOf('data:[STRIPPED]
+      return '<div class="story story-vraie" style="background-image:url(\''+(isVid?'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400':url)+'\')" onclick="ouvrirStoryViewer(\''+encodeURIComponent(url)+'\','+isVid+')"><b>'+(s.author||'Zed')+'</b><span>⭐ Story • Voir</span></div>';
+    }).join('');
+    box.innerHTML=html;
+  }catch(e){}
 }
 
 function toggleCommentaires(pid){
@@ -482,7 +473,6 @@ function getDist(t){ let dx=t[0].clientX-t[1].clientX; let dy=t[0].clientY-t[1].
 zoomImgEl.addEventListener('touchstart',(e)=>{ if(e.touches.length===2){ startDist=getDist(e.touches); startScale=zoomLevel; } else if(e.touches.length===1&&zoomLevel>1){ enTrainDeBouger=true; startX=e.touches[0].clientX-posX; startY=e.touches[0].clientY-posY; } });
 zoomImgEl.addEventListener('touchmove',(e)=>{ if(e.touches.length===2){ e.preventDefault(); let nd=getDist(e.touches); zoomLevel=Math.max(1,Math.min(4,startScale*(nd/startDist))); appliquerZoom(); } else if(e.touches.length===1&&enTrainDeBouger){ posX=e.touches[0].clientX-startX; posY=e.touches[0].clientY-startY; appliquerZoom(); } },{passive:false});
 zoomImgEl.addEventListener('touchend',()=>{ enTrainDeBouger=false; if(zoomLevel===1){ posX=0; posY=0; } });
-// 1 clic en plein écran = retour, si pas zoomé
 zoomImgEl.addEventListener('click',()=>{ if(zoomLevel===1) fermerZoomFull(); });
 zoomImgEl.addEventListener('dblclick',()=>{ zoomLevel=zoomLevel===1?2:1; posX=0; posY=0; appliquerZoom(); });
 
