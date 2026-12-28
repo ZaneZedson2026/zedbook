@@ -16,12 +16,12 @@
 .post{background:#fff;margin-bottom:12px;padding:12px 0 0}.post-head{display:flex;align-items:center;gap:10px;padding:0 12px}.post-text{padding:8px 12px}
 .z-mini{width:40px;height:40px;border-radius:50%;background:#000;color:#FFD700;display:flex;align-items:center;justify-content:center;font-weight:900;border:2px solid #FFD700;flex-shrink:0;overflow:hidden}.z-mini img{width:100%;height:100%;object-fit:cover}
 .media-wrap{position:relative;background:#000;margin-top:8px}.media-wrap img,.media-wrap video{width:100%;display:block;max-height:600px;object-fit:cover;cursor:zoom-in}
-/* PETITE ICÔNE SON COMME FACEBOOK - 28px, blanche, petite */
 .son-blanc{position:absolute;bottom:8px;right:8px;width:28px;height:28px;border-radius:50%;background:#fff;border:none;font-size:14px;z-index:5;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer;padding:0;line-height:1}
 .actions{display:flex;align-items:center;gap:14px;padding:10px 12px;border-top:1px solid #eee;border-bottom:1px solid #eee;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}
 .actions span{cursor:pointer;font-size:24px;display:flex;align-items:center;gap:4px;flex-shrink:0}.actions small{font-size:16px;color:#333}
-.actions .actif{background:#e7f3ff;color:#1877F2;border-radius:20px;padding:4px 10px}.share-pro{width:36px;height:36px;border-radius:50%;background:#f0f2f5;display:flex;align-items:center;justify-content:center;font-size:20px}
-.comment{background:#f0f2f5;border-radius:12px;padding:8px 10px;margin:6px 12px 6px 32px}.comment .com-actions{display:flex;gap:14px;margin-top:6px;font-size:18px}.comment-input{display:flex;gap:6px;margin:8px 12px}.comment-input input{flex:1;border-radius:20px;background:#f0f2f5;border:none;padding:10px}.comment-input button{width:52px;background:#FFD700;border:none;border-radius:20px;font-weight:900}
+.actions .actif,.com-actions .actif{background:#e7f3ff;color:#1877F2;border-radius:20px;padding:4px 10px}.share-pro{width:36px;height:36px;border-radius:50%;background:#f0f2f5;display:flex;align-items:center;justify-content:center;font-size:20px}
+.comment{background:#f0f2f5;border-radius:12px;padding:8px 10px;margin:6px 12px 6px 32px;user-select:none}.comment .com-actions{display:flex;gap:14px;margin-top:6px;font-size:18px}.comment .com-actions span{cursor:pointer;display:flex;align-items:center;gap:4px}.comment .com-actions small{font-size:15px}
+.comment-input{display:flex;gap:6px;margin:8px 12px}.comment-input input{flex:1;border-radius:20px;background:#f0f2f5;border:none;padding:10px}.comment-input button{width:52px;background:#FFD700;border:none;border-radius:20px;font-weight:900}
 .menu-dore{position:fixed;z-index:9999;background:#fff;border:3px solid #FFD700;border-radius:16px;min-width:220px;display:none;overflow:hidden}.menu-dore div{padding:12px 14px;border-bottom:1px solid #eee}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;align-items:center;padding:8px 4px;z-index:100;box-shadow:0 -1px 8px #ddd}.bottom button{border:none;background:none;font-size:28px}.plus{background:#FFD700!important;border-radius:50%!important;width:56px;height:56px!important;font-size:32px!important}
 .groupe{width:44px!important;height:44px!important;display:flex!important;justify-content:center!important;align-items:center!important;padding:0!important;font-size:20px!important}.groupe span{margin-right:-14px}.groupe span:last-child{margin-right:0}
@@ -69,7 +69,6 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 const SUPABASE_URL="https://cifypzoizqqzediyaduy.supabase.co";const SUPABASE_KEY="sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";const supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let photoChoisie="",photoType="image",postAParager=null,storyActuelle=null,zoomLevel=1,posX=0,posY=0,startDist=0,startScale=1,startX=0,startY=0,enTrainDeBouger=false,zoomOuvert=false;
 let monId=localStorage.getItem('zed_device_id');if(!monId){monId='zed_'+Date.now()+'_'+Math.floor(Math.random()*99999);localStorage.setItem('zed_device_id',monId);}
-let mesLikes=new Set(JSON.parse(localStorage.getItem('zed_likes')||'[]'));let mesDislikes=new Set(JSON.parse(localStorage.getItem('zed_dislikes')||'[]'));
 let videoAvecSon=null;
 const MOI='Ousmane Coulibaly';
 function toast(m){let t=document.getElementById('toast');t.innerText=m;t.style.display='block';clearTimeout(t._timer);t._timer=setTimeout(()=>{t.style.display='none'},2800);}
@@ -100,27 +99,28 @@ return '<div class="media-wrap"><video data-post="'+p.id+'" src="'+url+'" loop m
 }
 return '<div class="media-wrap"><img data-post="'+p.id+'" src="'+url+'" onclick="toggleZoomFeed(\''+encodeURIComponent(url)+'\',false)"></div>';
 }
-// SON INDÉPENDANT PAR VIDÉO - ne touche que SA vidéo
 function toggleSonPost(btn){
 let wrap=btn.closest('.media-wrap');let v=wrap?wrap.querySelector('video'):null;if(!v)return;
-if(v.muted){
-// Couper le son de toutes les autres, et mettre son icône à 🔇
-document.querySelectorAll('.post video').forEach(o=>{if(o!==v){o.muted=true;}});document.querySelectorAll('.son-blanc').forEach(b=>{if(b!==btn)b.innerText='🔇';});
-v.muted=false;videoAvecSon=v;btn.innerText='🔊';v.play().catch(()=>{});toast('Son activé pour cette vidéo 🔊');
-}else{v.muted=true;videoAvecSon=null;btn.innerText='🔇';toast('Son coupé 🔇');}
+if(v.muted){document.querySelectorAll('.post video').forEach(o=>{if(o!==v)o.muted=true;});document.querySelectorAll('.son-blanc').forEach(b=>{if(b!==btn)b.innerText='🔇';});v.muted=false;videoAvecSon=v;btn.innerText='🔊';v.play().catch(()=>{});toast('Son activé pour cette vidéo 🔊');}
+else{v.muted=true;videoAvecSon=null;btn.innerText='🔇';toast('Son coupé 🔇');}
 }
+function esc(s){return (s||'').replace(/'/g,"\\'").replace(/"/g,'');}
 async function chargerGlobal(){
 let box=document.getElementById('listePosts');
 try{
 let r=await supabaseClient.from('posts').select('*').order('created_at',{ascending:false});
 if(r.error){box.innerHTML='<div class="post"><p style="padding:12px">Erreur : '+r.error.message+'</p></div>';return;}
 let posts=r.data||[];
-let likesT=[],disT=[],coms=[],reps=[];
+let likesT=[],disT=[],coms=[],reps=[],cLikes=[],cDis=[],rLikes=[],rDis=[];
 try{let x=await supabaseClient.from('likes').select('*');likesT=x.data||[];}catch(e){}
 try{let x=await supabaseClient.from('dislikes').select('*');disT=x.data||[];}catch(e){}
 try{let x=await supabaseClient.from('commentaires').select('*').order('created_at',{ascending:true});coms=x.data||[];}catch(e){}
 try{let x=await supabaseClient.from('reponses').select('*').order('created_at',{ascending:true});reps=x.data||[];}catch(e){}
-document.getElementById('statsDashboard').innerHTML='Posts : '+posts.length+'<br>Likes table : '+likesT.length+'<br>Commentaires : '+coms.length;
+try{let x=await supabaseClient.from('commentaire_likes').select('*');cLikes=x.data||[];}catch(e){}
+try{let x=await supabaseClient.from('commentaire_dislikes').select('*');cDis=x.data||[];}catch(e){}
+try{let x=await supabaseClient.from('reponse_likes').select('*');rLikes=x.data||[];}catch(e){}
+try{let x=await supabaseClient.from('reponse_dislikes').select('*');rDis=x.data||[];}catch(e){}
+document.getElementById('statsDashboard').innerHTML='Posts : '+posts.length+'<br>Commentaires : '+coms.length;
 if(posts.length===0){box.innerHTML='<div class="post"><p style="padding:12px">Aucune publication.</p></div>';return;}
 box.innerHTML=posts.map(p=>{
 let nom=p.author_name||p.author||'Zed';
@@ -129,39 +129,82 @@ let nbLike=Math.max(likesT.filter(l=>l.post_id==p.id).length,p.likes||0);
 let nbDis=disT.filter(d=>d.post_id==p.id).length;
 let nbVue=p.views||0;
 let myComs=coms.filter(c=>c.post_id==p.id);
-let jaiLike=mesLikes.has(String(p.id))?'actif':'';
-let jaiDis=mesDislikes.has(String(p.id))?'actif':'';
+let jaiLike=likesT.some(l=>l.post_id==p.id&&l.user_phone==monId)?'actif':'';
+let jaiDis=disT.some(d=>d.post_id==p.id&&d.user_phone==monId)?'actif':'';
 let comHtml=myComs.map(c=>{
 let myReps=reps.filter(rp=>rp.commentaire_id==c.id);
-let repHtml=myReps.map(rp=>'<div class="comment" style="margin-left:40px"><b>'+(rp.author||rp.author_name||'Zed')+'</b> : '+(rp.content||'')+'</div>').join('');
-return '<div class="comment"><b>'+(c.author||c.author_name||'Zed')+'</b> : '+(c.content||'')+'<div class="com-actions"><span onclick="toast(\'Tu as aimé ❤️\')">👍 <small>0</small></span><span>👎 <small>0</small></span><span onclick="afficherReponseInput('+c.id+','+p.id+')">↪</span></div><div id="rep-input-'+c.id+'" style="display:none" class="comment-input"><input id="rep-txt-'+c.id+'" placeholder="Répondre..."><button onclick="envoyerReponse('+c.id+','+p.id+')">➤</button></div></div>'+repHtml;
+let repHtml=myReps.map(rp=>{
+let rl=rLikes.filter(x=>x.reponse_id==rp.id).length;
+let rd=rDis.filter(x=>x.reponse_id==rp.id).length;
+let jaiRL=rLikes.some(x=>x.reponse_id==rp.id&&x.user_phone==monId)?'actif':'';
+let jaiRD=rDis.some(x=>x.reponse_id==rp.id&&x.user_phone==monId)?'actif':'';
+return '<div class="comment" style="margin-left:40px" oncontextmenu="ouvrirMenuDore(event,\'reponse\','+rp.id+',\''+esc(rp.content)+'\')" ontouchstart="demarrerAppuiLong(event,\'reponse\','+rp.id+',\''+esc(rp.content)+'\')" ontouchend="annulerAppuiLong()"><b>'+(rp.author||'Zed')+'</b> : '+(rp.content||'')+'<div class="com-actions"><span class="'+jaiRL+'" onclick="event.stopPropagation();reagirCom(\'reponse\','+rp.id+',\'like\',this)">👍 <small>'+rl+'</small></span><span class="'+jaiRD+'" onclick="event.stopPropagation();reagirCom(\'reponse\','+rp.id+',\'dislike\',this)">👎 <small>'+rd+'</small></span></div></div>';
+}).join('');
+let cl=cLikes.filter(x=>x.commentaire_id==c.id).length;
+let cd=cDis.filter(x=>x.commentaire_id==c.id).length;
+let jaiCL=cLikes.some(x=>x.commentaire_id==c.id&&x.user_phone==monId)?'actif':'';
+let jaiCD=cDis.some(x=>x.commentaire_id==c.id&&x.user_phone==monId)?'actif':'';
+return '<div class="comment" oncontextmenu="ouvrirMenuDore(event,\'commentaire\','+c.id+',\''+esc(c.content)+'\')" ontouchstart="demarrerAppuiLong(event,\'commentaire\','+c.id+',\''+esc(c.content)+'\')" ontouchend="annulerAppuiLong()"><b>'+(c.author||'Zed')+'</b> : '+(c.content||'')+'<div class="com-actions"><span class="'+jaiCL+'" onclick="event.stopPropagation();reagirCom(\'commentaire\','+c.id+',\'like\',this)">👍 <small>'+cl+'</small></span><span class="'+jaiCD+'" onclick="event.stopPropagation();reagirCom(\'commentaire\','+c.id+',\'dislike\',this)">👎 <small>'+cd+'</small></span><span onclick="event.stopPropagation();afficherReponseInput('+c.id+','+p.id+')">↪</span></div><div id="rep-input-'+c.id+'" style="display:none" class="comment-input"><input id="rep-txt-'+c.id+'" placeholder="Répondre..."><button onclick="envoyerReponse('+c.id+','+p.id+')">➤</button></div></div>'+repHtml;
 }).join('');
 let dateJolie=p.created_at?new Date(p.created_at).toLocaleString('fr-FR'):'';
-let safe=(p.content||'').replace(/'/g,"\\'");
-return '<div class="post"><div class="post-head"><div class="z-mini" onclick="ouvrirSheet(\'sheetMur\')">Z</div><div><b>'+nom+'</b><br><small>🌍 '+vis+' • '+dateJolie+'</small></div><button onclick="ouvrirMenuPost(event,'+p.id+',\''+safe+'\')" style="margin-left:auto;border:none;background:none;font-size:26px">⋯</button></div>'+(p.content?'<p class="post-text">'+p.content+'</p>':'')+mediaHTML(p)+'<div class="actions"><span class="'+jaiLike+'" onclick="likerPost('+p.id+',this)">👍 <small id="like-'+p.id+'">'+nbLike+'</small></span><span class="'+jaiDis+'" onclick="dislikerPost('+p.id+',this)">👎 <small id="dis-'+p.id+'">'+nbDis+'</small></span><span onclick="toggleCommentaires('+p.id+')">💬 <small>'+myComs.length+'</small></span><span onclick="ouvrirPartage('+p.id+')"><span class="share-pro">➦</span> <small>0</small></span><span onclick="enregistrerPost('+p.id+')">🔖</span><span>👁️ <small>'+nbVue+'</small></span></div><div id="bloc-com-'+p.id+'" style="display:block"><div id="coms-'+p.id+'">'+comHtml+'</div><div class="comment-input"><input id="input-com-'+p.id+'" placeholder="Écrire un commentaire..."><button onclick="envoyerCommentaire('+p.id+')">➤</button></div></div></div>';
+return '<div class="post"><div class="post-head"><div class="z-mini" onclick="ouvrirSheet(\'sheetMur\')">Z</div><div><b>'+nom+'</b><br><small>🌍 '+vis+' • '+dateJolie+'</small></div><button onclick="ouvrirMenuPost(event,'+p.id+',\''+esc(p.content)+'\')" style="margin-left:auto;border:none;background:none;font-size:26px">⋯</button></div>'+(p.content?'<p class="post-text">'+p.content+'</p>':'')+mediaHTML(p)+'<div class="actions"><span class="'+jaiLike+'" onclick="likerPost('+p.id+',this)">👍 <small id="like-'+p.id+'">'+nbLike+'</small></span><span class="'+jaiDis+'" onclick="dislikerPost('+p.id+',this)">👎 <small id="dis-'+p.id+'">'+nbDis+'</small></span><span onclick="toggleCommentaires('+p.id+')">💬 <small>'+myComs.length+'</small></span><span onclick="ouvrirPartage('+p.id+')"><span class="share-pro">➦</span> <small>0</small></span><span onclick="enregistrerPost('+p.id+')">🔖</span><span>👁️ <small>'+nbVue+'</small></span></div><div id="bloc-com-'+p.id+'" style="display:block"><div id="coms-'+p.id+'">'+comHtml+'</div><div class="comment-input"><input id="input-com-'+p.id+'" placeholder="Écrire un commentaire..."><button onclick="envoyerCommentaire('+p.id+')">➤</button></div></div></div>';
 }).join('');
 observerToutesVideos();
 }catch(err){box.innerHTML='<div class="post"><p style="padding:12px">Erreur fil : '+err.message+'</p></div>';}
 }
 function toggleCommentaires(pid){let b=document.getElementById('bloc-com-'+pid);if(!b)return;b.style.display=b.style.display==='none'?'block':'none';}
 function afficherReponseInput(cid,pid){let d=document.getElementById('rep-input-'+cid);if(d)d.style.display=d.style.display==='none'?'flex':'none';}
+// RÉACTIONS COMMENTAIRE / RÉPONSE - restent enfoncées, retirables, publiques
+async function reagirCom(kind,id,type,el){
+let tableLike=kind==='commentaire'?'commentaire_likes':'reponse_likes';
+let tableDis=kind==='commentaire'?'commentaire_dislikes':'reponse_dislikes';
+let col=kind==='commentaire'?'commentaire_id':'reponse_id';
+let table=type==='like'?tableLike:tableDis;
+let other=type==='like'?tableDis:tableLike;
+let span=el.querySelector('small');let val=parseInt(span?span.innerText:'0')||0;
+let deja=el.classList.contains('actif');
+// Si déjà liké, on retire
+if(deja){
+let c=await supabaseClient.from(table).select('*').eq(col,id).eq('user_phone',monId);
+if(c.data&&c.data.length>0)await supabaseClient.from(table).delete().eq('id',c.data[0].id);
+el.classList.remove('actif');if(span)span.innerText=Math.max(0,val-1);toast(type==='like'?'Like retiré':'Dislike retiré');return;
+}
+// Sinon on enlève l'autre réaction si elle existe (on ne peut pas liker + disliker en même temps)
+let parent=el.parentElement;
+let otherEl=parent.querySelector(type==='like'?'span:nth-child(2)':'span:nth-child(1)');
+if(otherEl&&otherEl.classList.contains('actif')){
+let c2=await supabaseClient.from(other).select('*').eq(col,id).eq('user_phone',monId);
+if(c2.data&&c2.data.length>0)await supabaseClient.from(other).delete().eq('id',c2.data[0].id);
+let s2=otherEl.querySelector('small');if(s2)s2.innerText=Math.max(0,(parseInt(s2.innerText)||0)-1);otherEl.classList.remove('actif');
+}
+let payload={};payload[col]=id;payload.user_phone=monId;payload.author=MOI;
+let rr=await supabaseClient.from(table).insert([payload]);
+if(rr.error){toast('Crée les 4 tables dans Supabase d\'abord ❌');return alert('Erreur : '+rr.error.message+'\nVa dans Supabase SQL et crée les tables commentaire_likes / commentaire_dislikes / reponse_likes / reponse_dislikes');}
+el.classList.add('actif');if(span)span.innerText=val+1;toast(type==='like'?'Tu as aimé ❤️':'Tu as disliké 👎');
+}
 async function likerPost(id,el){
-let span=document.getElementById('like-'+id);let val=parseInt(span?span.innerText:'0')||0;let deja=mesLikes.has(String(id));
-if(deja){let c=await supabaseClient.from('likes').select('*').eq('post_id',id).eq('user_phone',monId);if(c.data&&c.data.length>0)await supabaseClient.from('likes').delete().eq('id',c.data[0].id);mesLikes.delete(String(id));localStorage.setItem('zed_likes',JSON.stringify([...mesLikes]));el.classList.remove('actif');if(span)span.innerText=Math.max(0,val-1);toast('Like retiré');return;}
+let span=document.getElementById('like-'+id);let val=parseInt(span?span.innerText:'0')||0;
+let deja=el.classList.contains('actif');
+if(deja){let c=await supabaseClient.from('likes').select('*').eq('post_id',id).eq('user_phone',monId);if(c.data&&c.data.length>0)await supabaseClient.from('likes').delete().eq('id',c.data[0].id);el.classList.remove('actif');if(span)span.innerText=Math.max(0,val-1);toast('Like retiré');return;}
+// Enlever dislike si présent
+let parent=el.parentElement;let disEl=parent.querySelectorAll('span')[1];if(disEl&&disEl.classList.contains('actif')){let c2=await supabaseClient.from('dislikes').select('*').eq('post_id',id).eq('user_phone',monId);if(c2.data&&c2.data.length>0)await supabaseClient.from('dislikes').delete().eq('id',c2.data[0].id);let s2=disEl.querySelector('small');if(s2)s2.innerText=Math.max(0,(parseInt(s2.innerText)||0)-1);disEl.classList.remove('actif');}
 let rr=await supabaseClient.from('likes').insert([{post_id:id,user_phone:monId,author:MOI}]);
 if(rr.error){toast('Erreur Like : '+rr.error.message);return;}
-mesLikes.add(String(id));localStorage.setItem('zed_likes',JSON.stringify([...mesLikes]));el.classList.add('actif');if(span)span.innerText=val+1;toast('Tu as aimé ❤️');
+el.classList.add('actif');if(span)span.innerText=val+1;toast('Tu as aimé ❤️');
 }
 async function dislikerPost(id,el){
-let span=document.getElementById('dis-'+id);let val=parseInt(span?span.innerText:'0')||0;let deja=mesDislikes.has(String(id));
-if(deja){let c=await supabaseClient.from('dislikes').select('*').eq('post_id',id).eq('user_phone',monId);if(c.data&&c.data.length>0)await supabaseClient.from('dislikes').delete().eq('id',c.data[0].id);mesDislikes.delete(String(id));localStorage.setItem('zed_dislikes',JSON.stringify([...mesDislikes]));el.classList.remove('actif');if(span)span.innerText=Math.max(0,val-1);toast('Dislike retiré');return;}
+let span=document.getElementById('dis-'+id);let val=parseInt(span?span.innerText:'0')||0;
+let deja=el.classList.contains('actif');
+if(deja){let c=await supabaseClient.from('dislikes').select('*').eq('post_id',id).eq('user_phone',monId);if(c.data&&c.data.length>0)await supabaseClient.from('dislikes').delete().eq('id',c.data[0].id);el.classList.remove('actif');if(span)span.innerText=Math.max(0,val-1);toast('Dislike retiré');return;}
+let parent=el.parentElement;let likeEl=parent.querySelectorAll('span')[0];if(likeEl&&likeEl.classList.contains('actif')){let c2=await supabaseClient.from('likes').select('*').eq('post_id',id).eq('user_phone',monId);if(c2.data&&c2.data.length>0)await supabaseClient.from('likes').delete().eq('id',c2.data[0].id);let s2=likeEl.querySelector('small');if(s2)s2.innerText=Math.max(0,(parseInt(s2.innerText)||0)-1);likeEl.classList.remove('actif');}
 let rr=await supabaseClient.from('dislikes').insert([{post_id:id,user_phone:monId,author:MOI}]);
 if(rr.error){toast('Erreur Dislike : '+rr.error.message);return;}
-mesDislikes.add(String(id));localStorage.setItem('zed_dislikes',JSON.stringify([...mesDislikes]));el.classList.add('actif');if(span)span.innerText=val+1;toast('Tu as disliké 👎');
+el.classList.add('actif');if(span)span.innerText=val+1;toast('Tu as disliké 👎');
 }
 async function envoyerCommentaire(pid){
 let inp=document.getElementById('input-com-'+pid);let txt=inp.value.trim();if(!txt)return;toast('Envoi du commentaire... ⏳');
-let rr=await supabaseClient.from('commentaires').insert([{post_id:pid,user_phone:monId,author:MOI,author_name:MOI,content:txt}]);
+// CORRIGÉ : pas de author_name, seulement author
+let rr=await supabaseClient.from('commentaires').insert([{post_id:pid,user_phone:monId,author:MOI,content:txt}]);
 if(rr.error){toast('Échec commentaire ❌');alert('Erreur : '+rr.error.message);return;}
 inp.value='';toast('Commentaire publié ✅');chargerGlobal();
 }
@@ -181,30 +224,45 @@ document.getElementById('textePub').value='';photoChoisie="";photoType="image";l
 fermerSheets();chargerGlobal();toast(type==='story'?'Ta story a été publiée ✅':'Ta publication a été publiée avec succès ✅');
 if(type==='story'&&data.media_url)ouvrirStoryViewer(encodeURIComponent(data.media_url),photoType==='video');
 }
-let menuCible=null;
-function ouvrirMenuPost(e,pid,texte){if(e){e.preventDefault();e.stopPropagation();}let m=document.getElementById('menuDore');menuCible={id:pid,texte};m.innerHTML='<div onclick="modifierPost()">✏️ Modifier</div><div onclick="supprimerPost()" style="color:red">🗑️ Supprimer</div><div onclick="copierCible()">📋 Copier</div><div onclick="ouvrirPartage('+pid+');fermerMenuDore()">➦ Partager</div><div onclick="telechargerPostDirect('+pid+')">⬇️ Télécharger</div><div onclick="fermerMenuDore()">✕ Fermer</div>';let x=e.clientX||100;let y=e.clientY||100;m.style.left=Math.min(x,window.innerWidth-230)+'px';m.style.top=Math.min(y,window.innerHeight-300)+'px';m.style.display='block';}
+// MENU CONTEXTUEL PAR APPUI LONG - commentaire / réponse / post
+let timerLong=null,menuCible=null;
+function demarrerAppuiLong(e,type,id,texte){clearTimeout(timerLong);timerLong=setTimeout(()=>{ouvrirMenuDore(e,type,id,texte);},600);}
+function annulerAppuiLong(){clearTimeout(timerLong);}
+document.addEventListener('touchend',()=>{clearTimeout(timerLong);});
+document.addEventListener('click',(e)=>{let m=document.getElementById('menuDore');if(m&&!m.contains(e.target)&&!e.target.closest('.comment')&&!e.target.closest('.post-head button'))m.style.display='none';});
+function ouvrirMenuDore(e,type,id,texte){
+if(e)e.preventDefault();
+let m=document.getElementById('menuDore');menuCible={type,id,texte};
+m.innerHTML='<div onclick="modifierCible()">✏️ Modifier</div><div onclick="supprimerCible()" style="color:red">🗑️ Supprimer</div><div onclick="copierCible()">📋 Copier</div><div onclick="bloquer()">🚫 Bloquer</div><div onclick="toast(\'Masqué ✅\');fermerMenuDore()">🙈 Masquer</div><div onclick="toast(\'Signalé, merci ✅\');fermerMenuDore()">🚩 Signaler</div><div onclick="fermerMenuDore()">✕ Fermer</div>';
+let x=e?e.clientX||(e.touches&&e.touches[0]&&e.touches[0].clientX)||100:100;let y=e?e.clientY||(e.touches&&e.touches[0]&&e.touches[0].clientY)||100:100;
+m.style.left=Math.min(x,window.innerWidth-230)+'px';m.style.top=Math.min(y,window.innerHeight-320)+'px';m.style.display='block';
+}
 function fermerMenuDore(){document.getElementById('menuDore').style.display='none';}
+async function modifierCible(){
+if(!menuCible)return;let nv=prompt('Modifier :',menuCible.texte||'');if(!nv)return;
+if(menuCible.type==='commentaire')await supabaseClient.from('commentaires').update({content:nv}).eq('id',menuCible.id);
+if(menuCible.type==='reponse')await supabaseClient.from('reponses').update({content:nv}).eq('id',menuCible.id);
+if(menuCible.type==='post')await supabaseClient.from('posts').update({content:nv}).eq('id',menuCible.id);
+fermerMenuDore();toast('Modifié ✅');chargerGlobal();
+}
+async function supprimerCible(){
+if(!menuCible)return;if(!confirm('Supprimer ?'))return;
+if(menuCible.type==='commentaire'){await supabaseClient.from('reponses').delete().eq('commentaire_id',menuCible.id);await supabaseClient.from('commentaires').delete().eq('id',menuCible.id);}
+if(menuCible.type==='reponse')await supabaseClient.from('reponses').delete().eq('id',menuCible.id);
+if(menuCible.type==='post')await supabaseClient.from('posts').delete().eq('id',menuCible.id);
+fermerMenuDore();toast('Supprimé ✅');chargerGlobal();
+}
+function copierCible(){navigator.clipboard.writeText(menuCible?menuCible.texte:'');toast('Copié ✅');fermerMenuDore();}
+let menuPostCible=null;
+function ouvrirMenuPost(e,pid,texte){if(e){e.preventDefault();e.stopPropagation();}let m=document.getElementById('menuDore');menuCible={type:'post',id:pid,texte};m.innerHTML='<div onclick="modifierPost()">✏️ Modifier la publication</div><div onclick="supprimerCible()" style="color:red">🗑️ Supprimer la publication</div><div onclick="copierCible()">📋 Copier le lien</div><div onclick="ouvrirPartage('+pid+');fermerMenuDore()">➦ Partager</div><div onclick="telechargerPostDirect('+pid+')">⬇️ Télécharger</div><div onclick="fermerMenuDore()">✕ Fermer</div>';let x=e.clientX||100;let y=e.clientY||100;m.style.left=Math.min(x,window.innerWidth-230)+'px';m.style.top=Math.min(y,window.innerHeight-320)+'px';m.style.display='block';}
 async function modifierPost(){let nv=prompt('Modifier :',menuCible.texte||'');if(nv===null)return;await supabaseClient.from('posts').update({content:nv}).eq('id',menuCible.id);fermerMenuDore();toast('Publication modifiée ✅');chargerGlobal();}
-async function supprimerPost(){if(!confirm('Supprimer ?'))return;await supabaseClient.from('posts').delete().eq('id',menuCible.id);fermerMenuDore();toast('Supprimé ✅');chargerGlobal();}
-function copierCible(){let lien=location.origin+location.pathname+'?post='+menuCible.id;navigator.clipboard.writeText(menuCible.texte||lien);toast('Copié ✅');fermerMenuDore();}
 function enregistrerPost(id){toast('Enregistré 🔖 ✅');}
 function ouvrirPartage(id){postAParager=id;let lien=location.origin+location.pathname+'?post='+id;document.getElementById('apercuPartage').innerHTML='<b>Zedbook</b><br><a href="'+lien+'">'+lien+'</a>';ouvrirSheet('sheetPartage');}
 function partagerVers(type){let lien=location.origin+location.pathname+'?post='+postAParager;let texte='Regarde ce post sur Zedbook : '+lien;toast('Partage en cours... ⏳');if(type==='copier'){navigator.clipboard.writeText(lien);toast('Lien copié, partagé avec succès ✅');return;}if(type==='natif'&&navigator.share){navigator.share({title:'Zedbook',text:texte,url:lien}).then(()=>toast('Votre publication a été partagée avec succès ✅'));return;}let urls={whatsapp:'https://wa.me/?text='+encodeURIComponent(texte),facebook:'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(lien),telegram:'https://t.me/share/url?url='+encodeURIComponent(lien),x:'https://twitter.com/intent/tweet?text='+encodeURIComponent(texte),messenger:'https://www.facebook.com/dialog/send?link='+encodeURIComponent(lien),tiktok:'https://www.tiktok.com/'};window.open(urls[type],'_blank');toast('Votre publication a été partagée avec succès ✅');}
 async function telechargerPost(){toast('Téléchargement en cours... ⬇️');let r=await supabaseClient.from('posts').select('*').eq('id',postAParager).single();if(!r.data||!(r.data.media_url||r.data.image_url)){toast('Pas de photo / vidéo');return;}let a=document.createElement('a');a.href=r.data.media_url||r.data.image_url;a.download='zedbook-'+postAParager;a.target='_blank';a.click();toast('Téléchargement lancé ✅');}
 async function telechargerPostDirect(pid){toast('Téléchargement en cours... ⬇️');let r=await supabaseClient.from('posts').select('*').eq('id',pid).single();if(!r.data||!(r.data.media_url||r.data.image_url)){toast('Pas de photo / vidéo');return;}let a=document.createElement('a');a.href=r.data.media_url||r.data.image_url;a.download='zedbook-'+pid;a.target='_blank';a.click();fermerMenuDore();toast('Téléchargement lancé ✅');}
 function telechargerStory(){if(!storyActuelle)return;toast('Téléchargement story... ⬇️');let a=document.createElement('a');a.href=storyActuelle;a.download='zedbook-story';a.target='_blank';a.click();toast('Story téléchargée ✅');}
-// UNE SEULE VIDÉO JOUE À LA FOIS, COMME FACEBOOK
-let observerVideo=new IntersectionObserver((entries)=>{
-entries.forEach(e=>{
-let v=e.target;
-if(e.isIntersecting){
-// Pause toutes les autres
-document.querySelectorAll('.post video').forEach(o=>{if(o!==v)o.pause();});
-if(v===videoAvecSon){v.muted=false;}else{v.muted=true;}
-v.play().catch(()=>{});
-}else{v.pause();}
-});
-},{threshold:0.5});
+let observerVideo=new IntersectionObserver((entries)=>{entries.forEach(e=>{let v=e.target;if(e.isIntersecting){document.querySelectorAll('.post video').forEach(o=>{if(o!==v)o.pause();});if(v===videoAvecSon){v.muted=false;}else{v.muted=true;}v.play().catch(()=>{});}else{v.pause();}});},{threshold:0.5});
 function observerToutesVideos(){document.querySelectorAll('.post video').forEach(v=>{v.muted=true;v.setAttribute('playsinline','');observerVideo.observe(v);});}
 function ouvrirZoomFull(urlEnc,isVideo){let url=decodeURIComponent(urlEnc);let box=document.getElementById('zoomFull');let img=document.getElementById('zoomImg');let vid=document.getElementById('zoomVideo');zoomLevel=1;posX=0;posY=0;appliquerZoom();zoomOuvert=true;if(isVideo){img.style.display='none';vid.style.display='block';vid.src=url;vid.muted=false;vid.play();}else{vid.pause();vid.style.display='none';img.style.display='block';img.src=url;}box.style.display='flex';document.body.style.overflow='hidden';}
 function fermerZoomFull(){document.getElementById('zoomFull').style.display='none';document.getElementById('zoomVideo').pause();document.body.style.overflow='';zoomOuvert=false;}
