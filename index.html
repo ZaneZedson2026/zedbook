@@ -457,7 +457,6 @@ window.doRealSearch = async function(q){
   <div onclick="alert('Déconnexion')" style="padding:13px;color:red">🚪 Déconnexion</div>
 </div>
 
-<script>
 function toggleMenuZed(){
   var m = document.getElementById('menuZed');
   if(m.style.display === 'block'){ m.style.display = 'none'; }
@@ -465,6 +464,7 @@ function toggleMenuZed(){
 }
 function ouvrirParametresZed(){ alert('Paramètres du profil'); }
 function ouvrirMurZed(){ alert('Mon mur'); }
+<button onclick="toggleMenuZed()">☰</button>
 </script>
 </body>
 </html>
