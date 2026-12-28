@@ -5,34 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Zedbook</title>
 <style>
-*{box-sizing:border-box} body{margin:0;font-family:Arial;background:#f0f2f5;padding-bottom:80px}
+*{box-sizing:border-box} body{margin:0;font-family:Arial;background:#f0f2f5;padding-bottom:85px}
 .top{position:fixed;top:0;left:0;right:0;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;z-index:100;box-shadow:0 1px 5px #ddd}
 .logo{font-size:26px;font-weight:900;color:#FFD700;-webkit-text-stroke:1px #000}
-.top-right{display:flex;align-items:center;gap:12px}
+.top-right{display:flex;align-items:center;gap:10px}
 .icon-btn{border:none;background:#eee;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer}
-.bell{background:#FFF8DC;color:#FFD700;font-size:22px;border:1px solid #FFD700}
-.avatar{width:42px;height:42px;border-radius:50%;background:#000;color:#FFD700;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;cursor:pointer;overflow:hidden;border:2px solid #FFD700}
+.bell{background:#FFF8DC!important;color:#FFD700!important;font-size:22px!important;border:1px solid #FFD700!important}
+.avatar{width:42px;height:42px;border-radius:50%;background:#000;color:#FFD700;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;cursor:pointer;overflow:hidden;border:2px solid #FFD700;flex-shrink:0}
 .avatar img{width:100%;height:100%;object-fit:cover}
-.feed{margin-top:65px;padding:12px}
+.feed{margin-top:65px;padding:0 12px}
+.story-box{background:#fff;border-radius:12px;padding:12px;margin:12px 0;display:flex;gap:8px;align-items:center}
+.story-box input{flex:1;border:none;background:#f0f2f5;padding:12px;border-radius:20px;outline:none}
+.stories{display:flex;gap:10px;overflow-x:auto;padding:5px 0}
+.story{min-width:90px;height:140px;background:#000;border-radius:12px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:8px;cursor:pointer;position:relative;overflow:hidden;border:2px solid #FFD700}
+.story img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .post{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px}
 .post-head{display:flex;align-items:center;gap:10px}
-.z-mini{width:40px;height:40px;border-radius:50%;background:#000;color:#FFD700;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;overflow:hidden;flex-shrink:0}
+.z-mini{width:40px;height:40px;border-radius:50%;background:#000;color:#FFD700;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;overflow:hidden;flex-shrink:0;border:2px solid #FFD700}
 .z-mini img{width:100%;height:100%;object-fit:cover}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;align-items:center;padding:8px 4px;box-shadow:0 -1px 8px #ddd;z-index:100}
 .bottom button{border:none;background:none;font-size:28px;cursor:pointer}
 .plus{background:#FFD700!important;color:#000!important;font-size:32px!important;border-radius:50%!important;width:56px;height:56px!important}
-.groupe{width:44px;height:44px;display:flex;justify-content:center;align-items:center;overflow:hidden;padding:0!important}
-.groupe span{font-size:20px;margin-right:-14px}
+.groupe{width:44px!important;height:44px!important;display:flex!important;justify-content:center!important;align-items:center!important;overflow:hidden!important;padding:0!important;font-size:20px!important}
+.groupe span{margin-right:-14px}
 .groupe span:last-child{margin-right:0}
-.menu{position:fixed;bottom:75px;right:10px;background:#fff;width:270px;border-radius:14px;box-shadow:0 5px 20px #999;display:none;z-index:200;overflow:hidden}
+.menu{position:fixed;bottom:75px;right:10px;background:#fff;width:275px;border-radius:14px;box-shadow:0 5px 20px #999;display:none;z-index:200;overflow:hidden;max-height:70vh;overflow-y:auto}
 .menu div{padding:13px 14px;border-bottom:1px solid #eee;cursor:pointer}
-.menu div:hover{background:#f5f5f5}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:300}
-.modal img{max-width:90%;max-height:80%;border-radius:12px}
-.modal button{position:absolute;top:15px;right:15px;font-size:28px;border:none;background:#fff;border-radius:50%;width:42px;height:42px}
-.sheet{position:fixed;bottom:0;left:0;right:0;background:#fff;border-radius:18px 18px 0 0;padding:16px;display:none;z-index:200;max-height:80vh;overflow:auto}
-.sheet button{width:100%;padding:12px;margin:5px 0;border-radius:10px;border:1px solid #ddd;background:#f8f8f8}
+.sheet{position:fixed;bottom:0;left:0;right:0;background:#fff;border-radius:18px 18px 0 0;padding:16px;display:none;z-index:200;max-height:85vh;overflow:auto}
+.sheet button{width:100%;padding:12px;margin:5px 0;border-radius:10px;border:1px solid #ddd;background:#f8f8f8;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:300}
+.modal img{max-width:92%;max-height:80%;border-radius:12px}
+.modal button{position:absolute;top:15px;right:15px;font-size:26px;border:none;background:#fff;border-radius:50%;width:42px;height:42px}
 input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #ddd}
+.item{display:flex;gap:10px;align-items:center;padding:10px;background:#f8f8f8;border-radius:10px;margin:6px 0}
 </style>
 </head>
 <body>
@@ -47,72 +52,100 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 </div>
 
 <div class="feed">
-  <div class="post">
-    <div class="post-head">
-      <div class="z-mini" id="zFil" onclick="ouvrirMur(); zoomZ()">Z</div>
-      <div><b id="nomFil">Zana Ousmane Coulibaly</b><br><small>@zed • Public</small></div>
-      <button onclick="ouvrirPostMenu()" style="margin-left:auto;border:none;background:none;font-size:22px;">...</button>
+  <!-- CASE PARTAGE STORY - REMISE -->
+  <div class="story-box">
+    <div class="avatar" id="avatarStory" onclick="ouvrirMur()">Z</div>
+    <input placeholder="Quoi de neuf ? Partage une story..." onclick="ouvrirPublication()" readonly>
+    <button onclick="ouvrirPublication()" style="border:none;background:#FFD700;border-radius:50%;width:42px;height:42px;font-size:20px;cursor:pointer">📷</button>
+  </div>
+
+  <!-- STORIES -->
+  <div class="stories">
+    <div class="story" onclick="ouvrirPublication()"><span style="position:relative;z-index:1">+ Ma story</span></div>
+    <div class="story" onclick="ouvrirMur()"><span style="position:relative;z-index:1">Zana</span></div>
+    <div class="story" onclick="alert('Story ami')"><span style="position:relative;z-index:1">Ami</span></div>
+  </div>
+
+  <!-- FIL -->
+  <div id="listePosts">
+    <div class="post">
+      <div class="post-head">
+        <div class="z-mini" onclick="ouvrirMur();zoomZ()">Z</div>
+        <div><b id="nomFil">Zana Ousmane Coulibaly</b><br><small>@zed • Public</small></div>
+        <button onclick="ouvrirPostMenu()" style="margin-left:auto;border:none;background:none;font-size:22px;cursor:pointer">...</button>
+      </div>
+      <p>Bienvenue sur Zedbook 💛</p>
+      <div style="display:flex;gap:15px">❤️ J'aime &nbsp; 💬 Commenter &nbsp; ↪️ Partager</div>
     </div>
-    <p>Bienvenue sur Zedbook 💛 Mon premier post !</p>
   </div>
 </div>
 
-<!-- MENU PRINCIPAL ☰ -->
+<!-- MENU PRINCIPAL -->
 <div class="menu" id="menuPrincipal">
   <div onclick="ouvrirMur()">👤 Mon profil</div>
-  <div onclick="alert('Tableau de bord : bientôt tes stats ici')">📊 Tableau de bord</div>
-  <div onclick="alert('Zedbook IA : Pose ta question')">🤖 Zedbook IA</div>
-  <div onclick="alert('Aide et assistance : contacte-nous sur Zedbook')">🆘 Aide et assistance</div>
+  <div onclick="ouvrirSheet('sheetDashboard')">📊 Tableau de bord</div>
+  <div onclick="ouvrirSheet('sheetIA')">🤖 Zedbook IA</div>
+  <div onclick="ouvrirSheet('sheetAide')">🆘 Aide et assistance</div>
   <div onclick="ouvrirParametres()">⚙️ Paramètres</div>
   <div onclick="ouvrirConfidentialite()">🔒 Confidentialité</div>
-  <div onclick="alert('Règles de la communauté Zedbook : Respect, pas d\'insultes, pas de haine.')">📜 Règles de la communauté Zedbook</div>
-  <div onclick="alert('Créer un groupe')">👨‍👩‍👧 Créer un groupe</div>
-  <div onclick="alert('Avatars : choisis ton avatar')">🎭 Avatars</div>
+  <div onclick="ouvrirSheet('sheetRegles')">📜 Règles de la communauté Zedbook</div>
+  <div onclick="ouvrirSheet('sheetGroupes')">👨‍👩‍👧 Créer un groupe</div>
+  <div onclick="ouvrirSheet('sheetAvatars')">🎭 Avatars</div>
   <div onclick="allerGroupes()">👨‍👩‍👧 Groupes</div>
-  <div onclick="alert('Enregistrements')">🔖 Enregistrements</div>
-  <div onclick="alert('Souvenirs')">🕰️ Souvenirs</div>
+  <div onclick="ouvrirSheet('sheetEnreg')">🔖 Enregistrements</div>
+  <div onclick="ouvrirSheet('sheetSouvenirs')">🕰️ Souvenirs</div>
   <div onclick="deconnexion()" style="color:red"><b>🚪 Déconnexion</b></div>
 </div>
 
-<!-- PUBLICATION + DORÉ -->
+<!-- FENETRES REELLES -->
+<div class="sheet" id="sheetNotifs"><h3>🔔 Notifications</h3><div class="item"><div class="avatar">Z</div><div><b>Zedbook</b><br>Bienvenue sur Zedbook !</div></div><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetMessages"><h3>💬 Discussions</h3><div class="item"><div class="avatar">Z</div><div><b>Zana</b><br>Salut !</div></div><button onclick="ouvrirSheet('sheetNouveauMsg')">+ Nouvelle discussion</button><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetAmis"><h3>👥 Amis</h3><div class="item"><div class="avatar">Z</div><div><b>Zana Ousmane Coulibaly</b><br>@zed</div></div><button onclick="ouvrirRecherche()">🔍 Trouver des amis</button><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetGroupes"><h3>🧑🧑🧑 Groupes</h3><div class="item"><div>🧑🧑🧑</div><div><b>Groupe Zedbook</b><br>Public</div></div><button onclick="creerGroupe()">+ Créer un groupe</button><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetDashboard"><h3>📊 Tableau de bord</h3><p>Amis : 1<br>Publications : 1<br>Groupes : 1</p><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetIA"><h3>🤖 Zedbook IA</h3><input id="qIA" placeholder="Pose ta question..."><button onclick="alert('Zedbook IA : '+document.getElementById('qIA').value)">Demander</button><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetAide"><h3>🆘 Aide et assistance</h3><p>Besoin d'aide ? Écris-nous ici.</p><textarea placeholder="Ton problème..."></textarea><button onclick="alert('Demande envoyée ✅')">Envoyer</button><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetRegles"><h3>📜 Règles Zedbook</h3><p>1. Respect<br>2. Pas d'insultes<br>3. Pas de haine<br>4. Pas de spam</p><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetAvatars"><h3>🎭 Avatars</h3><p>Choisis ton avatar :</p><div style="display:flex;gap:10px;font-size:36px"><span onclick="choisirAvatar('🦁')">🦁</span><span onclick="choisirAvatar('🦅')">🦅</span><span onclick="choisirAvatar('👑')">👑</span><span onclick="choisirAvatar('🔥')">🔥</span></div><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetEnreg"><h3>🔖 Enregistrements</h3><p>Aucun enregistrement.</p><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetSouvenirs"><h3>🕰️ Souvenirs</h3><p>Tes souvenirs apparaîtront ici.</p><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetNouveauMsg"><h3>Nouvelle discussion</h3><input placeholder="Nom de l'ami..."><button onclick="alert('Discussion créée ✅');fermerSheets()">Créer</button><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetRecherche"><h3>🔍 Recherche</h3><input id="inputRecherche" placeholder="Chercher un utilisateur, un groupe..."><div id="resultatRecherche"></div><button onclick="faireRecherche()">Rechercher</button><button onclick="fermerSheets()">Fermer</button></div>
+
+<!-- PUBLICATION -->
 <div class="sheet" id="sheetPub">
   <h3>Publier</h3>
   <textarea id="textePub" placeholder="Quoi de neuf ?"></textarea>
   <select id="visibilite"><option>Public</option><option>Entre amis</option><option>Privé</option><option>Moi uniquement</option></select>
-  <input type="file" accept="image/*,video/*" onchange="previewPub(this)">
+  <input type="file" accept="image/*,video/*" onchange="alert('Photo / Vidéo ajoutée')">
   <div style="display:flex;gap:8px"><button onclick="alert('Zoom')">🔍 Zoom</button><button onclick="alert('Rotation')">🔄 Rotation</button><button onclick="alert('Rogner')">✂️ Rogner</button><button onclick="alert('Ajustements')">🎛️ Ajustements</button></div>
   <button onclick="publier()" style="background:#FFD700;font-weight:900">Publier</button>
   <button onclick="fermerSheets()">Fermer</button>
 </div>
 
-<!-- PARAMETRES PROFIL -->
+<!-- PROFIL -->
 <div class="sheet" id="sheetProfil">
-  <h3>Paramètres du profil</h3>
+  <h3>⚙️ Paramètres du profil</h3>
   <button onclick="changerPhoto()">📷 Changer ma photo de profil</button>
-  <button onclick="alert('Photo de couverture modifiée')">🖼️ Modifier ma photo de couverture</button>
+  <button onclick="alert('Photo de couverture modifiée ✅')">🖼️ Modifier ma photo de couverture</button>
   <button onclick="modifierProfil()">✏️ Modifier mon profil</button>
-  <button onclick="alert('Trouver des amis')">🔍 Trouver des amis</button>
-  <button onclick="alert('Inviter des amis : partage le lien Zedbook')">📩 Inviter des amis</button>
+  <button onclick="allerAmis()">🔍 Trouver des amis</button>
+  <button onclick="alert('Inviter : partage le lien Zedbook')">📩 Inviter des amis</button>
   <button onclick="rendrePrive()">🔒 Rendre mon profil privé</button>
   <button onclick="rendrePublic()">🌍 Rendre mon profil public</button>
   <button onclick="alert('Personnes bloquées : aucune')">🚫 Liste des personnes bloquées</button>
-  <button onclick="alert('Bloquer : choisis une personne')">🚫 Bloquer</button>
+  <button onclick="bloquer()">🚫 Bloquer</button>
+  <div style="background:#f8f8f8;padding:10px;border-radius:10px;margin-top:10px"><b>À propos</b><br>Nom, Prénoms, Formation, Profession, Région, Pays, Résidence, Langues, Âge<br><button onclick="modifierProfil()">Modifier À propos</button></div>
   <input type="file" id="inputPhoto" accept="image/*" style="display:none" onchange="appliquerPhoto(this)">
   <button onclick="fermerSheets()">Fermer</button>
 </div>
 
-<!-- MENU POST -->
-<div class="sheet" id="sheetPost">
-  <h3>Ma publication</h3>
-  <button onclick="alert('Modifier : change ton texte')">✏️ Modifier</button>
-  <button onclick="supprimerPost()" style="color:red">🗑️ Supprimer</button>
-  <button onclick="fermerSheets()">Fermer</button>
-</div>
+<div class="sheet" id="sheetPost"><h3>Ma publication</h3><button onclick="alert('Modifier : change ton texte')">✏️ Modifier</button><button onclick="supprimerPost()" style="color:red">🗑️ Supprimer</button><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetMur"><h3>👤 Mon mur</h3><div style="text-align:center"><div class="avatar" style="width:90px;height:90px;font-size:40px;margin:auto" id="avatarMur" onclick="zoomZ()">Z</div><h3 id="nomMur">Zana Ousmane Coulibaly</h3><p>@zed • <span id="statutProfil">Public</span></p><button onclick="ouvrirParametres()">⚙️ Paramètres à côté de la photo</button></div><button onclick="fermerSheets()">Fermer</button></div>
 
-<!-- ZOOM Z -->
 <div class="modal" id="modalZoom"><button onclick="fermerZoom()">✕</button><img id="imgZoom"></div>
 
-<!-- BARRE DU BAS - ON NE TOUCHE PAS LA MAISON -->
+<!-- BARRE DU BAS -->
 <div class="bottom">
   <button onclick="allerAccueil()">🏠</button>
   <button onclick="allerAmis()">👥</button>
@@ -126,29 +159,33 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 let prive=false;
 function toggleMenu(){let m=document.getElementById('menuPrincipal');m.style.display=m.style.display==='block'?'none':'block'}
 function fermerSheets(){document.querySelectorAll('.sheet').forEach(s=>s.style.display='none');document.getElementById('menuPrincipal').style.display='none'}
-function ouvrirPublication(){fermerSheets();document.getElementById('sheetPub').style.display='block'}
-function ouvrirParametres(){fermerSheets();document.getElementById('sheetProfil').style.display='block'}
+function ouvrirSheet(id){fermerSheets();document.getElementById(id).style.display='block'}
+function ouvrirPublication(){ouvrirSheet('sheetPub')}
+function ouvrirParametres(){ouvrirSheet('sheetProfil')}
 function ouvrirConfidentialite(){alert(prive?'Ton profil est PRIVÉ':'Ton profil est PUBLIC')}
-function ouvrirMur(){alert('Ton mur : Zana Ousmane Coulibaly')}
+function ouvrirMur(){ouvrirSheet('sheetMur')}
 function allerAccueil(){window.scrollTo({top:0,behavior:'smooth'});fermerSheets()}
-function allerAmis(){alert('Amis')}
-function allerGroupes(){alert('Groupes')}
-function allerMessages(){alert('Messages')}
-function ouvrirRecherche(){let q=prompt('Rechercher un utilisateur :');if(q)alert('Recherche : '+q)}
-function ouvrirNotifs(){alert('🔔 Notifications : Aucune nouvelle notification')}
-function ouvrirPostMenu(){fermerSheets();document.getElementById('sheetPost').style.display='block'}
-function publier(){let t=document.getElementById('textePub').value;let v=document.getElementById('visibilite').value;if(!t)return alert('Écris quelque chose');alert('Publié en '+v+' : '+t);fermerSheets()}
-function previewPub(e){alert('Photo / Vidéo ajoutée')}
+function allerAmis(){ouvrirSheet('sheetAmis')}
+function allerGroupes(){ouvrirSheet('sheetGroupes')}
+function allerMessages(){ouvrirSheet('sheetMessages')}
+function ouvrirRecherche(){ouvrirSheet('sheetRecherche')}
+function faireRecherche(){let q=document.getElementById('inputRecherche').value;document.getElementById('resultatRecherche').innerHTML=q?'<div class="item"><div class="avatar">Z</div><div><b>Zana Ousmane Coulibaly</b><br>@zed</div></div>':'<p>Écris un nom</p>'}
+function ouvrirNotifs(){ouvrirSheet('sheetNotifs')}
+function ouvrirPostMenu(){ouvrirSheet('sheetPost')}
+function publier(){let t=document.getElementById('textePub').value;let v=document.getElementById('visibilite').value;if(!t)return alert('Écris quelque chose');let d=document.createElement('div');d.className='post';d.innerHTML='<div class="post-head"><div class="z-mini" onclick="ouvrirMur()">Z</div><div><b>Zana Ousmane Coulibaly</b><br><small>'+v+'</small></div></div><p>'+t+'</p>';document.getElementById('listePosts').prepend(d);document.getElementById('textePub').value='';fermerSheets();alert('Publié en '+v+' ✅')}
 function changerPhoto(){document.getElementById('inputPhoto').click()}
 function appliquerPhoto(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=function(){let url=r.result;localStorage.setItem('zed_photo',url);afficherPhoto(url)};r.readAsDataURL(f)}
-function afficherPhoto(url){document.getElementById('avatarTop').innerHTML='<img src="'+url+'">';document.getElementById('zFil').innerHTML='<img src="'+url+'">'}
-function modifierProfil(){let n=prompt('Ton nom :',document.getElementById('nomFil').innerText);if(n)document.getElementById('nomFil').innerText=n}
-function rendrePrive(){prive=true;alert('Profil rendu PRIVÉ ✅');}
-function rendrePublic(){prive=false;alert('Profil rendu PUBLIC ✅');}
-function supprimerPost(){if(confirm('Supprimer cette publication ?'))alert('Publication supprimée ✅');fermerSheets()}
-function zoomZ(){let p=localStorage.getItem('zed_photo');let m=document.getElementById('modalZoom');let img=document.getElementById('imgZoom');if(p){img.src=p}else{alert('Z - Clique pour zoomer. Mets ta photo pour la remplacer.')} }
+function afficherPhoto(url){document.querySelectorAll('.avatar,.z-mini').forEach(a=>{a.innerHTML='<img src="'+url+'">'});let m=document.getElementById('avatarMur');if(m)m.innerHTML='<img src="'+url+'">'}
+function modifierProfil(){let n=prompt('Ton nom :',document.getElementById('nomFil').innerText);if(n){document.getElementById('nomFil').innerText=n;document.getElementById('nomMur').innerText=n}}
+function rendrePrive(){prive=true;document.getElementById('statutProfil').innerText='Privé';alert('Profil rendu PRIVÉ ✅')}
+function rendrePublic(){prive=false;document.getElementById('statutProfil').innerText='Public';alert('Profil rendu PUBLIC ✅')}
+function bloquer(){let q=prompt('Qui bloquer ?');if(q)alert(q+' bloqué ✅')}
+function supprimerPost(){if(confirm('Supprimer ?')){alert('Supprimée ✅');fermerSheets()}}
+function creerGroupe(){let n=prompt('Nom du groupe ?');if(n)alert('Groupe '+n+' créé ✅')}
+function choisirAvatar(a){alert('Avatar '+a+' choisi ✅')}
+function zoomZ(){let p=localStorage.getItem('zed_photo');let m=document.getElementById('modalZoom');let img=document.getElementById('imgZoom');if(p){img.src=p;m.style.display='flex'}else{alert('Z - Mets ta photo pour la remplacer. Le Z est zoomable et cliquable.')}}
 function fermerZoom(){document.getElementById('modalZoom').style.display='none'}
-function deconnexion(){if(confirm('Déconnexion ?')){localStorage.clear();alert('Déconnecté');}}
+function deconnexion(){if(confirm('Déconnexion ?')){localStorage.clear();alert('Déconnecté')}}
 let saved=localStorage.getItem('zed_photo');if(saved)afficherPhoto(saved);
 </script>
 </body>
