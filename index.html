@@ -441,7 +441,7 @@ window.doRealSearch = async function(q){
   });
   if(res) res.innerHTML = html;
 };
--- PARAMETRE PRINCIPAL ☰ - A AJOUTER A L'ANCIEN CODE -->
+//PARAMETRE PRINCIPAL ☰ - A AJOUTER A L'ANCIEN CODE
 <div id="menuPrincipal" style="position:fixed;bottom:75px;right:10px;background:#fff;width:275px;border-radius:14px;box-shadow:0 5px 20px #999;display:none;z-index:200;overflow:hidden">
   <div onclick="ouvrirMur()" style="padding:13px;border-bottom:1px solid #eee">👤 Mon profil</div>
   <div onclick="alert('Tableau de bord')" style="padding:13px;border-bottom:1px solid #eee">📊 Tableau de bord</div>
@@ -457,8 +457,6 @@ window.doRealSearch = async function(q){
   <div onclick="alert('Souvenirs')" style="padding:13px;border-bottom:1px solid #eee">🕰️ Souvenirs</div>
   <div onclick="alert('Déconnexion')" style="padding:13px;color:red">🚪 Déconnexion</div>
 </div>
-
-<script>
 function toggleMenu(){
   let m = document.getElementById('menuPrincipal');
   m.style.display = (m.style.display === 'block') ? 'none' : 'block';
