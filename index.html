@@ -1,21 +1,18 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Test Zedbook</title>
+<title>Test 2</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body style="font-family:Arial;padding:20px">
-<h2>Test Zedbook</h2>
+<h2>Test 2 - Colonnes</h2>
 <div id="d" style="background:#fff3cd;border:2px solid gold;padding:12px;border-radius:12px">Ouverture...</div>
 <script>
-document.getElementById('d').innerHTML += '<br>JS démarre ✅';
 async function test(){
-  try{
-    let c = supabase.createClient("https://cifypzoizqqzediyaduy.supabase.co","sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn");
-    document.getElementById('d').innerHTML += '<br>Supabase OK ✅';
-    let r = await c.from('posts').select('*').order('created_at',{ascending:false});
-    if(r.error){ document.getElementById('d').innerHTML += '<br>ERREUR posts : '+r.error.message; }
-    else{ document.getElementById('d').innerHTML += '<br>Posts trouvés : '+r.data.length; document.getElementById('d').innerHTML += '<br>'+JSON.stringify(r.data).slice(0,500); }
-  }catch(e){ document.getElementById('d').innerHTML += '<br>CATCH : '+e.message; }
+  let c = supabase.createClient("https://cifypzoizqqzediyaduy.supabase.co","sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn");
+  let r = await c.from('posts').select('*').order('created_at',{ascending:false}).limit(1);
+  let p = r.data[0];
+  document.getElementById('d').innerHTML = 'Colonnes :<br>' + Object.keys(p).join('<br>');
+  document.getElementById('d').innerHTML += '<br><br>Premier post :<br>' + JSON.stringify(p).slice(0,1000);
 }
 test();
 </script>
