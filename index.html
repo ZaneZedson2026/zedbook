@@ -65,6 +65,7 @@
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:25px;z-index:10000;font-size:15px;box-shadow:0 8px 20px rgba(0,0,0,.4);display:none;max-width:90%;text-align:center;border:2px solid #FFD700}
 input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #ddd}
 .item{display:flex;gap:10px;align-items:center;padding:10px;background:#f8f8f8;border-radius:10px;margin:6px 0}
+#debug{margin:10px 12px;background:#fff3cd;border:2px solid #FFD700;border-radius:12px;padding:10px;font-size:13px;word-break:break-word}
 </style>
 </head>
 <body>
@@ -74,6 +75,7 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 
 <div class="feed">
   <div class="story-box"><div class="avatar" id="avatarStory" onclick="ouvrirSheet('sheetMur')">Z</div><input placeholder="Quoi de neuf ?" onclick="ouvrirSheet('sheetPub')" readonly><button onclick="ouvrirSheet('sheetPub')" style="border:none;background:#FFD700;border-radius:50%;width:46px;height:46px;font-size:20px;cursor:pointer">📷</button></div>
+  <div id="debug">DIAG: page ouverte... Si tu vois ce texte, le nouveau code est bien arrivé ✅</div>
   <div class="stories" id="storiesBox"><div class="story" id="story1" onclick="ouvrirSheet('sheetPub')"><b>+ Créer une story</b><span>Ma story</span></div><div class="story" id="story2" onclick="ouvrirSheet('sheetMur')"><b>Zana</b><span>@zed</span></div><div class="story" id="story3" onclick="ouvrirSheet('sheetAmis')"><b>Amis</b><span>Stories amis</span></div><div class="story" id="story4" onclick="ouvrirSheet('sheetGroupes')"><b>Groupe</b><span>Stories groupe</span></div></div>
   <div id="listePosts"><p style="text-align:center">Chargement du fil...</p></div>
 </div>
@@ -155,9 +157,16 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 </div>
 
 <script>
+function diag(m){ let d=document.getElementById('debug'); if(d) d.innerHTML+='<br>'+m; }
+window.onerror=function(msg,src,line){ diag('ERREUR JS : '+msg+' ligne '+line); };
+diag('JS démarre...');
 const SUPABASE_URL = "https://cifypzoizqqzediyaduy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let supabaseClient=null;
+try{
+  if(typeof supabase==='undefined'){ diag('ERREUR : supabase lib pas chargée'); }
+  else { supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); diag('Supabase OK'); }
+}catch(e){ diag('ERREUR supabase : '+e.message); }
 let prive=false, photoChoisie="", photoType="image", postAParager=null, storyActuelle=null;
 let zoomLevel=1, posX=0, posY=0, startDist=0, startScale=1, startX=0, startY=0, enTrainDeBouger=false, zoomOuvert=false;
 let sonActif = localStorage.getItem('zed_son')!=='off';
@@ -211,18 +220,24 @@ document.addEventListener('click',()=>{ if(sonActif){ document.querySelectorAll(
 
 async function chargerGlobal(){
   let box=document.getElementById('listePosts');
+  diag('chargerGlobal lancé...');
+  if(!supabaseClient){ box.innerHTML='<div class="post"><p style="padding:12px">Supabase non chargé. Vérifie ta connexion.</p></div>'; return; }
   box.innerHTML='<p style="text-align:center">Chargement du fil...</p>';
+  let timeoutId=setTimeout(()=>{ diag('TROP LENT : Supabase ne répond pas après 8s'); box.innerHTML='<div class="post"><p style="padding:12px">Connexion lente... <button onclick="chargerGlobal()" style="background:#FFD700;font-weight:900">↻ Réessayer</button></p></div>'; },8000);
   try{
     let r=await supabaseClient.from('posts').select('*').order('created_at',{ascending:false});
-    if(r.error){ box.innerHTML='<div class="post"><p style="padding:12px">Erreur posts : '+r.error.message+'<br><button onclick="chargerGlobal()" style="background:#FFD700;font-weight:900">↻ Réessayer</button></p></div>'; return; }
+    clearTimeout(timeoutId);
+    diag('Réponse posts reçue. Erreur ? '+(r.error?r.error.message:'non'));
+    if(r.error){ box.innerHTML='<div class="post"><p style="padding:12px">Erreur posts : '+r.error.message+'<br><button onclick="chargerGlobal()" style="background:#FFD700;font-weight:900">↻ Réessayer</button></p></div>'; diag('Erreur posts : '+r.error.message); return; }
     let posts=r.data||[];
+    diag('Nombre posts : '+posts.length);
     let likes=[], dislikes=[], coms=[], reps=[], vues=[];
-    try{ let x=await supabaseClient.from('likes').select('*'); likes=x.data||[]; }catch(e){}
+    try{ let x=await supabaseClient.from('likes').select('*'); likes=x.data||[]; }catch(e){ diag('likes bug: '+e.message); }
     try{ let x=await supabaseClient.from('dislikes').select('*'); dislikes=x.data||[]; }catch(e){}
     try{ let x=await supabaseClient.from('commentaires').select('*').order('created_at',{ascending:true}); coms=x.data||[]; }catch(e){}
     try{ let x=await supabaseClient.from('reponses').select('*').order('created_at',{ascending:true}); reps=x.data||[]; }catch(e){}
     try{ let x=await supabaseClient.from('vues').select('*'); vues=x.data||[]; }catch(e){}
-    document.getElementById('statsDashboard').innerHTML='Posts : '+posts.length+'<br>Likes : '+likes.length+'<br>Commentaires : '+coms.length+'<br>Vues : '+vues.length;
+    let sd=document.getElementById('statsDashboard'); if(sd) sd.innerHTML='Posts : '+posts.length+'<br>Likes : '+likes.length+'<br>Commentaires : '+coms.length+'<br>Vues : '+vues.length;
     if(posts.length===0){ box.innerHTML='<div class="post"><p style="padding:12px">Aucune publication pour le moment. Sois le premier !</p></div>'; chargerStories(); return; }
     box.innerHTML=posts.map(p=>{
       let nbLike=likes.filter(l=>l.post_id==p.id).length;
@@ -233,8 +248,8 @@ async function chargerGlobal(){
       let jaiDis = mesDislikes.has(String(p.id)) ? 'actif' : '';
       let comHtml=myComs.map(c=>{
         let myReps=reps.filter(rp=>rp.commentaire_id==c.id);
-        let repHtml=myReps.map(rp=>'<div class="comment" style="margin-left:40px" oncontextmenu="ouvrirMenuDore(event,\'reponse\','+rp.id+',\''+(rp.content||'').replace(/\'/g,"\\\'")+'\')" ontouchstart="demarrerAppuiLong(event,\'reponse\','+rp.id+',\''+(rp.content||'').replace(/\'/g,"\\\'")+'\')"><b>'+(rp.author||'Zed')+'</b> : '+(rp.content||'')+'<div class="com-actions"><span onclick="likerCommentaire(this)">👍 <small>0</small></span><span onclick="dislikerCommentaire(this)">👎 <small>0</small></span><span onclick="afficherReponseInput('+c.id+','+p.id+')">↪</span></div></div>').join('');
-        return '<div class="comment" oncontextmenu="ouvrirMenuDore(event,\'commentaire\','+c.id+',\''+(c.content||'').replace(/\'/g,"\\\'")+'\')" ontouchstart="demarrerAppuiLong(event,\'commentaire\','+c.id+',\''+(c.content||'').replace(/\'/g,"\\\'")+'\')"><b>'+(c.author||'Zed')+'</b> : '+(c.content||'')+'<div class="com-actions"><span onclick="likerCommentaire(this)">👍 <small>0</small></span><span onclick="dislikerCommentaire(this)">👎 <small>0</small></span><span onclick="afficherReponseInput('+c.id+','+p.id+')">↪</span></div><div id="rep-input-'+c.id+'" style="display:none" class="comment-input"><input id="rep-txt-'+c.id+'" placeholder="Répondre..."><button onclick="envoyerReponse('+c.id+','+p.id+')">➤</button></div></div>'+repHtml;
+        let repHtml=myReps.map(rp=>'<div class="comment" style="margin-left:40px"><b>'+(rp.author||'Zed')+'</b> : '+(rp.content||'')+'</div>').join('');
+        return '<div class="comment"><b>'+(c.author||'Zed')+'</b> : '+(c.content||'')+'<div class="com-actions"><span onclick="likerCommentaire(this)">👍 <small>0</small></span><span onclick="dislikerCommentaire(this)">👎 <small>0</small></span><span onclick="afficherReponseInput('+c.id+','+p.id+')">↪</span></div><div id="rep-input-'+c.id+'" style="display:none" class="comment-input"><input id="rep-txt-'+c.id+'" placeholder="Répondre..."><button onclick="envoyerReponse('+c.id+','+p.id+')">➤</button></div></div>'+repHtml;
       }).join('');
       let dateJolie=p.created_at?new Date(p.created_at).toLocaleString('fr-FR'):'';
       let estMoi = (p.author===MOI || p.author==='Zed' || p.author==='Zana');
@@ -243,6 +258,8 @@ async function chargerGlobal(){
     observerToutesVideos();
     chargerStories();
   }catch(err){
+    clearTimeout(timeoutId);
+    diag('CATCH : '+err.message);
     box.innerHTML='<div class="post"><p style="padding:12px">Erreur fil : '+err.message+'<br><button onclick="chargerGlobal()" style="background:#FFD700;font-weight:900">↻ Réessayer</button></p></div>';
   }
 }
@@ -259,7 +276,7 @@ async function chargerStories(){
       return '<div class="story story-vraie" style="background-image:url(\''+(isVid?'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400':url)+'\')" onclick="ouvrirStoryViewer(\''+encodeURIComponent(url)+'\','+isVid+')"><b>'+(s.author||'Zed')+'</b><span>⭐ Story • Voir</span></div>';
     }).join('');
     box.innerHTML=html;
-  }catch(e){}
+  }catch(e){ diag('stories bug: '+e.message); }
 }
 
 function toggleCommentaires(pid){
