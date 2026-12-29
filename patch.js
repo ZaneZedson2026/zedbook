@@ -1,25 +1,18 @@
-// ===== ZEDBOOK PATCH V4 FINAL - PROPRE - COMME FACEBOOK =====
+// ===== ZEDBOOK PATCH V5 FINAL - POUR DE BON - COMPLETE L'ANCIEN PARAMETRES =====
 (function(){
   let MOI=()=>localStorage.getItem('zed_nom')||window.MOI||'Ousmane Coulibaly';
   let MONID=()=>localStorage.getItem('zed_device_id')||'';
   function toast(m){ let d=document.createElement('div'); d.textContent=m; d.style.cssText='position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:20px;z-index:99999'; document.body.appendChild(d); setTimeout(()=>d.remove(),2500); }
 
-  // --- 1. ICONE OR EN BAS A DROITE, ELLE OUVRE LE PARAMETRES NORMAL ---
-  function creerIcone(){
-    let old=document.getElementById('btnPatch'); if(old) old.remove();
-    document.querySelectorAll('button').forEach(b=>{ if(b.textContent.includes('Nouveautés')) b.remove(); });
-    if(document.getElementById('btnPatchOr')) return;
-    let b=document.createElement('button'); b.id='btnPatchOr'; b.innerHTML='⭐';
-    b.style.cssText='position:fixed;bottom:95px;right:12px;z-index:9999;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#FFD700,#FFA500);border:2px solid #000;font-size:19px;cursor:pointer;box-shadow:0 3px 10px #0004';
-    b.onclick=()=>{
-      if(typeof window.ouvrirSheet==='function'){ window.ouvrirSheet('sheetParametres'); }
-      else { document.querySelectorAll('.sheet').forEach(s=>s.style.display='none'); let p=document.getElementById('sheetParametres'); if(p) p.style.display='block'; else ouvrirPage('Paramètres'); }
-    };
-    document.body.appendChild(b);
+  // --- 0. ON ENLEVE TOUT CE QUI FLOTTE, POUR DE BON ---
+  function enleverFlottant(){
+    let a=document.getElementById('btnPatchOr'); if(a) a.remove();
+    let b=document.getElementById('btnPatch'); if(b) b.remove();
+    document.querySelectorAll('button').forEach(x=>{ if(x.textContent.trim()==='Nouveautés' || x.textContent.includes('Nouveautés')) x.remove(); });
   }
-  setInterval(creerIcone,1000); creerIcone();
+  setInterval(enleverFlottant,1000); enleverFlottant();
 
-  // --- 2. UNE SEULE FONCTION POUR OUVRIR LES PAGES PLEIN ECRAN ---
+  // --- 1. PAGE PLEIN ECRAN AVEC FLECHE RETOUR ---
   function ouvrirPage(titre, html){
     let old=document.getElementById('zedPage'); if(old) old.remove();
     let d=document.createElement('div'); d.id='zedPage';
@@ -30,7 +23,7 @@
   window.zedPage=ouvrirPage; window.ouvrirPage=ouvrirPage;
   window.zedFermerPage=function(){ let p=document.getElementById('zedPage'); if(p) p.remove(); };
 
-  // --- 3. CHARGEMENT : CACHE D'ABORD, 5 POSTS, JAMAIS TOUT ---
+  // --- 2. FIL RAPIDE : CACHE D'ABORD, 5 PAR 5 ---
   let ZB_PAGE=0, ZB_SIZE=5, ZB_LOADING=false, ZB_FIN=false;
   window.chargerGlobal=async function(reset){
     let box=document.getElementById('listePosts'); if(!box) return;
@@ -69,19 +62,18 @@
       } else { html=posts.map(p=>'<div class="post"><b>'+(p.author_name||'')+'</b><p>'+(p.content||'')+'</p></div>').join(''); }
       if(ZB_PAGE===0) box.innerHTML=html; else box.innerHTML+=html;
       ZB_PAGE++;
-    }catch(e){ setTimeout(()=>{ ZB_LOADING=false; },1000); ZB_LOADING=false; return; }
+    }catch(e){ ZB_LOADING=false; return; }
     ZB_LOADING=false;
   };
   window.addEventListener('scroll',()=>{ if(window.innerHeight+window.scrollY>document.body.scrollHeight-800) window.chargerGlobal(false); });
   setTimeout(()=>window.chargerGlobal(true),300);
 
-  // --- 4. VERROU : LE CONTENU NE PART PLUS ---
+  // --- 3. VERROU : LE CONTENU NE PART PLUS ---
   let ZB_DERNIER_BON='';
   setInterval(()=>{
     let box=document.getElementById('listePosts'); if(!box) return;
     if(box.innerHTML.length>200 && !box.innerHTML.includes('canceling') && !box.innerHTML.includes('Erreur :')){
-      ZB_DERNIER_BON=box.innerHTML;
-      try{ localStorage.setItem('zb_dernier_bon',ZB_DERNIER_BON); }catch(e){}
+      ZB_DERNIER_BON=box.innerHTML; try{ localStorage.setItem('zb_dernier_bon',ZB_DERNIER_BON); }catch(e){}
     }
     if(box.innerHTML.includes('canceling') || box.innerHTML.includes('Erreur :') || box.innerHTML.includes('statement timeout')){
       let bon=ZB_DERNIER_BON || localStorage.getItem('zb_dernier_bon') || '';
@@ -89,7 +81,7 @@
     }
   },800);
 
-  // --- 5. SECURITE : NE PAS SUPPRIMER LE POST D'UN AUTRE ---
+  // --- 4. SECURITE POST : NE PAS SUPPRIMER LE POST D'UN AUTRE ---
   let OLD_SUPPR=window.supprimerCible;
   window.supprimerCible=async function(){
     try{
@@ -102,10 +94,9 @@
     if(OLD_SUPPR) return OLD_SUPPR();
   };
 
-  // --- 6. ELEMENTS DIRECTEMENT DANS LE PARAMETRES NORMAL, SANS TITRE NOUVEAUTE ---
+  // --- 5. COMPLETER L'ANCIEN PARAMETRES, C'EST TOUT - SANS TITRE NOUVEAUTE ---
   function injecterDansParametres(){
-    let sheets=document.querySelectorAll('.sheet');
-    sheets.forEach(s=>{
+    document.querySelectorAll('.sheet').forEach(s=>{
       if(s.innerHTML.includes('Confidentialité') && !s.dataset.patchInject){
         s.dataset.patchInject='1';
         let div=document.createElement('div');
@@ -121,6 +112,7 @@
           <button onclick="zedOuvrir('Gestionnaire des publicités')" style="padding:12px;border-radius:10px;border:1px solid #ddd;background:#fff;text-align:left">📊 Gestionnaire des publicités</button>
           <button onclick="zedOuvrir('Page')" style="padding:12px;border-radius:10px;border:1px solid #ddd;background:#fff;text-align:left">📄 Page</button>
           <button onclick="zedOuvrir('WhatsApp')" style="padding:12px;border-radius:10px;border:1px solid #ddd;background:#fff;text-align:left">💚 WhatsApp</button>
+          <button onclick="zedCreerGroupe()" style="padding:12px;border-radius:10px;border:1px solid #ddd;background:#fff;text-align:left">👥 Créer un groupe</button>
           <hr><b>Mon mur</b>
           <button onclick="zedProfil()" style="padding:12px;border-radius:10px;border:1px solid #ddd;background:#fff;text-align:left">👤 Informations personnelles</button>
           <button onclick="zedOuvrir('Photos')" style="padding:12px;border-radius:10px;border:1px solid #ddd;background:#fff;text-align:left">📸 Photos</button>
@@ -141,7 +133,7 @@
   }
   setInterval(injecterDansParametres,1000); injecterDansParametres();
 
-  // --- 7. PAGES ---
+  // --- 6. PAGES ---
   window.zedInstaller=function(){ ouvrirPage('Installer l\'app', `<p>Voulez-vous installer l'app ?</p><button onclick="if(window.deferredPrompt) window.deferredPrompt.prompt(); zedFermerPage();" style="width:100%;padding:14px;background:#FFD700;border:0;border-radius:12px;font-weight:900">Oui</button><br><br><button onclick="zedFermerPage()" style="width:100%;padding:14px;background:#fff;border:1px solid #ddd;border-radius:12px">Annulé</button>`); };
   window.zedCopierLien=function(){ navigator.clipboard.writeText(location.href).then(()=>toast('Lien copié')); };
   window.zedOuvrir=function(nom){
@@ -179,6 +171,8 @@
   window.zedAmis=function(){ ouvrirPage('Rechercher des amis', `<input placeholder="Nom de l'ami..." style="width:100%;padding:12px;border-radius:10px;border:1px solid #ddd"><br><br><div style="border:1px solid #eee;border-radius:12px;padding:12px">Aïcha Diallo<br><button style="padding:8px 14px;background:#FFD700;border:0;border-radius:8px;margin-top:6px">Ajouter</button></div>`); };
   window.zedInviter=function(){ ouvrirPage('Inviter des amis', `<input placeholder="E-mail ou numéro" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ddd"><br><br><button onclick="zedFermerPage()" style="width:100%;padding:14px;background:#FFD700;border:0;border-radius:12px;font-weight:900">Envoyer l'invitation</button>`); };
   window.zedAmisEnLigne=function(){ ouvrirPage('Amis en ligne', `<p><b>5</b> amis en ligne</p><div style="border:1px solid #eee;border-radius:12px;padding:12px">🟢 Aïcha Diallo</div><br><div style="border:1px solid #eee;border-radius:12px;padding:12px">🟢 Moussa Koné</div>`); };
+
+  // --- 7. OTP + 2 ETAPES + EMPREINTE ---
   window.zedDemanderOTP=function(){
     ouvrirPage('Confirmation par code', `<p>Entre ton e-mail ou ton numéro, on t'envoie un code :</p><input id="zedOtpContact" placeholder="E-mail ou +225..." style="width:100%;padding:12px;border-radius:10px;border:1px solid #ddd"><br><br><button onclick="zedEnvoyerOTP()" style="width:100%;padding:14px;background:#FFD700;border:0;border-radius:12px;font-weight:900">Envoyer le code</button><br><br><input id="zedOtpCode" placeholder="Code à 6 chiffres" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ddd"><br><br><button onclick="zedVerifierOTP()" style="width:100%;padding:14px;background:#000;color:#fff;border:0;border-radius:12px;font-weight:900">Vérifier</button>`);
   };
@@ -217,7 +211,7 @@
     }catch(e){ toast('Empreinte annulée'); }
   };
 
-  // --- 8. STORY DEDANS ---
+  // --- 8. STORY : UNE PERSONNE = UNE VUE ---
   window.zedVoirStory=async function(postId){
     try{
       let client=window.supabaseClient; if(!client) return;
@@ -239,8 +233,7 @@
   };
   setTimeout(()=>window.zedChargerStories(),600);
 
-  // --- 9. PHOTOS : PLUS JAMAIS DE BASE64 DE 5 MEGA ---
-  // Si quelqu'un choisit une photo trop grosse, on la compresse avant de l'envoyer
+  // --- 9. PHOTOS : PLUS JAMAIS DE BASE64 DE 5 MEGA, ON COMPRESSE ---
   window.zedCompresserPhoto=function(file){
     return new Promise((res)=>{
       if(file.size < 300000){ res(file); return; }
@@ -255,5 +248,134 @@
       img.src=url;
     });
   };
+
+  // --- 10. OEIL PARTOUT POUR MOT DE PASSE ---
+  setInterval(()=>{
+    document.querySelectorAll('input[type="password"]').forEach(inp=>{
+      if(inp.dataset.oeil) return; inp.dataset.oeil='1';
+      let span=document.createElement('span'); span.textContent='👁️';
+      span.style.cssText='cursor:pointer;margin-left:6px;font-size:20px';
+      span.onclick=()=>{ inp.type=inp.type==='password'?'text':'password'; };
+      if(inp.parentNode) inp.parentNode.appendChild(span);
+    });
+  },1000);
+
+  // --- 11. GROUPES : CREATEUR SEUL, IL PEUT AJOUTER DES ADMINS ---
+  window.zedCreerGroupe=function(){
+    ouvrirPage('Créer un groupe', `<input id="zedNomGroupe" placeholder="Nom du groupe" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ddd"><br><br><button onclick="zedSauverGroupe()" style="width:100%;padding:14px;background:#FFD700;border:0;border-radius:12px;font-weight:900">Créer</button>`);
+  };
+  window.zedSauverGroupe=function(){
+    let nom=document.getElementById('zedNomGroupe').value.trim(); if(!nom){ toast('Entre le nom'); return; }
+    let groupes=JSON.parse(localStorage.getItem('zed_groupes')||'[]');
+    groupes.push({nom, createur:MOI(), createur_id:MONID(), admins:[]});
+    localStorage.setItem('zed_groupes',JSON.stringify(groupes));
+    toast('Groupe créé, seul toi peux le modifier'); zedFermerPage();
+  };
+  window.zedModifierGroupe=function(nom){
+    let groupes=JSON.parse(localStorage.getItem('zed_groupes')||'[]');
+    let g=groupes.find(x=>x.nom===nom);
+    if(!g){ toast('Groupe introuvable'); return; }
+    if(g.createur!==MOI() && g.createur_id!==MONID() && !(g.admins||[]).includes(MOI())){ alert('Seul le créateur du groupe peut modifier son groupe.'); return; }
+    ouvrirPage('Modifier le groupe', `<input id="zedNvGroupe" value="${g.nom}" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ddd"><br><br><button onclick="zedSauverModifGroupe('${g.nom}')" style="width:100%;padding:14px;background:#FFD700;border:0;border-radius:12px;font-weight:900">Enregistrer</button><br><br><button onclick="zedAjouterAdminPage('${g.nom}')" style="width:100%;padding:14px;background:#fff;border:1px solid #ddd;border-radius:12px">+ Ajouter un admin</button>`);
+  };
+  window.zedSauverModifGroupe=function(ancien){
+    let nv=document.getElementById('zedNvGroupe').value.trim();
+    let groupes=JSON.parse(localStorage.getItem('zed_groupes')||'[]');
+    let g=groupes.find(x=>x.nom===ancien); if(g) g.nom=nv;
+    localStorage.setItem('zed_groupes',JSON.stringify(groupes));
+    toast('Groupe modifié'); zedFermerPage();
+  };
+  window.zedAjouterAdminPage=function(nomGroupe){
+    ouvrirPage('Ajouter un admin', `<input id="zedNomAdmin" placeholder="Nom de l'admin" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ddd"><br><br><button onclick="zedSauverAdmin('${nomGroupe}')" style="width:100%;padding:14px;background:#FFD700;border:0;border-radius:12px;font-weight:900">Ajouter</button>`);
+  };
+  window.zedSauverAdmin=function(nomGroupe){
+    let groupes=JSON.parse(localStorage.getItem('zed_groupes')||'[]');
+    let g=groupes.find(x=>x.nom===nomGroupe);
+    if(!g) return;
+    if(g.createur!==MOI() && g.createur_id!==MONID()){ alert('Seul le créateur peut ajouter un admin.'); return; }
+    let nom=document.getElementById('zedNomAdmin').value.trim();
+    g.admins=g.admins||[]; g.admins.push(nom);
+    localStorage.setItem('zed_groupes',JSON.stringify(groupes));
+    toast('Admin ajouté par le créateur'); zedFermerPage();
+  };
+
+  // --- 12. ... DEVANT CHAQUE COMMENTAIRE ET CHAQUE REPONSE ---
+  function ajouterTroisPoints(){
+    document.querySelectorAll('.commentaire, .com, .reponse, .rep, [data-comment-id], [data-reponse-id]').forEach(el=>{
+      if(el.dataset.hasDots) return; el.dataset.hasDots='1';
+      let btn=document.createElement('button');
+      btn.textContent='...';
+      btn.style.cssText='border:0;background:transparent;font-size:20px;font-weight:900;cursor:pointer;padding:2px 8px;float:right';
+      btn.onclick=(e)=>{
+        e.stopPropagation();
+        let id=el.dataset.commentId || el.dataset.reponseId || el.dataset.id || '';
+        let type=el.classList.contains('reponse')||el.classList.contains('rep')||el.dataset.reponseId?'reponse':'commentaire';
+        ouvrirMenuCommentaire(e, type, id, el);
+      };
+      el.appendChild(btn);
+    });
+  }
+  setInterval(ajouterTroisPoints,1000);
+  function ouvrirMenuCommentaire(e, type, id, el){
+    let old=document.getElementById('zedMenuCom'); if(old) old.remove();
+    let d=document.createElement('div'); d.id='zedMenuCom';
+    d.style.cssText='position:fixed;z-index:99999;background:#fff;border-radius:14px;box-shadow:0 5px 20px #0005;padding:8px;width:220px;border:1px solid #FFD700';
+    let x=e.clientX||100, y=e.clientY||100;
+    if(x>window.innerWidth-240) x=window.innerWidth-240;
+    d.style.left=x+'px'; d.style.top=y+'px';
+    d.innerHTML=`
+      <button onclick="zedModifierCom()" style="width:100%;padding:11px;border:0;background:#fff;text-align:left;border-radius:8px">✏️ Modifier</button>
+      <button onclick="zedSupprimerCom()" style="width:100%;padding:11px;border:0;background:#fff;text-align:left;border-radius:8px">🗑️ Supprimer</button>
+      <button onclick="zedMasquerCom()" style="width:100%;padding:11px;border:0;background:#fff;text-align:left;border-radius:8px">🙈 Masquer</button>
+      <button onclick="zedBloquerCom()" style="width:100%;padding:11px;border:0;background:#fff;text-align:left;border-radius:8px">🚫 Bloquer</button>
+      <button onclick="zedCopierCom()" style="width:100%;padding:11px;border:0;background:#fff;text-align:left;border-radius:8px">🔗 Copier</button>
+      <button onclick="document.getElementById('zedMenuCom').remove()" style="width:100%;padding:11px;border:0;background:#FFD700;text-align:center;border-radius:8px;font-weight:900">Fermer</button>
+    `;
+    document.body.appendChild(d);
+    window.zedMenuComEl=el; window.zedMenuComType=type; window.zedMenuComId=id;
+    setTimeout(()=>{ document.addEventListener('click',function fermer(ev){ if(!ev.target.closest('#zedMenuCom')){ let m=document.getElementById('zedMenuCom'); if(m) m.remove(); document.removeEventListener('click',fermer); } }); },100);
+  }
+  window.zedModifierCom=function(){
+    let el=window.zedMenuComEl; if(!el){ toast('Commentaire introuvable'); return; }
+    let texte=el.innerText.replace('...','').trim();
+    ouvrirPage('Modifier', `<textarea id="zedEditCom" style="width:100%;height:100px;padding:12px;border-radius:10px;border:1px solid #ddd">${texte}</textarea><br><br><button onclick="zedSauverCom()" style="width:100%;padding:14px;background:#FFD700;border:0;border-radius:12px;font-weight:900">Enregistrer</button>`);
+    let m=document.getElementById('zedMenuCom'); if(m) m.remove();
+  };
+  window.zedSauverCom=async function(){
+    let nv=document.getElementById('zedEditCom').value.trim();
+    let type=window.zedMenuComType, id=window.zedMenuComId, el=window.zedMenuComEl;
+    if(id && window.supabaseClient){
+      let table=type==='commentaire'?'commentaires':'reponses';
+      let r=await window.supabaseClient.from(table).update({content:nv}).eq('id',id);
+      if(r.error){ toast('Tu ne peux modifier que ton propre commentaire'); return; }
+    }
+    if(el) el.innerHTML=el.innerHTML.replace(el.innerText, nv);
+    toast('Modifié'); zedFermerPage();
+  };
+  window.zedSupprimerCom=async function(){
+    if(!confirm('Supprimer ce commentaire ?')) return;
+    let type=window.zedMenuComType, id=window.zedMenuComId, el=window.zedMenuComEl;
+    if(id && window.supabaseClient){
+      let table=type==='commentaire'?'commentaires':'reponses';
+      let v=await window.supabaseClient.from(table).select('author,author_name,user_phone').eq('id',id).single();
+      if(v.data && v.data.author!==MOI() && v.data.author_name!==MOI() && v.data.user_phone!==MONID()){ alert('Tu ne peux pas supprimer le commentaire d\'un autre. Tu peux juste Masquer ou Bloquer.'); let m=document.getElementById('zedMenuCom'); if(m) m.remove(); return; }
+      let r=await window.supabaseClient.from(table).delete().eq('id',id);
+      if(r.error){ toast('Erreur suppression'); return; }
+    }
+    if(el) el.remove();
+    let m=document.getElementById('zedMenuCom'); if(m) m.remove();
+    toast('Supprimé');
+  };
+  window.zedMasquerCom=function(){ let el=window.zedMenuComEl; if(el) el.style.display='none'; let m=document.getElementById('zedMenuCom'); if(m) m.remove(); toast('Masqué'); };
+  window.zedBloquerCom=function(){ let m=document.getElementById('zedMenuCom'); if(m) m.remove(); toast('Bloqué'); };
+  window.zedCopierCom=function(){ let el=window.zedMenuComEl; if(el) navigator.clipboard.writeText(el.innerText.replace('...','')).then(()=>toast('Copié')); let m=document.getElementById('zedMenuCom'); if(m) m.remove(); };
+  let zedLongTimer=null;
+  document.addEventListener('touchstart',function(e){
+    let el=e.target.closest('.commentaire, .com, .reponse, .rep');
+    if(!el) return;
+    zedLongTimer=setTimeout(()=>{ ouvrirMenuCommentaire(e, 'commentaire', '', el); },600);
+  });
+  document.addEventListener('touchend',function(){ if(zedLongTimer) clearTimeout(zedLongTimer); });
+
   window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); window.deferredPrompt=e; });
 })();
