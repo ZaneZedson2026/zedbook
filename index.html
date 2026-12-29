@@ -2,8 +2,6 @@
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zedbook</title>
 <link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#FFD700">
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#FFD500">
 <meta name="description" content="Zedbook - Stories, Discussions, Groupes 💛">
 <meta property="og:title" content="Zedbook"><meta property="og:description" content="Stories, Discussions, Groupes"><meta property="og:image" content="og-image.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -46,10 +44,8 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 <div class="story-box"><div class="avatar" onclick="ouvrirSheet('sheetMur')"><span class="avatar-lettre">Z</span></div><input placeholder="Quoi de neuf ?" onclick="ouvrirSheet('sheetPub')" readonly><button onclick="ouvrirSheet('sheetPub')" style="border:none;background:#FFD700;border-radius:50%;width:46px;height:46px;font-size:20px">📷</button></div>
 <div class="story-tabs"><button id="tabToutes" class="actif" onclick="setStoryTab('toutes')">🌍 Toutes</button><button id="tabPublic" onclick="setStoryTab('public')">🌍 Publiques</button><button id="tabAmis" onclick="setStoryTab('amis')">👥 Amis</button><button id="tabGroupes" onclick="setStoryTab('groupes')">🧑🧑🧑 Groupes</button></div>
 <div class="stories" id="storiesBox"></div>
-<div id="listePosts"><p style="text-align:center">Chargement du fil...</p></div>
-</div>
-<div class="menu-dore" id="menuDore"></div>
-<div class="menuZed" id="menuZed"><div onclick="ouvrirSheet('sheetMur')">👤 Mon profil</div><div onclick="ouvrirSheet('sheetDashboard')">📊 Tableau de bord</div><div onclick="ouvrirSheet('sheetIA')">🤖 Zedbook IA</div><div onclick="ouvrirSheet('sheetAide')">🆘 Aide</div><div onclick="ouvrirSheet('sheetProfil')">⚙️ Paramètres</div><div onclick="ouvrirSheet('sheetConf')">🔒 Confidentialité</div><div onclick="ouvrirSheet('sheetRegles')">📜 Règles</div><div onclick="ouvrirSheet('sheetGroupes')">👨‍👩‍👧 Groupes</div><div onclick="ouvrirSheet('sheetAvatars')">🎭 Avatars</div><div onclick="ouvrirSheet('sheetEnreg')">🔖 Enregistrements</div><div onclick="ouvrirSheet('sheetSouvenirs')">🕰️ Souvenirs</div><div onclick="window.open('privacy.html','_blank')">📄 Confidentialité</div><div onclick="window.open('terms.html','_blank')">📜 Conditions</div><div onclick="deconnexion()" style="color:red"><b>🚪 Déconnexion</b></div></div>
+<div id="listePosts"><p style="text-align:center">Chargement du fil...</p></div></div>
+<div class="menu-dore" id="menuDore"></div><div class="menuZed" id="menuZed"><div onclick="ouvrirSheet('sheetMur')">👤 Mon profil</div><div onclick="ouvrirSheet('sheetDashboard')">📊 Tableau de bord</div><div onclick="ouvrirSheet('sheetIA')">🤖 Zedbook IA</div><div onclick="ouvrirSheet('sheetAide')">🆘 Aide</div><div onclick="ouvrirSheet('sheetProfil')">⚙️ Paramètres</div><div onclick="ouvrirSheet('sheetConf')">🔒 Confidentialité</div><div onclick="ouvrirSheet('sheetRegles')">📜 Règles</div><div onclick="ouvrirSheet('sheetGroupes')">👨‍👩‍👧 Groupes</div><div onclick="ouvrirSheet('sheetAvatars')">🎭 Avatars</div><div onclick="ouvrirSheet('sheetEnreg')">🔖 Enregistrements</div><div onclick="ouvrirSheet('sheetSouvenirs')">🕰️ Souvenirs</div><div onclick="window.open('privacy.html','_blank')">📄 Confidentialité</div><div onclick="window.open('terms.html','_blank')">📜 Conditions</div><div onclick="deconnexion()" style="color:red"><b>🚪 Déconnexion</b></div></div>
 <div class="sheet" id="sheetNotifs"><h3>🔔 Notifications</h3><div id="listeNotifs"></div><button onclick="marquerNotifsLues()">✓ Tout marquer lu</button><button onclick="fermerSheets()">Fermer</button></div>
 <div class="sheet" id="sheetMessages"><h3>💬 Discussions</h3><div id="listeDiscussions"></div><button onclick="ouvrirSheet('sheetNouveauMsg')">+ Nouvelle discussion</button><button onclick="fermerSheets()">Fermer</button></div>
 <div class="sheet" id="sheetChat"><div style="display:flex;align-items:center;gap:10px"><div class="avatar" id="chatAvatar">Z</div><div><b id="chatTitre">Discussion</b><br><small style="color:green">● En ligne</small></div><button onclick="fermerSheets()" style="margin-left:auto;width:44px!important;border-radius:50%!important">✕</button></div><div class="chat-box" id="chatBox"></div><div class="chat-input-bar"><input id="chatInput" placeholder="Écrire un message..." onkeydown="if(event.key==='Enter')envoyerChat()"><button onclick="envoyerChat()">➤</button></div><button onclick="ouvrirSheet('sheetMessages')">← Retour</button><button onclick="fermerSheets()">Fermer</button></div>
@@ -67,12 +63,12 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 <div class="sheet" id="sheetSouvenirs"><h3>🕰️ Souvenirs</h3><div id="listeSouvenirs"></div><button onclick="fermerSheets()">Fermer</button></div>
 <div class="sheet" id="sheetNouveauMsg"><h3>Nouvelle discussion</h3><input id="nouvelAmi" placeholder="Nom de l'ami..." oninput="suggérerAmi()"><div id="suggestAmis"></div><button onclick="creerDiscussion()">Créer</button><button onclick="fermerSheets()">Fermer</button></div>
 <div class="sheet" id="sheetRecherche"><h3>🔍 Recherche</h3><input id="inputRecherche" placeholder="Chercher un utilisateur, un groupe..." oninput="faireRecherche()"><div id="resultatRecherche"></div><button onclick="faireRecherche()">Rechercher</button><button onclick="fermerSheets()">Fermer</button></div>
-<div class="sheet" id="sheetPub"><h3>Créer une publication / Story</h3><div style="display:flex;gap:10px;align-items:center"><div class="avatar"><span class="avatar-lettre">Z</span></div><div><b id="nomPub">Ousmane Coulibaly</b><br><small>🌍 Public</small></div></div><textarea id="textePub" placeholder="Dites quelque chose..." style="min-height:90px"></textarea><select id="visibilite"><option>Public</option><option>Entre amis</option><option>Privé</option></select><select id="typePub"><option value="post">📝 Publication</option><option value="story">⭐ Story - 24h</option></select><div id="blocStoryScope" style="display:none"><label>Qui peut voir ta story ?</label><select id="storyScope"><option value="public">🌍 Publique - Tout le monde</option><option value="amis">👥 Amis seulement</option><option value="groupe">🧑🧑🧑 Groupe seulement</option></select><select id="storyGroupe"><option value="">Choisir le groupe...</option></select></div><input type="file" id="photoPub" accept="image/*,video/*" onchange="apercuPhoto(this)"><img id="apercuImg" style="width:100%;border-radius:12px;display:none;margin-top:8px"><video id="apercuVideo" controls style="width:100%;border-radius:12px;display:none;margin-top:8px"></video><button onclick="publierGlobal()" style="background:#FFD700;font-weight:900">Publier</button><button onclick="fermerSheets()">Fermer</button></div>
-<div class="sheet" id="sheetProfil"><h3>⚙️ Paramètres</h3><label>Ton nom</label><input id="paramNom" value="Ousmane Coulibaly"><label>Bio</label><input id="paramBio" placeholder="Ta bio..."><button onclick="sauvegarderProfil()">💾 Enregistrer</button><button onclick="changerPhoto()">📷 Changer photo de profil</button><button onclick="changerCover()">🖼️ Changer couverture</button><button onclick="rendrePrive()">🔒 Privé</button><button onclick="rendrePublic()">🌍 Public</button><input type="file" id="inputPhoto" accept="image/*" style="display:none" onchange="appliquerPhoto(this)"><input type="file" id="inputCover" accept="image/*" style="display:none" onchange="appliquerCover(this)"><button onclick="fermerSheets()">Fermer</button></div>
-<div class="sheet" id="sheetMur"><h3>👤 Mon mur</h3><div class="cover-mur" id="coverMur" onclick="zoomCover()"><button class="btn-cover" onclick="event.stopPropagation();changerCover()">📷</button></div><div style="text-align:center;margin-top:-55px;position:relative"><div class="avatar" style="width:110px;height:110px;font-size:44px;margin:auto;border:4px solid #fff" onclick="zoomZ()"><span class="avatar-lettre">Z</span></div><h3 id="nomMur">Ousmane Coulibaly</h3><p id="bioMur">@zed • Public</p><button onclick="ouvrirSheet('sheetProfil')">⚙️ Paramètres</button><button onclick="changerPhoto()" style="background:#FFD700;font-weight:900">📷 Changer photo</button></div><h3 style="background:#eee">Mes publications</h3><div id="murPosts"></div><button onclick="fermerSheets()">Fermer</button></div>
-<div class="sheet" id="sheetPartage"><h3>➦ Partager</h3><div id="apercuPartage"></div><div class="share-grid"><button onclick="partagerVers('whatsapp')">💚 WhatsApp</button><button onclick="partagerVers('facebook')">💙 Facebook</button><button onclick="partagerVers('telegram')">✈️ Telegram</button><button onclick="partagerVers('x')">𝕏 X</button><button onclick="partagerVers('copier')">🔗 Copier le lien</button><button onclick="partagerVers('natif')">📤 Plus d'apps...</button></div><button onclick="telechargerPost()" style="background:#FFD700;font-weight:900">⬇️ Télécharger</button><button onclick="fermerSheets()">Fermer</button></div>
-<div class="zoom-full" id="zoomFull"><button class="close-zoom" onclick="fermerZoomFull()">✕</button><img id="zoomImg" style="display:none"><video id="zoomVideo" controls playsinline style="display:none"></video><div class="tools"><button onclick="zoomPlus()">🔍 +</button><button onclick="zoomMoins()">🔍 -</button><button onclick="zoomReset()">↺</button></div></div>
-<div class="story-viewer" id="storyViewer"><div style="display:flex;justify-content:space-between;padding:12px;color:#fff;align-items:center"><div><b id="storyAuteur">⭐ Story</b><br><small id="storyScopeLabel" style="color:#FFD700"></small><br><small id="storyVuesLabel" style="color:#fff">👁️ 0 vues</small></div><button onclick="fermerStoryViewer()" style="background:#fff;border:none;border-radius:50%;width:40px;height:40px;font-size:20px">✕</button></div><div class="bar"><div id="storyProgress"></div></div><div style="flex:1;position:relative;display:flex;align-items:center;justify-content:center" onclick="storySuivante()"><img id="storyImg" style="display:none;max-width:100%;max-height:100%;object-fit:contain" onclick="event.stopPropagation();zoomStory()"><video id="storyVideo" autoplay playsinline style="display:none;max-width:100%;max-height:100%" onclick="event.stopPropagation();zoomStory()"></video><button onclick="event.stopPropagation();storyPrecedente()" style="position:absolute;left:8px;background:rgba(255,255,255,.9);border:none;width:44px;height:44px;border-radius:50%;font-size:22px">‹</button><button onclick="event.stopPropagation();storySuivante()" style="position:absolute;right:8px;background:rgba(255,255,255,.9);border:none;width:44px;height:44px;border-radius:50%;font-size:22px">›</button></div><div style="padding:0 12px;color:#fff" id="storyVuesListe"></div><div style="display:flex;gap:10px;padding:12px"><button onclick="telechargerStory()" style="flex:1;background:#FFD700;border:none;padding:12px;border-radius:12px;font-weight:900">⬇️ Télécharger</button><button onclick="partagerStory()" style="flex:1;background:#fff;border:none;padding:12px;border-radius:12px">➦ Partager</button><button onclick="voirVuesStory()" style="flex:1;background:#fff;border:none;padding:12px;border-radius:12px">👁️ Vues</button></div></div>
+<div class="sheet" id="sheetPub"><h3>Créer une publication / Story</h3><div style="display:flex;gap:10px;align-items:center"><div class="avatar"><span class="avatar-lettre">Z</span></div><div><b id="nomPub">Ousmane Coulibaly</b><br><small>🌍 Public</small></div></div><textarea id="textePub" placeholder="Dites quelque chose..." style="min-height:90px"></textarea><select id="visibilite"><option>Public</option><option>Entre amis</option><option>Privé</option></select><select id="typePub"><option value="post">📝 Publication</option><option value="story">⭐ Story - 24h</option></select><div id="blocStoryScope" style="display:none"><label>Qui peut voir ta story ?</label><select id="storyScope"><option value="public">🌍 Publique - Tout le monde</option><option value="amis">👥 Amis seulement</option><option value="groupe">🧑🧑🧑 Groupe seulement</option></select><select id="storyGroupe"><option value="">Choisir le groupe...</option></select></div><input type="file" id="photoPub" accept="image/*,video/*" onchange="apercuPhoto(this)"><img id="apercuImg" style="width:100%;border-radius:12px;display:none;margin-top:8px"><video id="apercuVideo" controls style="width:100%;border-radius:12px;display:none;margin-top:8px"></video><button onclick="publierGlobal()" style="background:#FFD700;font-weight:900">Publier</button><button onclick="fermerSheets()">Fermer</button></div><div class="sheet" id="sheetProfil"><h3>⚙️ Paramètres</h3><label>Ton nom</label><input id="paramNom" value="Ousmane Coulibaly"><label>Bio</label><input id="paramBio" placeholder="Ta bio..."><button onclick="sauvegarderProfil()">💾 Enregistrer</button><button onclick="changerPhoto()">📷 Changer photo de profil</button><button onclick="changerCover()">🖼️ Changer couverture</button><button onclick="rendrePrive()">🔒 Privé</button><button onclick="rendrePublic()">🌍 Public</button><button onclick="zbAskInstall()" style="background:#FFD700;font-weight:900">⬇️ Installer l'app</button><button onclick="copierLienZedbook()">🔗 Copier le lien</button><input type="file" id="inputPhoto" accept="image/*" style="display:none" onchange="appliquerPhoto(this)"><input type="file" id="inputCover" accept="image/*" style="display:none" onchange="appliquerCover(this)"><button onclick="fermerSheets()">Fermer</button></div><div class="sheet" id="sheetMur"><h3>👤 Mon mur</h3><div class="cover-mur" id="coverMur" onclick="zoomCover()"><button class="btn-cover" onclick="event.stopPropagation();changerCover()">📷</button></div><div style="text-align:center;margin-top:-55px;position:relative"><div class="avatar" style="width:110px;height:110px;font-size:44px;margin:auto;border:4px solid #fff" onclick="zoomZ()"><span class="avatar-lettre">Z</span></div><h3 id="nomMur">Ousmane Coulibaly</h3><p id="bioMur">@zed • Public</p><button onclick="ouvrirSheet('sheetProfil')">⚙️ Paramètres</button><button onclick="changerPhoto()" style="background:#FFD700;font-weight:900">📷 Changer photo</button></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><button onclick="ouvrirSheet('sheetApropos')">👤 Infos personnelles / À propos</button><button onclick="ouvrirSheet('sheetMesPhotos')">📷 Photos</button><button onclick="ouvrirSheet('sheetMesVideos')">🎥 Vidéos</button><button onclick="ouvrirSheet('sheetMesDossiers')">📁 Dossiers</button><button onclick="ouvrirSheet('sheetMesAlbums')">🖼️ Album</button></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button onclick="ouvrirSheet('sheetRecherche')">🔍 Rechercher des amis</button><button onclick="inviterAmis()">✉️ Inviter des amis</button><button onclick="ouvrirSheet('sheetAmis')">👥 Amis (<span id="nbAmisEnLigne">0</span> en ligne)</button></div><h3 style="background:#eee">Mes publications</h3><div id="murPosts"></div><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetApropos"><h3>👤 Infos personnelles / À propos</h3><label>Nom</label><input id="aproNom" placeholder="Nom"><label>Prénoms</label><input id="aproPrenoms" placeholder="Prénoms"><label>Âge</label><input id="aproAge" type="number" placeholder="Âge"><label>Formation</label><input id="aproFormation" placeholder="Formation"><label>Domaine</label><input id="aproDomaine" placeholder="Domaine"><label>Pays</label><input id="aproPays" placeholder="Pays"><label>Région</label><input id="aproRegion" placeholder="Région"><label>Ville</label><input id="aproVille" placeholder="Ville"><label>Langues</label><input id="aproLangues" placeholder="Français, Anglais..."><label>Famille</label><input id="aproFamille" placeholder="Famille"><label>Situation matrimoniale</label><input id="aproSituation" placeholder="Célibataire, Marié..."><label>Résidence</label><input id="aproResidence" placeholder="Résidence"><button onclick="sauvegarderApropos()" style="background:#FFD700;font-weight:900">💾 Enregistrer</button><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetMesPhotos"><h3>📷 Photos</h3><div id="listeMesPhotos"></div><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetMesVideos"><h3>🎥 Vidéos</h3><div id="listeMesVideos"></div><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetMesDossiers"><h3>📁 Dossiers</h3><div id="listeMesDossiers"></div><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetMesAlbums"><h3>🖼️ Album</h3><div id="listeMesAlbums"></div><button onclick="fermerSheets()">Fermer</button></div>n onclick="voirVuesStory()" style="flex:1;background:#fff;border:none;padding:12px;border-radius:12px">👁️ Vues</button></div></div>
 <div class="bottom"><button onclick="allerAccueil()">🏠</button><button onclick="ouvrirSheet('sheetAmis')">👥</button><button class="groupe" onclick="ouvrirSheet('sheetGroupes')"><span>🧑</span><span>🧑</span><span>🧑</span></button><button class="plus" onclick="ouvrirSheet('sheetPub')">+</button><button onclick="ouvrirSheet('sheetMessages')">💬</button><button onclick="toggleMenuZed()">☰</button></div>
 <script>
 const SUPABASE_URL="https://cifypzoizqqzediyaduy.supabase.co";const SUPABASE_KEY="sb_publishable_D0mS6XXDvMLubCqWVste5g_GcGesdLn";const supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -167,10 +163,7 @@ if(!groupeStoryMedia)return toast('Ajoute une photo / vidéo pour la story de gr
 let r=await supabaseClient.from('group_stories').insert([{group_name:groupeActuelNom,sender_name:MOI,media_url:groupeStoryMedia,media_type:groupeStoryType,content:txt,user_phone:monId}]);
 if(r.error){toast('Échec ❌');return;}
 document.getElementById('groupeStoryTxt').value='';groupeStoryMedia='';document.getElementById('groupeStoryImg').style.display='none';fermerSheets();chargerGlobal();toast('Story de groupe publiée ✅');
-}
-async function afficherDiscussions(){let box=document.getElementById('listeDiscussions');if(!box)return;box.innerHTML='<p>Chargement...</p>';try{let r=await supabaseClient.from('messages').select('*').order('created_at',{ascending:false}).limit(100);let msgs=r.data||[];let noms=new Set();msgs.forEach(m=>{if(m.sender_name!==MOI&&m.receiver_name===MOI)noms.add(m.sender_name);if(m.receiver_name!==MOI&&m.sender_name===MOI)noms.add(m.receiver_name);});amis.forEach(a=>noms.add(a.nom));let html='';noms.forEach(nom=>{let dernier=msgs.find(m=>(m.sender_name===nom&&m.receiver_name===MOI)||(m.sender_name===MOI&&m.receiver_name===nom));html+='<div class="item" onclick="ouvrirChatParNom(\''+nom.replace(/'/g,"\\'")+'\')"><div class="avatar">'+avatarPour(nom)+'</div><div><b>'+nom+'</b><br>'+(dernier?dernier.content.slice(0,40):'Cliquer pour discuter')+'</div></div>';});box.innerHTML=html||'<p>Aucune discussion</p>';}catch(e){box.innerHTML='<p>Erreur discussions</p>';}}
-async function ouvrirChatParNom(nom){discussionActuelleNom=nom;document.getElementById('chatTitre').innerText=nom;document.getElementById('chatAvatar').innerHTML=avatarPour(nom);await chargerChat();ouvrirSheet('sheetChat');clearInterval(chatTimer);chatTimer=setInterval(chargerChat,3000);}
-async function chargerChat(){let box=document.getElementById('chatBox');if(!box)return;let r=await supabaseClient.from('messages').select('*').order('created_at',{ascending:true}).limit(200);let msgs=(r.data||[]).filter(m=>(m.sender_name===discussionActuelleNom&&m.receiver_name===MOI)||(m.sender_name===MOI&&m.receiver_name===discussionActuelleNom));box.innerHTML=msgs.map(m=>{let moi=m.sender_name===MOI;return '<div class="msg-row '+(moi?'moi':'')+'"><div class="msg-pp">'+avatarPour(m.sender_name)+'</div><div><div class="msg-nom">'+m.sender_name+'</div><div class="msg-bulle">'+m.content+'</div></div></div>';}).join('')||'<p>Dis salut !</p>';box.scrollTop=box.scrollHeight;}
+}a||[]).filter(m=>(m.sender_name===discussionActuelleNom&&m.receiver_name===MOI)||(m.sender_name===MOI&&m.receiver_name===discussionActuelleNom));box.innerHTML=msgs.map(m=>{let moi=m.sender_name===MOI;return '<div class="msg-row '+(moi?'moi':'')+'"><div class="msg-pp">'+avatarPour(m.sender_name)+'</div><div><div class="msg-nom">'+m.sender_name+'</div><div class="msg-bulle">'+m.content+'</div></div></div>';}).join('')||'<p>Dis salut !</p>';box.scrollTop=box.scrollHeight;}
 async function envoyerChat(){let inp=document.getElementById('chatInput');let txt=inp.value.trim();if(!txt)return;let r=await supabaseClient.from('messages').insert([{sender_name:MOI,receiver_name:discussionActuelleNom,content:txt,user_phone:monId}]);if(r.error){toast('Échec ❌');return;}inp.value='';await chargerChat();toast('Message envoyé ✅');}
 function creerDiscussion(){let n=document.getElementById('nouvelAmi').value.trim();if(!n)return toast('Écris un nom');document.getElementById('nouvelAmi').value='';ouvrirChatParNom(n);}
 function afficherGroupes(){let box=document.getElementById('listeGroupes');if(!box)return;box.innerHTML=groupes.map(g=>'<div class="item" onclick="ouvrirGroupeParNom(\''+g.nom.replace(/'/g,"\\'")+'\')"><div>🧑🧑🧑</div><div><b>'+g.nom+'</b><br>Messages + Stories</div></div>').join('');}
@@ -268,7 +261,7 @@ function afficherEnregs(){let box=document.getElementById('listeEnreg');if(!box)
 function afficherSouvenirs(){let box=document.getElementById('listeSouvenirs');if(!box)return;box.innerHTML='<div class="item">🕰️ Il y a 1 an, tu as rejoint Zedbook ! Merci Boss 💛</div>';}
 function postHTML(p,likesT,disT,coms,reps,cLikes,cDis,rLikes,rDis){
 let nom=p.author_name||p.author||'Zed';let vis=p.visibility||p.privacy||'Public';let nbLike=Math.max(likesT.filter(l=>l.post_id==p.id).length,p.likes||0);let nbDis=disT.filter(d=>d.post_id==p.id).length;let nbVue=p._nbVue||p.views||0;let myComs=coms.filter(c=>c.post_id==p.id);let jaiLike=likesT.some(l=>l.post_id==p.id&&l.user_phone==monId)?'actif':'';let jaiDis=disT.some(d=>d.post_id==p.id&&d.user_phone==monId)?'actif':'';
-let comHtml=myComs.map(c=>{let myReps=reps.filter(rp=>rp.commentaire_id==c.id);let repHtml=myReps.map(rp=>{let rl=rLikes.filter(x=>x.reponse_id==rp.id).length;let rd=rDis.filter(x=>x.reponse_id==rp.id).length;let jaiRL=rLikes.some(x=>x.reponse_id==rp.id&&x.user_phone==monId)?'actif':'';let jaiRD=rDis.some(x=>x.reponse_id==rp.id&&x.user_phone==monId)?'actif':'';return '<div class="comment reponse"><b>'+(rp.author||'Zed')+'</b> : '+(rp.content||'')+'<div class="com-actions"><span class="'+jaiRL+'" onclick="reagirCom(\'reponse\','+rp.id+',\'like\',this)">👍 <small>'+rl+'</small></span><span class="'+jaiRD+'" onclick="reagirCom(\'reponse\','+rp.id+',\'dislike\',this)">👎 <small>'+rd+'</small></span><span onclick="afficherReponseVersReponse('+rp.id+','+c.id+','+p.id+')">↪</span></div><div id="rep-rep-'+rp.id+'" style="display:none" class="comment-input"><input id="rep-rep-txt-'+rp.id+'" placeholder="Répondre..."><button onclick="envoyerReponseVersReponse('+c.id+','+rp.id+','+p.id+')">➤</button></div></div>';}).join('');let cl=cLikes.filter(x=>x.commentaire_id==c.id).length;let cd=cDis.filter(x=>x.commentaire_id==c.id).length;let jaiCL=cLikes.some(x=>x.commentaire_id==c.id&&x.user_phone==monId)?'actif':'';let jaiCD=cDis.some(x=>x.commentaire_id==c.id&&x.user_phone==monId)?'actif':'';return '<div class="comment"><b>'+(c.author||'Zed')+'</b> : '+(c.content||'')+'<div class="com-actions"><span class="'+jaiCL+'" onclick="reagirCom(\'commentaire\','+c.id+',\'like\',this)">👍 <small>'+cl+'</small></span><span class="'+jaiCD+'" onclick="reagirCom(\'commentaire\','+c.id+',\'dislike\',this)">👎 <small>'+cd+'</small></span><span onclick="afficherReponseInput('+c.id+','+p.id+')">↪</span></div><div id="rep-input-'+c.id+'" style="display:none" class="comment-input"><input id="rep-txt-'+c.id+'" placeholder="Répondre..."><button onclick="envoyerReponse('+c.id+','+p.id+')">➤</button></div></div>'+repHtml;}).join('');
+let comHtml=myComs.map(c=>{let myReps=reps.filter(rp=>rp.commentaire_id==c.id);let repHtml=myReps.map(rp=>{let rl=rLikes.filter(x=>x.reponse_id==rp.id).length;let rd=rDis.filter(x=>x.reponse_id==rp.id).length;let jaiRL=rLikes.some(x=>x.reponse_id==rp.id&&x.user_phone==monId)?'actif':'';let jaiRD=rDis.some(x=>x.reponse_id==rp.id&&x.user_phone==monId)?'actif':'';return '<div class="comment reponse"><b>'+(rp.author||'Zed')+'</b> <button onclick="ouvrirMenuDore(event,\'reponse\','+rp.id+',\''+esc(rp.content)+'\')" style="border:none;background:none;font-size:18px;float:right">⋯</button> : '+(rp.content||'')+'<div class="com-actions"><span class="'+jaiRL+'" onclick="reagirCom(\'reponse\','+rp.id+',\'like\',this)">👍 <small>'+rl+'</small></span><span class="'+jaiRD+'" onclick="reagirCom(\'reponse\','+rp.id+',\'dislike\',this)">👎 <small>'+rd+'</small></span><span onclick="afficherReponseVersReponse('+rp.id+','+c.id+','+p.id+')">↪</span></div><div id="rep-rep-'+rp.id+'" style="display:none" class="comment-input"><input id="rep-rep-txt-'+rp.id+'" placeholder="Répondre..."><button onclick="envoyerReponseVersReponse('+c.id+','+rp.id+','+p.id+')">➤</button></div></div>';}).join('');let cl=cLikes.filter(x=>x.commentaire_id==c.id).length;let cd=cDis.filter(x=>x.commentaire_id==c.id).length;let jaiCL=cLikes.some(x=>x.commentaire_id==c.id&&x.user_phone==monId)?'actif':'';let jaiCD=cDis.some(x=>x.commentaire_id==c.id&&x.user_phone==monId)?'actif':'';return '<div class="comment"><b>'+(c.author||'Zed')+'</b> <button onclick="ouvrirMenuDore(event,\'commentaire\','+c.id+',\''+esc(c.content)+'\')" style="border:none;background:none;font-size:18px;float:right">⋯</button> : '+(c.content||'')+'<div class="com-actions"><span class="'+jaiCL+'" onclick="reagirCom(\'commentaire\','+c.id+',\'like\',this)">👍 <small>'+cl+'</small></span><span class="'+jaiCD+'" onclick="reagirCom(\'commentaire\','+c.id+',\'dislike\',this)">👎 <small>'+cd+'</small></span><span onclick="afficherReponseInput('+c.id+','+p.id+')">↪</span></div><div id="rep-input-'+c.id+'" style="display:none" class="comment-input"><input id="rep-txt-'+c.id+'" placeholder="Répondre..."><button onclick="envoyerReponse('+c.id+','+p.id+')">➤</button></div></div>'+repHtml;}).join('');
 let dateJolie=p.created_at?new Date(p.created_at).toLocaleString('fr-FR'):'';
 return '<div class="post"><div class="post-head">'+avatarHTML()+'<div><b>'+nom+'</b><br><small>🌍 '+vis+' • '+dateJolie+'</small></div><button onclick="ouvrirMenuPost(event,'+p.id+',\''+esc(p.content)+'\')" style="margin-left:auto;border:none;background:none;font-size:26px">⋯</button></div>'+(p.content?'<p class="post-text">'+p.content+'</p>':'')+mediaHTML(p)+'<div class="actions"><span class="'+jaiLike+'" onclick="likerPost('+p.id+',this)">👍 <small id="like-'+p.id+'">'+nbLike+'</small></span><span class="'+jaiDis+'" onclick="dislikerPost('+p.id+',this)">👎 <small id="dis-'+p.id+'">'+nbDis+'</small></span><span onclick="toggleCommentaires('+p.id+')">💬 <small>'+myComs.length+'</small></span><span onclick="ouvrirPartage('+p.id+')"><span class="share-pro">➦</span></span><span onclick="enregistrerPost('+p.id+')">🔖</span><span>👁️ <small id="vue-'+p.id+'">'+nbVue+'</small></span></div><div id="bloc-com-'+p.id+'"><div id="coms-'+p.id+'">'+comHtml+'</div><div class="comment-input"><input id="input-com-'+p.id+'" placeholder="Écrire un commentaire..."><button onclick="envoyerCommentaire('+p.id+')">➤</button></div></div></div>';
 }
@@ -309,8 +302,7 @@ async function reagirCom(kind,id,type,el){let tableLike=kind==='commentaire'?'co
 async function likerPost(id,el){let span=document.getElementById('like-'+id);let val=parseInt(span?span.innerText:'0')||0;let deja=el.classList.contains('actif');if(deja){let c=await supabaseClient.from('likes').select('*').eq('post_id',id).eq('user_phone',monId);if(c.data&&c.data.length>0)await supabaseClient.from('likes').delete().eq('id',c.data[0].id);el.classList.remove('actif');if(span)span.innerText=Math.max(0,val-1);return;}let rr=await supabaseClient.from('likes').insert([{post_id:id,user_phone:monId,author:MOI}]);if(rr.error){toast('Erreur Like');return;}el.classList.add('actif');if(span)span.innerText=val+1;toast('Tu as aimé ❤️');}
 async function dislikerPost(id,el){let span=document.getElementById('dis-'+id);let val=parseInt(span?span.innerText:'0')||0;let deja=el.classList.contains('actif');if(deja){let c=await supabaseClient.from('dislikes').select('*').eq('post_id',id).eq('user_phone',monId);if(c.data&&c.data.length>0)await supabaseClient.from('dislikes').delete().eq('id',c.data[0].id);el.classList.remove('actif');if(span)span.innerText=Math.max(0,val-1);return;}let rr=await supabaseClient.from('dislikes').insert([{post_id:id,user_phone:monId,author:MOI}]);if(rr.error){toast('Erreur');return;}el.classList.add('actif');if(span)span.innerText=val+1;toast('Disliké 👎');}
 async function envoyerCommentaire(pid){let inp=document.getElementById('input-com-'+pid);let txt=inp.value.trim();if(!txt)return;let rr=await supabaseClient.from('commentaires').insert([{post_id:pid,user_phone:monId,author:MOI,content:txt}]);if(rr.error){toast('Échec ❌');return;}inp.value='';toast('Commentaire ✅');chargerGlobal();}
-async function envoyerReponse(cid,pid){let inp=document.getElementById('rep-txt-'+cid);let txt=inp.value.trim();if(!txt)return;let rr=await supabaseClient.from('reponses').insert([{commentaire_id:cid,post_id:pid,user_phone:monId,author:MOI,content:txt}]);if(rr.error){toast('Échec ❌');return;}toast('Réponse ✅');chargerGlobal();}
-async function envoyerReponseVersReponse(cid,parentId,pid){let inp=document.getElementById('rep-rep-txt-'+parentId);if(!inp)return;let txt=inp.value.trim();if(!txt)return;let rr=await supabaseClient.from('reponses').insert([{commentaire_id:cid,parent_reponse_id:parentId,post_id:pid,user_phone:monId,author:MOI,content:txt}]);if(rr.error){let rr2=await supabaseClient.from('reponses').insert([{commentaire_id:cid,post_id:pid,user_phone:monId,author:MOI,content:txt}]);if(rr2.error){toast('Échec ❌');return;}}toast('Réponse ✅');chargerGlobal();}
+async function envoyerReponse(cid,pid){let inp=document.getElementById('rep-txt-'+cid);let txt=inp.value.trim();if(!txt)return;let rr=await supabaseClient.from('reponses').insert([{commentaire_id:cid,post_id:pid,user_phone:monId,author:MOI,content:txt}]);if(rr.error){toast('Échec ❌');return;}toast('Réponse ✅');chargerGlobal();}nt.from('reponses').insert([{commentaire_id:cid,post_id:pid,user_phone:monId,author:MOI,content:txt}]);if(rr2.error){toast('Échec ❌');return;}}toast('Réponse ✅');chargerGlobal();}
 async function publierGlobal(){let t=document.getElementById('textePub').value;let v=document.getElementById('visibilite').value;let type=document.getElementById('typePub').value;let scope=document.getElementById('storyScope').value;let gNom=document.getElementById('storyGroupe').value;toast('Publication en cours... ⏳');let photoUrl=localStorage.getItem('zed_photo')||"";let data={author_name:MOI,author:MOI,content:t||'',visibility:v,privacy:v,media_url:photoChoisie,image_url:photoChoisie,media_type:photoType,views:0,likes:0,photo_profil_url:photoUrl,is_story:type==='story',story_scope:type==='story'?scope:'public',story_group:type==='story'&&scope==='groupe'?gNom:''};let r=await supabaseClient.from('posts').insert([data]);if(r.error){toast('Échec ❌');return alert(r.error.message);}document.getElementById('textePub').value='';photoChoisie="";photoType="image";let ap=document.getElementById('apercuImg');if(ap)ap.style.display='none';let av=document.getElementById('apercuVideo');if(av){av.style.display='none';av.src='';}let pp=document.getElementById('photoPub');if(pp)pp.value='';fermerSheets();chargerGlobal();toast(type==='story'?('Ta story '+(scope==='public'?'🌍 Publique':scope==='amis'?'👥 Amis':'🧑🧑🧑 Groupe')+' publiée ✅'):'Publication publiée ✅');if(type==='story'){setTimeout(()=>{if(stories.length>0)ouvrirStory(stories.length-1);},600);}}
 let timerLong=null,menuCible=null;
 function demarrerAppuiLong(e,type,id,texte){clearTimeout(timerLong);timerLong=setTimeout(()=>{ouvrirMenuDore(e,type,id,texte);},600);}
@@ -350,135 +342,16 @@ let savedNom=localStorage.getItem('zed_nom');if(savedNom){MOI=savedNom;document.
 let savedBio=localStorage.getItem('zed_bio');if(savedBio){document.getElementById('bioMur').innerText='@zed • '+savedBio;document.getElementById('paramBio').value=savedBio;}
 chargerGlobal();afficherGroupes();afficherDiscussions();afficherAmis();
 setTimeout(()=>{toast('Bienvenue sur Zedbook 👋 - Stories, Discussions, Groupes');},800);
+let zbPromptInstall=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();zbPromptInstall=e;});
+window.addEventListener('appinstalled',function(){zbPromptInstall=null;toast('App installée ✅');});
+async function zbAskInstall(){
+if(zbPromptInstall){zbPromptInstall.prompt();try{await zbPromptInstall.userChoice;}catch(e){}zbPromptInstall=null;return;}
+if(confirm('Voulez-vous installer l\'app ?')){toast('Pour installer : Chrome ⋮ > Installer l\'application / Ajouter à l\'écran d\'accueil');}
+}
+function copierLienZedbook(){var lien=location.origin+location.pathname;if(navigator.clipboard){navigator.clipboard.writeText(lien);}toast('Lien copié ✅');}
+function sauvegarderApropos(){var d={nom:document.getElementById('aproNom').value,prenoms:document.getElementById('aproPrenoms').value,age:document.getElementById('aproAge').value,formation:document.getElementById('aproFormation').value,domaine:document.getElementById('aproDomaine').value,pays:document.getElementById('aproPays').value,region:document.getElementById('aproRegion').value,ville:document.getElementById('aproVille').value,langues:document.getElementById('aproLangues').value,famille:document.getElementById('aproFamille').value,situation:document.getElementById('aproSituation').value,residence:document.getElementById('aproResidence').value};localStorage.setItem('zed_apropos',JSON.stringify(d));toast('À propos enregistré ✅');}
+function inviterAmis(){var lien=location.origin+location.pathname;if(navigator.share){navigator.share({title:'Zedbook',text:'Rejoins-moi sur Zedbook',url:lien});}else if(navigator.clipboard){navigator.clipboard.writeText(lien);toast('Lien d\'invitation copié ✅');}}
 </script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}</script>
-<script>
-/* --- ZEDBOOK V10.1 : ON SEPARE LES MENUS, PLUS DE CONFUSION --- */
-// On enlève le rond jaune qui plante autour du logo et de la cloche
-let styleFix=document.createElement('style');
-styleFix.textContent=`button{outline:none!important} header button, header div{border:none!important;box-shadow:none!important} .zb-badge{border:2px solid white!important}`;
-document.head.appendChild(styleFix);
-
-let zbClient=()=>window.supabaseClient||window.supabase||window.sb||null;
-let zbUser=()=>{ try{return JSON.parse(localStorage.getItem('zb_user')||localStorage.getItem('user')||'null')}catch(e){return null} };
-
-// --- CLOCHE : CHIFFRE ROUGE, SANS ROND JAUNE ---
-let zbBell=null;
-function zbFindBell(){
-  if(zbBell) return zbBell;
-  let btns=document.querySelectorAll('button');
-  for(let b of btns){ if(b.textContent.includes('🔔')){ zbBell=b; return b; } }
-  return null;
-}
-function zbBadge(count){
-  let bell=zbFindBell(); if(!bell) return;
-  let old=bell.querySelector('.zb-badge'); if(old) old.remove();
-  if(count>0){
-    let s=document.createElement('span'); s.className='zb-badge'; s.textContent=count>99?'99+':count;
-    s.style.cssText='position:absolute;top:-2px;right:-2px;background:#e60000;color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0 4px;font-weight:bold;z-index:5';
-    bell.style.position='relative'; bell.appendChild(s);
-  }
-  localStorage.setItem('zb_notif_count', count);
-}
-zbBadge(parseInt(localStorage.getItem('zb_notif_count')||'0'));
-if('Notification' in window && Notification.permission==='default'){ setTimeout(()=>Notification.requestPermission(), 3000); }
-async function zbCheckNotifs(){
-  let c=zbClient(); if(!c||!c.from) return; let u=zbUser(); if(!u||!u.id) return;
-  try{ let r=await c.from('notifications').select('id').eq('user_id', u.id).eq('is_read', false); if(!r.error) zbBadge((r.data||[]).length); }catch(e){}
-}
-setTimeout(zbCheckNotifs, 1500); setInterval(zbCheckNotifs, 30000);
-
-// Quand tu cliques sur la cloche, on ferme TOUS les autres menus d'abord, puis on ouvre la cloche
-document.addEventListener('click', function(e){
-  let bellBtn=e.target.closest('button');
-  if(bellBtn && bellBtn.textContent.includes('🔔')){
-    // On ferme le menu commentaire et le menu installer, pour ne pas avoir 2 menus
-    document.querySelectorAll('.zb-comment-menu, .zb-install-modal').forEach(el=>el.remove());
-    document.querySelectorAll('div').forEach(d=>{ if(d.style && d.style.zIndex==='9998') d.remove(); });
-    if(window.ouvrirNotifs) window.ouvrirNotifs();
-    if(window.showNotifications) window.showNotifications();
-    if(window.toggleNotifs) window.toggleNotifs();
-    setTimeout(()=>zbBadge(0), 1000);
-  }
-}, true);
-
-// --- COMMENTAIRES : SEULEMENT SI TU CLIQUES SUR UN VRAI COMMENTAIRE ---
-document.addEventListener('click', function(e){
-  // REGLE N°1 : Si tu cliques dans un menu, dans Paramètres, sur Installer, sur Annuler, sur Oui, sur la cloche, on ne fait RIEN
-  if(e.target.closest('.zb-comment-menu') || e.target.closest('.zb-install-modal') || e.target.closest('.zb-install-row')) return;
-  if(e.target.textContent.includes('Installer') || e.target.textContent.includes('Paramètres') || e.target.textContent.includes('Déconnexion') || e.target.textContent.includes('Confidentialité') || e.target.textContent.includes('Conditions') || e.target.textContent.includes('Aide')) return;
-  if(e.target.closest('button')) return; // Si tu cliques sur un bouton, ce n'est pas un commentaire
-  if(e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA' || e.target.tagName==='IMG' || e.target.tagName==='VIDEO') return;
-  if(document.querySelector('.zb-comment-menu')) return;
-  // REGLE N°2 : Il faut que tu sois dans la zone commentaires, pas dans le post, pas dans le menu
-  let zone=e.target.closest('div');
-  if(!zone) return;
-  // On cherche un commentaire : il doit contenir "👍" ou "Répondre", et faire moins de 300 lettres
-  let commentBox=zone;
-  for(let i=0;i<2;i++){ if(commentBox.parentElement && commentBox.parentElement.textContent.length<350) commentBox=commentBox.parentElement; else break; }
-  if(commentBox.textContent.length>350) return;
-  if(!commentBox.textContent.includes('👍') && !commentBox.textContent.includes('Répondre') && !commentBox.textContent.includes('Répond')) return;
-  // C'est un vrai commentaire, on ouvre SON menu, seul
-  document.querySelectorAll('.zb-install-modal').forEach(el=>el.remove());
-  let menu=document.createElement('div');
-  menu.className='zb-comment-menu';
-  menu.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,0.35);padding:6px;z-index:9999;width:260px';
-  menu.innerHTML=`<div style="padding:12px;font-weight:bold;border-bottom:1px solid #eee">Commentaire</div><div data-a="mod" style="padding:14px;cursor:pointer">✏️ Modifier</div><div data-a="sup" style="padding:14px;cursor:pointer;color:red">🗑️ Supprimer</div><div data-a="fer" style="padding:14px;text-align:center;color:#888;cursor:pointer">Annuler</div>`;
-  let fond=document.createElement('div');
-  fond.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:9998';
-  fond.onclick=()=>{menu.remove();fond.remove();};
-  document.body.appendChild(fond); document.body.appendChild(menu);
-  menu.onclick=async function(ev){
-    let a=ev.target.getAttribute('data-a'); if(!a) return;
-    menu.remove(); fond.remove();
-    if(a==='fer') return;
-    if(a==='mod'){
-      let txt=commentBox.innerText.split('\n')[0]||'';
-      let ancien=txt.replace(/^.*?:\s*/, '');
-      let nouveau=prompt('Modifier :', ancien);
-      if(!nouveau || nouveau===ancien) return;
-      commentBox.innerHTML=commentBox.innerHTML.replace(ancien, nouveau);
-      let c=zbClient(); if(c&&c.from){ try{ await c.from('comments').update({content:nouveau}).eq('content', ancien); }catch(e){} }
-    }
-    if(a==='sup'){
-      if(!confirm('Supprimer ce commentaire ?')) return;
-      commentBox.style.opacity='0.3'; setTimeout(()=>commentBox.remove(), 200);
-      let c=zbClient(); if(c&&c.from){ try{ let t=commentBox.innerText.split('\n')[0].replace(/^.*?:\s*/,''); await c.from('comments').delete().eq('content', t); }catch(e){} }
-    }
-  };
-});
-
-// --- INSTALLER : DANS PARAMETRES, OUI = INSTALL DIRECT, PAS DE MESSAGE NOIR ---
-let zbDeferred=null;
-window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); zbDeferred=e; });
-// On demande au navigateur de préparer l'installation, dès le début
-if('serviceWorker' in navigator){ /* ton serviceWorker déjà là */ }
-document.addEventListener('click', function(e){
-  if(e.target.textContent.includes('Paramètres') || e.target.textContent.includes('☰')){
-    setTimeout(()=>{
-      if(document.querySelector('.zb-install-row')) return;
-      let menus=document.querySelectorAll('div');
-      for(let m of menus){
-        if(m.textContent.includes('Déconnexion') && m.textContent.includes('Paramètres')){
-          let row=document.createElement('div');
-          row.className='zb-install-row';
-          row.textContent='⬇️ Installer l\'app';
-          row.style.cssText='padding:12px 16px;cursor:pointer;display:flex;align-items:center;gap:10px;border-top:1px solid #eee;font-size:16px';
-          // Quand tu cliques sur Installer, on STOPPE, on ne laisse pas le code commentaires s'en mêler
-          row.onclick=(ev)=>{ ev.stopPropagation(); ev.preventDefault(); zbAskInstall(); };
-          m.appendChild(row); break;
-        }
-      }
-    }, 300);
-  }
-});
-async function zbAskInstall(){
-    if(zbDeferred){
-      zbDeferred.prompt();
-      let choix=await zbDeferred.userChoice;
-      zbDeferred=null;
-    }else{
-}
-setTimeout(()=>{ let old=document.querySelector('.zb-install-btn'); if(old) old.remove(); }, 2000);
-</script>
 </body></html>
