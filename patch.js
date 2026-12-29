@@ -568,26 +568,28 @@
     }catch(e){ console.log('Erreur fil:', e.message); ZB_LOADING=false; return; }
     ZB_LOADING=false;
   };
-  // --- CORRECTIF TELEPHONE SEUL, SANS ORDINATEUR ---
-  window.zedFixFilTelephone=async function(){
-    let box=document.getElementById('listePosts') || document.getElementById('feed') || document.getElementById('posts') || document.querySelector('.feed') || document.querySelector('.listePosts');
-    if(!box){
-      let z=document.createElement('div'); z.id='zedFilFix'; z.style.cssText='padding:12px';
-      document.body.prepend(z); box=z;
+    // --- CORRECTIF FIL : ON REMET LE FIL EN VERTICAL, COMME FACEBOOK ---
+  function remettreFilVertical(){
+    let box=document.getElementById('listePosts') || document.getElementById('feed') || document.querySelector('.feed');
+    if(!box) return;
+    // On force le fil en vertical, pas en horizontal
+    box.style.cssText='display:flex !important;flex-direction:column !important;gap:12px !important;overflow:visible !important;overflow-x:hidden !important;width:100% !important;max-width:100% !important;padding:0 8px !important;box-sizing:border-box !important;scroll-snap-type:none !important';
+    // Chaque post prend toute la largeur, il n'est plus coupé à droite
+    box.querySelectorAll('.post, div').forEach(p=>{
+      if(p.parentElement===box){
+        p.style.cssText+='width:100% !important;max-width:100% !important;flex:none !important;scroll-snap-align:none !important;margin:0 0 12px 0 !important;box-sizing:border-box !important;';
+      }
+    });
+    // On enlève le défilement horizontal du parent, s'il y en a un
+    if(box.parentElement){
+      box.parentElement.style.overflowX='hidden';
+      box.parentElement.style.display='block';
     }
-    try{
-      let client=window.supabaseClient; if(!client){ box.innerHTML='<p style="padding:14px">Supabase non connecté, réouvre l\'app</p>'; return; }
-      let r=await client.from('posts').select('id,author,author_name,content,media_url,image_url,created_at').order('created_at',{ascending:false}).limit(5);
-      if(r.error){ box.innerHTML='<p style="padding:14px;background:#ffeeee;border-radius:12px">Erreur fil : '+r.error.message+'</p>'; return; }
-      let posts=r.data||[];
-      if(posts.length===0){ box.innerHTML='<p style="padding:14px">Aucun post pour le moment. Publie un post pour tester.</p>'; return; }
-      box.innerHTML=posts.map(p=>{
-        let img=p.media_url||p.image_url||'';
-        let isVideo=img.includes('.mp4')||img.includes('.webm')||img.includes('.mov');
-        let media=isVideo?`<video src="${img}" controls playsinline style="width:100%;border-radius:10px;margin-top:8px" preload="metadata"></video>`:(img?`<img src="${img}" loading="lazy" style="width:100%;border-radius:10px;margin-top:8px">`:'');
-        return `<div style="border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff"><b>${p.author_name||p.author||'Utilisateur'}</b><p style="margin:6px 0">${p.content||''}</p>${media}<small style="color:#888">${p.created_at||''}</small></div>`;
-      }).join('');
-    }catch(e){ box.innerHTML='<p style="padding:14px">Erreur : '+e.message+'</p>'; }
-  };
-  setTimeout(()=>window.zedFixFilTelephone(),1000);
+    // On enlève aussi le style carrousel qui pourrait être sur le body du fil
+    document.querySelectorAll('[style*="overflow-x: scroll"], [style*="overflow-x:scroll"]').forEach(el=>{
+      if(el.contains(box) || el===box) el.style.overflowX='hidden';
+    });
+  }
+  setInterval(remettreFilVertical,800);
+  setTimeout(remettreFilVertical,500);
 })();
