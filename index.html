@@ -472,7 +472,7 @@ document.addEventListener('click', function(e){
     }, 300);
   }
 });
-function zbAskInstall(){
+async function zbAskInstall(){
     if(zbDeferred){
       zbDeferred.prompt();
       let choix=await zbDeferred.userChoice;
