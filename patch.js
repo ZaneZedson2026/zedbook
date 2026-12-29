@@ -592,4 +592,39 @@
   }
   setInterval(remettreFilVertical,800);
   setTimeout(remettreFilVertical,500);
+  // --- CORRECTIF FIL TELEPHONE V2 : ON ATTEND QUE SUPABASE SOIT PRET ---
+  window.zedFixFilTelephone=async function(){
+    let box=document.getElementById('listePosts') || document.getElementById('feed') || document.getElementById('posts') || document.querySelector('.feed');
+    if(!box) return;
+    // On attend jusqu'à 10 secondes que Supabase soit prêt, on ne dit plus "non connecté" trop vite
+    let essais=0;
+    while(!window.supabaseClient && essais<20){
+      await new Promise(r=>setTimeout(r,500)); essais++;
+    }
+    if(!window.supabaseClient){
+      // Si vraiment pas connecté après 10s, on montre le cache, pas un message d'erreur qui efface tout
+      let cache=localStorage.getItem('zb_cache_posts');
+      if(cache){
+        let posts=JSON.parse(cache);
+        box.innerHTML=posts.map(p=>`<div style="border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff"><b>${p.author_name||p.author||''}</b><p>${p.content||''}</p>${p.media_url?`<img src="${p.media_url}" style="width:100%;border-radius:10px">`:''}</div>`).join('');
+      }
+      return;
+    }
+    try{
+      let client=window.supabaseClient;
+      let r=await client.from('posts').select('id,author,author_name,content,media_url,image_url,created_at').order('created_at',{ascending:false}).limit(5);
+      if(r.error){ box.innerHTML='<p style="padding:14px">Erreur fil : '+r.error.message+'</p>'; return; }
+      let posts=r.data||[];
+      if(posts.length===0){ box.innerHTML='<p style="padding:14px">Aucun post pour le moment.</p>'; return; }
+      // On sauvegarde en cache, pour que la prochaine fois ça s'affiche tout de suite, même sans connexion
+      localStorage.setItem('zb_cache_posts', JSON.stringify(posts));
+      box.innerHTML=posts.map(p=>{
+        let img=p.media_url||p.image_url||'';
+        let isVideo=img.includes('.mp4')||img.includes('.webm')||img.includes('.mov');
+        let media=isVideo?`<video src="${img}" controls playsinline style="width:100%;border-radius:10px;margin-top:8px" preload="metadata"></video>`:(img?`<img src="${img}" loading="lazy" style="width:100%;border-radius:10px;margin-top:8px">`:'');
+        return `<div style="border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff"><b>${p.author_name||p.author||'Utilisateur'}</b><p style="margin:6px 0">${p.content||''}</p>${media}<small style="color:#888">${p.created_at||''}</small></div>`;
+      }).join('');
+    }catch(e){ /* On ne touche pas au fil si ça plante, on laisse ce qui est déjà là */ }
+  };
+  setTimeout(()=>window.zedFixFilTelephone(),1500);
 })();
