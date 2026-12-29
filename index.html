@@ -473,28 +473,11 @@ document.addEventListener('click', function(e){
   }
 });
 function zbAskInstall(){
-  // On ferme le menu commentaire si il est ouvert, pour ne pas avoir 2 menus
-  document.querySelectorAll('.zb-comment-menu').forEach(el=>el.remove());
-  if(document.querySelector('.zb-install-modal')) return;
-  let fond=document.createElement('div');
-  fond.className='zb-install-modal';
-  fond.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
-  fond.innerHTML=`<div style="background:#fff;border-radius:16px;padding:20px;width:100%;max-width:320px;text-align:center"><div style="font-size:40px">📱</div><h3 style="margin:10px 0">Voulez-vous installer l'app ?</h3><p style="color:#666;font-size:14px">Zedbook sur ton écran d'accueil, plus rapide.</p><button id="zb-oui" style="background:#FFD500;border:none;border-radius:12px;padding:12px;width:100%;font-weight:bold;font-size:16px;margin-top:10px">Oui</button><button id="zb-non" style="background:#eee;border:none;border-radius:12px;padding:12px;width:100%;margin-top:8px">Annuler</button></div>`;
-  document.body.appendChild(fond);
-  fond.querySelector('#zb-non').onclick=(ev)=>{ ev.stopPropagation(); fond.remove(); };
-  fond.onclick=(ev)=>{ if(ev.target===fond) fond.remove(); };
-  fond.querySelector('#zb-oui').onclick=async(ev)=>{
-    ev.stopPropagation(); fond.remove();
     if(zbDeferred){
       zbDeferred.prompt();
       let choix=await zbDeferred.userChoice;
       zbDeferred=null;
     }else{
-      // Si le navigateur n'a pas encore donné le droit, on le redemande, on ne montre plus le message noir avec OK
-      // Il faut que manifest.json existe et que le site soit en HTTPS, sinon Chrome bloque
-      alert('Pour installer direct, il faut que Vercel ait fini de préparer l\'app. Ferme et rouvre Zedbook, puis réessaie Oui.');
-    }
-  };
 }
 setTimeout(()=>{ let old=document.querySelector('.zb-install-btn'); if(old) old.remove(); }, 2000);
 </script>
