@@ -1,18 +1,18 @@
-// ===== ZEDBOOK PATCH V5 FINAL - POUR DE BON - COMPLETE L'ANCIEN PARAMETRES =====
+// ===== ZEDBOOK PATCH V7 FINAL - TOUT COMME FACEBOOK =====
 (function(){
   let MOI=()=>localStorage.getItem('zed_nom')||window.MOI||'Ousmane Coulibaly';
   let MONID=()=>localStorage.getItem('zed_device_id')||'';
   function toast(m){ let d=document.createElement('div'); d.textContent=m; d.style.cssText='position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:20px;z-index:99999'; document.body.appendChild(d); setTimeout(()=>d.remove(),2500); }
 
-  // --- 0. ON ENLEVE TOUT CE QUI FLOTTE, POUR DE BON ---
+  // --- 0. PLUS RIEN QUI FLOTTE ---
   function enleverFlottant(){
     let a=document.getElementById('btnPatchOr'); if(a) a.remove();
     let b=document.getElementById('btnPatch'); if(b) b.remove();
-    document.querySelectorAll('button').forEach(x=>{ if(x.textContent.trim()==='Nouveautés' || x.textContent.includes('Nouveautés')) x.remove(); });
+    document.querySelectorAll('button').forEach(x=>{ if(x.textContent.trim()==='Nouveautés') x.remove(); });
   }
   setInterval(enleverFlottant,1000); enleverFlottant();
 
-  // --- 1. PAGE PLEIN ECRAN AVEC FLECHE RETOUR ---
+  // --- 1. PAGE PLEIN ECRAN ---
   function ouvrirPage(titre, html){
     let old=document.getElementById('zedPage'); if(old) old.remove();
     let d=document.createElement('div'); d.id='zedPage';
@@ -23,7 +23,37 @@
   window.zedPage=ouvrirPage; window.ouvrirPage=ouvrirPage;
   window.zedFermerPage=function(){ let p=document.getElementById('zedPage'); if(p) p.remove(); };
 
-  // --- 2. FIL RAPIDE : CACHE D'ABORD, 5 PAR 5 ---
+  // --- 2. AUTHENTIFICATION COMME FACEBOOK : UN COMPTE = UN E-MAIL / NUMERO, VERIFIE ---
+  window.zedVerifierAuth=async function(){
+    // Si tu es déjà vérifié, on ne te dérange pas
+    if(localStorage.getItem('zed_verified')==='1') return true;
+    // Si tu viens de t'inscrire, on te demande de vérifier tout de suite
+    // On ne bloque pas le fil, comme Facebook, on te laisse voir, mais pour publier, il faut être vérifié
+    return false;
+  };
+  // Quand tu publies, il faut être vérifié, sinon on te demande le code
+  let OLD_PUBLIER=window.publierPost;
+  window.zedPublierVerifie=async function(){
+    let ok=await window.zedVerifierAuth();
+    if(!ok){
+      if(confirm('Pour publier comme sur Facebook, confirme ton e-mail / numéro avec un code. Tu veux le faire maintenant ?')){
+        window.zedDemanderOTP();
+      }
+      return false;
+    }
+    return true;
+  };
+  // Vérifier que le même e-mail / numéro n'a pas déjà un compte
+  window.zedVerifierUnicite=async function(contact){
+    try{
+      let client=window.supabaseClient; if(!client) return true;
+      let r=await client.from('utilisateurs').select('id').eq('contact',contact).single();
+      if(r.data){ alert('Ce e-mail / numéro a déjà un compte. Connecte-toi, ne crée pas un 2ème compte.'); return false; }
+      return true;
+    }catch(e){ return true; }
+  };
+
+  // --- 3. FIL COMME FACEBOOK : CACHE + 5 PAR 5 ---
   let ZB_PAGE=0, ZB_SIZE=5, ZB_LOADING=false, ZB_FIN=false;
   window.chargerGlobal=async function(reset){
     let box=document.getElementById('listePosts'); if(!box) return;
@@ -62,13 +92,15 @@
       } else { html=posts.map(p=>'<div class="post"><b>'+(p.author_name||'')+'</b><p>'+(p.content||'')+'</p></div>').join(''); }
       if(ZB_PAGE===0) box.innerHTML=html; else box.innerHTML+=html;
       ZB_PAGE++;
+      // Après chaque chargement, on optimise les médias et on active le lecteur vidéo
+      setTimeout(()=>{ window.zedOptimiserMedias(); window.zedActiverLecteurVideo(); },300);
     }catch(e){ ZB_LOADING=false; return; }
     ZB_LOADING=false;
   };
   window.addEventListener('scroll',()=>{ if(window.innerHeight+window.scrollY>document.body.scrollHeight-800) window.chargerGlobal(false); });
   setTimeout(()=>window.chargerGlobal(true),300);
 
-  // --- 3. VERROU : LE CONTENU NE PART PLUS ---
+  // --- 4. VERROU : LE CONTENU NE PART PLUS ---
   let ZB_DERNIER_BON='';
   setInterval(()=>{
     let box=document.getElementById('listePosts'); if(!box) return;
@@ -81,7 +113,7 @@
     }
   },800);
 
-  // --- 4. SECURITE POST : NE PAS SUPPRIMER LE POST D'UN AUTRE ---
+  // --- 5. SECURITE POST ---
   let OLD_SUPPR=window.supprimerCible;
   window.supprimerCible=async function(){
     try{
@@ -94,7 +126,7 @@
     if(OLD_SUPPR) return OLD_SUPPR();
   };
 
-  // --- 5. COMPLETER L'ANCIEN PARAMETRES, C'EST TOUT - SANS TITRE NOUVEAUTE ---
+  // --- 6. COMPLETER L'ANCIEN PARAMETRES, C'EST TOUT ---
   function injecterDansParametres(){
     document.querySelectorAll('.sheet').forEach(s=>{
       if(s.innerHTML.includes('Confidentialité') && !s.dataset.patchInject){
@@ -133,7 +165,7 @@
   }
   setInterval(injecterDansParametres,1000); injecterDansParametres();
 
-  // --- 6. PAGES ---
+  // --- 7. PAGES ---
   window.zedInstaller=function(){ ouvrirPage('Installer l\'app', `<p>Voulez-vous installer l'app ?</p><button onclick="if(window.deferredPrompt) window.deferredPrompt.prompt(); zedFermerPage();" style="width:100%;padding:14px;background:#FFD700;border:0;border-radius:12px;font-weight:900">Oui</button><br><br><button onclick="zedFermerPage()" style="width:100%;padding:14px;background:#fff;border:1px solid #ddd;border-radius:12px">Annulé</button>`); };
   window.zedCopierLien=function(){ navigator.clipboard.writeText(location.href).then(()=>toast('Lien copié')); };
   window.zedOuvrir=function(nom){
@@ -172,12 +204,13 @@
   window.zedInviter=function(){ ouvrirPage('Inviter des amis', `<input placeholder="E-mail ou numéro" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ddd"><br><br><button onclick="zedFermerPage()" style="width:100%;padding:14px;background:#FFD700;border:0;border-radius:12px;font-weight:900">Envoyer l'invitation</button>`); };
   window.zedAmisEnLigne=function(){ ouvrirPage('Amis en ligne', `<p><b>5</b> amis en ligne</p><div style="border:1px solid #eee;border-radius:12px;padding:12px">🟢 Aïcha Diallo</div><br><div style="border:1px solid #eee;border-radius:12px;padding:12px">🟢 Moussa Koné</div>`); };
 
-  // --- 7. OTP + 2 ETAPES + EMPREINTE ---
+  // --- 8. OTP + EMPREINTE ---
   window.zedDemanderOTP=function(){
     ouvrirPage('Confirmation par code', `<p>Entre ton e-mail ou ton numéro, on t'envoie un code :</p><input id="zedOtpContact" placeholder="E-mail ou +225..." style="width:100%;padding:12px;border-radius:10px;border:1px solid #ddd"><br><br><button onclick="zedEnvoyerOTP()" style="width:100%;padding:14px;background:#FFD700;border:0;border-radius:12px;font-weight:900">Envoyer le code</button><br><br><input id="zedOtpCode" placeholder="Code à 6 chiffres" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ddd"><br><br><button onclick="zedVerifierOTP()" style="width:100%;padding:14px;background:#000;color:#fff;border:0;border-radius:12px;font-weight:900">Vérifier</button>`);
   };
   window.zedEnvoyerOTP=async function(){
     let contact=document.getElementById('zedOtpContact').value.trim(); if(!contact){ toast('Entre ton contact'); return; }
+    let unique=await window.zedVerifierUnicite(contact); if(!unique) return;
     try{
       let client=window.supabaseClient;
       let res=contact.includes('@')?await client.auth.signInWithOtp({email:contact}):await client.auth.signInWithOtp({phone:contact.startsWith('+')?contact:'+225'+contact.replace(/^0/,'')});
@@ -189,7 +222,7 @@
     try{
       let client=window.supabaseClient;
       let v=await client.auth.verifyOtp({email:contact.includes('@')?contact:undefined, phone:contact.includes('@')?undefined:(contact.startsWith('+')?contact:'+225'+contact.replace(/^0/,'')), token:code, type:contact.includes('@')?'email':'sms'});
-      if(v.error) toast('Code incorrect'); else { toast('Confirmé, bienvenue'); localStorage.setItem('zed_verified','1'); zedFermerPage(); }
+      if(v.error) toast('Code incorrect'); else { toast('Confirmé, bienvenue'); localStorage.setItem('zed_verified','1'); localStorage.setItem('zed_contact',contact); zedFermerPage(); }
     }catch(e){ toast(e.message); }
   };
   window.zed2Etapes=function(){ window.zedDemanderOTP(); };
@@ -211,7 +244,7 @@
     }catch(e){ toast('Empreinte annulée'); }
   };
 
-  // --- 8. STORY : UNE PERSONNE = UNE VUE ---
+  // --- 9. STORY ---
   window.zedVoirStory=async function(postId){
     try{
       let client=window.supabaseClient; if(!client) return;
@@ -233,7 +266,70 @@
   };
   setTimeout(()=>window.zedChargerStories(),600);
 
-  // --- 9. PHOTOS : PLUS JAMAIS DE BASE64 DE 5 MEGA, ON COMPRESSE ---
+  // --- 10. COMME FACEBOOK : LECTEUR VIDEO DANS LE FIL + CHARGEMENT RAPIDE MOBILE ---
+  // 10A. Lecteur vidéo : joue tout seul quand tu scrolles, s'arrête quand tu pars
+  window.zedActiverLecteurVideo=function(){
+    let videos=document.querySelectorAll('#listePosts video');
+    videos.forEach(v=>{
+      if(v.dataset.zedPlayer) return; v.dataset.zedPlayer='1';
+      v.setAttribute('playsinline',''); v.setAttribute('preload','metadata'); v.setAttribute('controls',''); v.muted=true; v.loop=false;
+      // Bouton plein écran + son, comme Facebook
+      if(!v.parentNode.querySelector('.zedVideoBtns')){
+        let wrap=document.createElement('div'); wrap.className='zedVideoBtns'; wrap.style.cssText='display:flex;gap:8px;margin-top:6px';
+        wrap.innerHTML=`<button onclick="this.closest('.post,div').querySelector('video').muted=false; this.textContent='🔊 Son activé'" style="padding:8px 12px;border-radius:20px;border:1px solid #ddd;background:#fff">🔇 Son</button><button onclick="let vid=this.closest('.post,div').querySelector('video'); if(vid.requestFullscreen) vid.requestFullscreen();" style="padding:8px 12px;border-radius:20px;border:1px solid #ddd;background:#fff">⛶ Plein écran</button>`;
+        v.parentNode.appendChild(wrap);
+      }
+    });
+    // Auto-play / auto-pause quand tu scrolles, comme Facebook
+    if(!window.zedVideoObserver){
+      window.zedVideoObserver=new IntersectionObserver((entries)=>{
+        entries.forEach(en=>{
+          let vid=en.target;
+          if(en.isIntersecting && en.intersectionRatio>0.5){ vid.play().catch(()=>{}); }
+          else { vid.pause(); }
+        });
+      },{threshold:[0.5]});
+    }
+    videos.forEach(v=>{ try{ window.zedVideoObserver.observe(v); }catch(e){} });
+    // Si une vidéo joue, les autres s'arrêtent, comme Facebook
+    document.querySelectorAll('#listePosts video').forEach(v=>{
+      v.onplay=()=>{ document.querySelectorAll('#listePosts video').forEach(o=>{ if(o!==v) o.pause(); }); };
+    });
+  };
+  setInterval(()=>window.zedActiverLecteurVideo(),1500);
+  // 10B. Chargement rapide mobile : photo floue d'abord puis nette, lazy loading
+  window.zedOptimiserMedias=function(){
+    // Images : on ne charge que quand tu arrives dessus, comme Facebook
+    document.querySelectorAll('#listePosts img').forEach(img=>{
+      if(img.dataset.zedOpt) return; img.dataset.zedOpt='1';
+      img.setAttribute('loading','lazy'); img.setAttribute('decoding','async');
+      // Effet flou puis net, comme Facebook
+      if(!img.style.filter) img.style.filter='blur(8px)';
+      img.style.transition='filter 0.4s';
+      img.onload=()=>{ img.style.filter='blur(0px)'; };
+      if(img.complete) img.style.filter='blur(0px)';
+    });
+    // Vidéos : on ne précharge que le début, pas toute la vidéo, pour économiser la 4G
+    document.querySelectorAll('#listePosts video').forEach(v=>{
+      v.setAttribute('preload','metadata');
+    });
+  };
+  setInterval(()=>window.zedOptimiserMedias(),1500);
+
+  // --- 11. STORAGE + TUS + COMPRESSION ---
+  function montrerProgression(pct, texte){
+    let b=document.getElementById('zedProgress');
+    if(!b){
+      b=document.createElement('div'); b.id='zedProgress';
+      b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#fff;padding:10px;box-shadow:0 2px 10px #0003';
+      b.innerHTML=`<div style="display:flex;justify-content:space-between"><b id="zedProgTxt">${texte||'Envoi...'}</b><b id="zedProgPct">0%</b></div><div style="height:8px;background:#eee;border-radius:10px;margin-top:6px"><div id="zedProgBar" style="height:8px;background:#FFD700;width:0%;border-radius:10px"></div></div>`;
+      document.body.appendChild(b);
+    }
+    document.getElementById('zedProgBar').style.width=pct+'%';
+    document.getElementById('zedProgPct').textContent=Math.round(pct)+'%';
+    if(texte) document.getElementById('zedProgTxt').textContent=texte;
+    if(pct>=100) setTimeout(()=>{ let x=document.getElementById('zedProgress'); if(x) x.remove(); },800);
+  }
   window.zedCompresserPhoto=function(file){
     return new Promise((res)=>{
       if(file.size < 300000){ res(file); return; }
@@ -248,8 +344,67 @@
       img.src=url;
     });
   };
+  window.zedVerifierVideo=function(file){
+    if(file.size > 45*1024*1024){ alert('Vidéo trop lourde pour le plan gratuit (max 50 Mo). Choisis une vidéo plus courte.'); return false; }
+    return true;
+  };
+  window.zedEnvoyerMediaFacebook=async function(file){
+    let client=window.supabaseClient; if(!client){ toast('Supabase non connecté'); return null; }
+    if(file.type.startsWith('image/')) file=await window.zedCompresserPhoto(file);
+    if(file.type.startsWith('video/') && !window.zedVerifierVideo(file)) return null;
+    let nom=Date.now()+'_'+MONID().slice(0,6)+'_'+file.name.replace(/[^a-z0-9.]/gi,'_');
+    let CHUNK=6*1024*1024;
+    if(file.size <= CHUNK){
+      montrerProgression(10,'Envoi...');
+      let up=await client.storage.from('media').upload(nom, file, {upsert:true});
+      if(up.error){ toast('Erreur envoi : '+up.error.message); let p=document.getElementById('zedProgress'); if(p) p.remove(); return null; }
+      montrerProgression(100,'Envoyé !');
+      return client.storage.from('media').getPublicUrl(nom).data.publicUrl;
+    }
+    try{
+      montrerProgression(5,'Envoi en morceaux, comme Facebook...');
+      let session=await client.auth.getSession();
+      let token=session.data.session?.access_token || '';
+      if(!window.tus){
+        await new Promise((res,rej)=>{ let s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/tus-js-client@4.2.1/dist/tus.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); });
+      }
+      let supabaseUrl=''; try{ supabaseUrl=client.supabaseUrl; }catch(e){}
+      return await new Promise((resolve,reject)=>{
+        let upload=new window.tus.Upload(file,{
+          endpoint: supabaseUrl + '/storage/v1/upload/resumable',
+          retryDelays:[0,1000,3000,5000],
+          headers:{ authorization:'Bearer '+token, 'x-upsert':'true' },
+          metadata:{ bucketName:'media', objectName:nom, contentType:file.type, cacheControl:'3600' },
+          chunkSize:CHUNK,
+          onError:(err)=>{ let p=document.getElementById('zedProgress'); if(p) p.remove(); toast('Erreur envoi, ça reprend...'); reject(null); },
+          onProgress:(sent,total)=>{ montrerProgression(sent/total*100, 'Envoi en morceaux... '+Math.round(sent/total*100)+'%'); },
+          onSuccess:()=>{ montrerProgression(100,'Envoyé !'); resolve(client.storage.from('media').getPublicUrl(nom).data.publicUrl); }
+        });
+        upload.findPreviousUploads().then((prev)=>{ if(prev.length>0) upload.resumeFromPreviousUpload(prev[0]); upload.start(); });
+      });
+    }catch(e){
+      let up=await client.storage.from('media').upload(nom, file, {upsert:true});
+      if(up.error){ toast('Erreur envoi : '+up.error.message); return null; }
+      montrerProgression(100,'Envoyé !');
+      return client.storage.from('media').getPublicUrl(nom).data.publicUrl;
+    }
+  };
+  window.zedPublierAvecMedia=async function(texte, file, isStory){
+    let verif=await window.zedPublierVerifie(); if(!verif) return null;
+    if(file){
+      let lien=await window.zedEnvoyerMediaFacebook(file);
+      if(!lien) return null;
+      let client=window.supabaseClient;
+      let r=await client.from('posts').insert([{author:MOI(), author_name:MOI(), content:texte, media_url:lien, is_story:!!isStory, created_at:new Date().toISOString()}]);
+      if(r.error){ toast(r.error.message); return null; }
+      toast('Publié, comme Facebook');
+      window.chargerGlobal(true);
+      return lien;
+    }
+    return null;
+  };
 
-  // --- 10. OEIL PARTOUT POUR MOT DE PASSE ---
+  // --- 12. OEIL PARTOUT ---
   setInterval(()=>{
     document.querySelectorAll('input[type="password"]').forEach(inp=>{
       if(inp.dataset.oeil) return; inp.dataset.oeil='1';
@@ -260,7 +415,7 @@
     });
   },1000);
 
-  // --- 11. GROUPES : CREATEUR SEUL, IL PEUT AJOUTER DES ADMINS ---
+  // --- 13. GROUPES ---
   window.zedCreerGroupe=function(){
     ouvrirPage('Créer un groupe', `<input id="zedNomGroupe" placeholder="Nom du groupe" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ddd"><br><br><button onclick="zedSauverGroupe()" style="width:100%;padding:14px;background:#FFD700;border:0;border-radius:12px;font-weight:900">Créer</button>`);
   };
@@ -299,7 +454,7 @@
     toast('Admin ajouté par le créateur'); zedFermerPage();
   };
 
-  // --- 12. ... DEVANT CHAQUE COMMENTAIRE ET CHAQUE REPONSE ---
+  // --- 14. ... DEVANT CHAQUE COMMENTAIRE ET REPONSE ---
   function ajouterTroisPoints(){
     document.querySelectorAll('.commentaire, .com, .reponse, .rep, [data-comment-id], [data-reponse-id]').forEach(el=>{
       if(el.dataset.hasDots) return; el.dataset.hasDots='1';
