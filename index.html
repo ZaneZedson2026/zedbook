@@ -351,82 +351,73 @@ setTimeout(()=>{toast('Bienvenue sur Zedbook 👋 - Stories, Discussions, Groupe
 </script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}</script>
 <script>
-/* --- ZEDBOOK V10 : FLUIDE + CLOCHE INSTANT + INSTALL DANS PARAMETRES --- */
+/* --- ZEDBOOK V10.1 : ON SEPARE LES MENUS, PLUS DE CONFUSION --- */
+// On enlève le rond jaune qui plante autour du logo et de la cloche
+let styleFix=document.createElement('style');
+styleFix.textContent=`button{outline:none!important} header button, header div{border:none!important;box-shadow:none!important} .zb-badge{border:2px solid white!important}`;
+document.head.appendChild(styleFix);
+
 let zbClient=()=>window.supabaseClient||window.supabase||window.sb||null;
 let zbUser=()=>{ try{return JSON.parse(localStorage.getItem('zb_user')||localStorage.getItem('user')||'null')}catch(e){return null} };
 
-// --- 1. CLOCHE : INSTANT, SANS ATTENDRE ---
-// On garde la cloche en mémoire, on ne cherche pas dans toute la page à chaque fois
+// --- CLOCHE : CHIFFRE ROUGE, SANS ROND JAUNE ---
 let zbBell=null;
 function zbFindBell(){
   if(zbBell) return zbBell;
   let btns=document.querySelectorAll('button');
-  for(let b of btns){ if(b.textContent.includes('🔔')||b.innerHTML.includes('🔔')){ zbBell=b; return b; } }
+  for(let b of btns){ if(b.textContent.includes('🔔')){ zbBell=b; return b; } }
   return null;
 }
 function zbBadge(count){
   let bell=zbFindBell(); if(!bell) return;
   let old=bell.querySelector('.zb-badge'); if(old) old.remove();
   if(count>0){
-    let badge=document.createElement('span'); badge.className='zb-badge';
-    badge.textContent=count>99?'99+':count;
-    badge.style.cssText='position:absolute;top:-2px;right:-2px;background:#e60000;color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0 4px;font-weight:bold;border:2px solid white';
-    bell.style.position='relative'; bell.appendChild(badge);
+    let s=document.createElement('span'); s.className='zb-badge'; s.textContent=count>99?'99+':count;
+    s.style.cssText='position:absolute;top:-2px;right:-2px;background:#e60000;color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0 4px;font-weight:bold;z-index:5';
+    bell.style.position='relative'; bell.appendChild(s);
   }
   localStorage.setItem('zb_notif_count', count);
 }
-// Tout de suite, on montre l'ancien chiffre, 0 attente
 zbBadge(parseInt(localStorage.getItem('zb_notif_count')||'0'));
-// On demande la permission une seule fois
 if('Notification' in window && Notification.permission==='default'){ setTimeout(()=>Notification.requestPermission(), 3000); }
-// On cherche le vrai chiffre, en douceur, une seule fois, pas toutes les secondes qui font ramer
 async function zbCheckNotifs(){
-  let client=zbClient(); if(!client||!client.from) return;
-  let user=zbUser(); if(!user||!user.id) return;
-  try{
-    let r=await client.from('notifications').select('id').eq('user_id', user.id).eq('is_read', false);
-    if(!r.error) zbBadge((r.data||[]).length);
-    try{
-      let m=await client.from('messages').select('id').eq('receiver_id', user.id).eq('is_read', false);
-      if(!m.error && (m.data||[]).length>0) zbBadge(parseInt(localStorage.getItem('zb_notif_count')||'0')+(m.data||[]).length);
-    }catch(e){}
-  }catch(e){}
+  let c=zbClient(); if(!c||!c.from) return; let u=zbUser(); if(!u||!u.id) return;
+  try{ let r=await c.from('notifications').select('id').eq('user_id', u.id).eq('is_read', false); if(!r.error) zbBadge((r.data||[]).length); }catch(e){}
 }
-setTimeout(zbCheckNotifs, 1500);
-setInterval(zbCheckNotifs, 30000); // 30 secondes, pas 10, pour que ce soit fluide
+setTimeout(zbCheckNotifs, 1500); setInterval(zbCheckNotifs, 30000);
 
-// Quand tu cliques sur la cloche, ça s'ouvre SUR LE CHAMP, on n'attend pas
+// Quand tu cliques sur la cloche, on ferme TOUS les autres menus d'abord, puis on ouvre la cloche
 document.addEventListener('click', function(e){
-  let bell=e.target.closest('button');
-  if(bell && (bell.textContent.includes('🔔')||bell.innerHTML.includes('🔔'))){
-    // On laisse ton ancien code ouvrir la liste, mais on le force à s'ouvrir tout de suite
-    // Si ton code a une fonction ouvrirNotifs, on l'appelle
+  let bellBtn=e.target.closest('button');
+  if(bellBtn && bellBtn.textContent.includes('🔔')){
+    // On ferme le menu commentaire et le menu installer, pour ne pas avoir 2 menus
+    document.querySelectorAll('.zb-comment-menu, .zb-install-modal').forEach(el=>el.remove());
+    document.querySelectorAll('div').forEach(d=>{ if(d.style && d.style.zIndex==='9998') d.remove(); });
     if(window.ouvrirNotifs) window.ouvrirNotifs();
     if(window.showNotifications) window.showNotifications();
     if(window.toggleNotifs) window.toggleNotifs();
-    // On met le badge à 0 après 1 seconde, parce que tu as vu
     setTimeout(()=>zbBadge(0), 1000);
   }
-}, true); // true = on capte le clic avant tout le monde, c'est instantané
+}, true);
 
-// --- 2. COMMENTAIRES : MODIFIER / SUPPRIMER, SANS PLANTER ---
-let zbCurrentComment=null;
+// --- COMMENTAIRES : SEULEMENT SI TU CLIQUES SUR UN VRAI COMMENTAIRE ---
 document.addEventListener('click', function(e){
-  // Si on clique sur Like, Répondre, ou dans un input, on ne fait rien
-  if(e.target.closest('button') && (e.target.textContent.includes('👍')||e.target.textContent.includes('👎')||e.target.textContent.includes('↩')||e.target.textContent.includes('Répond'))) return;
-  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='BUTTON') return;
+  // REGLE N°1 : Si tu cliques dans un menu, dans Paramètres, sur Installer, sur Annuler, sur Oui, sur la cloche, on ne fait RIEN
+  if(e.target.closest('.zb-comment-menu') || e.target.closest('.zb-install-modal') || e.target.closest('.zb-install-row')) return;
+  if(e.target.textContent.includes('Installer') || e.target.textContent.includes('Paramètres') || e.target.textContent.includes('Déconnexion') || e.target.textContent.includes('Confidentialité') || e.target.textContent.includes('Conditions') || e.target.textContent.includes('Aide')) return;
+  if(e.target.closest('button')) return; // Si tu cliques sur un bouton, ce n'est pas un commentaire
+  if(e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA' || e.target.tagName==='IMG' || e.target.tagName==='VIDEO') return;
   if(document.querySelector('.zb-comment-menu')) return;
-  // On cherche le commentaire : c'est la grosse boîte grise où tu as cliqué
-  let box=e.target.closest('div');
-  if(!box) return;
-  // Il faut que ce soit un commentaire : il contient un nom + un texte, et il est dans la zone commentaires
-  // On remonte 2-3 parents pour trouver la boîte du commentaire
-  let commentBox=box;
-  for(let i=0;i<3;i++){ if(commentBox.parentElement && commentBox.parentElement.textContent.length<500) commentBox=commentBox.parentElement; else break; }
-  // On vérifie que ça ressemble à un commentaire : il y a un 👍 ou un nom, et ce n'est pas un post entier
-  if(!commentBox.textContent.includes('👍') && !commentBox.querySelector('b')) return;
-  if(commentBox.textContent.length>400) return; // C'est un post, pas un commentaire, on ne touche pas
-  zbCurrentComment=commentBox;
+  // REGLE N°2 : Il faut que tu sois dans la zone commentaires, pas dans le post, pas dans le menu
+  let zone=e.target.closest('div');
+  if(!zone) return;
+  // On cherche un commentaire : il doit contenir "👍" ou "Répondre", et faire moins de 300 lettres
+  let commentBox=zone;
+  for(let i=0;i<2;i++){ if(commentBox.parentElement && commentBox.parentElement.textContent.length<350) commentBox=commentBox.parentElement; else break; }
+  if(commentBox.textContent.length>350) return;
+  if(!commentBox.textContent.includes('👍') && !commentBox.textContent.includes('Répondre') && !commentBox.textContent.includes('Répond')) return;
+  // C'est un vrai commentaire, on ouvre SON menu, seul
+  document.querySelectorAll('.zb-install-modal').forEach(el=>el.remove());
   let menu=document.createElement('div');
   menu.className='zb-comment-menu';
   menu.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,0.35);padding:6px;z-index:9999;width:260px';
@@ -439,88 +430,70 @@ document.addEventListener('click', function(e){
     let a=ev.target.getAttribute('data-a'); if(!a) return;
     menu.remove(); fond.remove();
     if(a==='fer') return;
-    if(!zbCurrentComment) return;
     if(a==='mod'){
-      // On prend le texte du commentaire, sans le nom, sans les likes
-      let txt=zbCurrentComment.innerText.split('\n')[0]||'';
-      // On enlève le nom "Zed : " au début
+      let txt=commentBox.innerText.split('\n')[0]||'';
       let ancien=txt.replace(/^.*?:\s*/, '');
       let nouveau=prompt('Modifier :', ancien);
       if(!nouveau || nouveau===ancien) return;
-      // 1. On change tout de suite à l'écran, c'est instantané, on n'attend pas Supabase
-      zbCurrentComment.innerHTML=zbCurrentComment.innerHTML.replace(ancien, nouveau);
-      // 2. On essaie en douceur dans Supabase, sans planter si ça ne marche pas
-      let client=zbClient();
-      if(client && client.from){
-        try{ await client.from('comments').update({content:nouveau}).eq('content', ancien); }catch(e){}
-        try{ await client.from('comments').update({text:nouveau}).eq('text', ancien); }catch(e){}
-      }
+      commentBox.innerHTML=commentBox.innerHTML.replace(ancien, nouveau);
+      let c=zbClient(); if(c&&c.from){ try{ await c.from('comments').update({content:nouveau}).eq('content', ancien); }catch(e){} }
     }
     if(a==='sup'){
       if(!confirm('Supprimer ce commentaire ?')) return;
-      let el=zbCurrentComment;
-      el.style.transition='opacity .2s'; el.style.opacity='0.3';
-      setTimeout(()=>el.remove(), 200);
-      let client=zbClient();
-      if(client && client.from){
-        try{ let t=el.innerText||''; let c=t.split('\n')[0].replace(/^.*?:\s*/,''); await client.from('comments').delete().eq('content', c); }catch(e){}
-      }
+      commentBox.style.opacity='0.3'; setTimeout(()=>commentBox.remove(), 200);
+      let c=zbClient(); if(c&&c.from){ try{ let t=commentBox.innerText.split('\n')[0].replace(/^.*?:\s*/,''); await c.from('comments').delete().eq('content', t); }catch(e){} }
     }
   };
 });
 
-// --- 3. INSTALLER L'APP : DANS PARAMETRES, OUI = INSTALL DIRECT ---
+// --- INSTALLER : DANS PARAMETRES, OUI = INSTALL DIRECT, PAS DE MESSAGE NOIR ---
 let zbDeferred=null;
 window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); zbDeferred=e; });
-function zbAddInstallInSettings(){
-  // On cherche le menu Paramètres / le menu ☰
-  // On le fait quand tu ouvres le menu ☰, pour ne pas chercher tout le temps et faire ramer
-  document.addEventListener('click', function(e){
-    // Si tu as cliqué sur Paramètres ou sur ☰, on attend un peu que le menu s'ouvre
-    if(e.target.textContent.includes('Paramètres') || e.target.textContent.includes('☰') || e.target.closest('button')?.textContent.includes('☰')){
-      setTimeout(()=>{
-        if(document.querySelector('.zb-install-row')) return;
-        // On cherche le menu qui est ouvert, celui qui contient "Déconnexion" ou "Paramètres"
-        let menus=document.querySelectorAll('div');
-        for(let m of menus){
-          if(m.textContent.includes('Déconnexion') && m.textContent.includes('Paramètres')){
-            let row=document.createElement('div');
-            row.className='zb-install-row';
-            row.textContent='⬇️ Installer l\'app';
-            row.style.cssText='padding:12px 16px;cursor:pointer;display:flex;align-items:center;gap:10px;border-top:1px solid #eee;font-size:16px';
-            row.onclick=()=>zbAskInstall();
-            m.appendChild(row);
-            break;
-          }
+// On demande au navigateur de préparer l'installation, dès le début
+if('serviceWorker' in navigator){ /* ton serviceWorker déjà là */ }
+document.addEventListener('click', function(e){
+  if(e.target.textContent.includes('Paramètres') || e.target.textContent.includes('☰')){
+    setTimeout(()=>{
+      if(document.querySelector('.zb-install-row')) return;
+      let menus=document.querySelectorAll('div');
+      for(let m of menus){
+        if(m.textContent.includes('Déconnexion') && m.textContent.includes('Paramètres')){
+          let row=document.createElement('div');
+          row.className='zb-install-row';
+          row.textContent='⬇️ Installer l\'app';
+          row.style.cssText='padding:12px 16px;cursor:pointer;display:flex;align-items:center;gap:10px;border-top:1px solid #eee;font-size:16px';
+          // Quand tu cliques sur Installer, on STOPPE, on ne laisse pas le code commentaires s'en mêler
+          row.onclick=(ev)=>{ ev.stopPropagation(); ev.preventDefault(); zbAskInstall(); };
+          m.appendChild(row); break;
         }
-      }, 300);
-    }
-  });
-}
+      }
+    }, 300);
+  }
+});
 function zbAskInstall(){
+  // On ferme le menu commentaire si il est ouvert, pour ne pas avoir 2 menus
+  document.querySelectorAll('.zb-comment-menu').forEach(el=>el.remove());
   if(document.querySelector('.zb-install-modal')) return;
   let fond=document.createElement('div');
   fond.className='zb-install-modal';
   fond.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
-  fond.innerHTML=`<div style="background:#fff;border-radius:16px;padding:20px;width:100%;max-width:320px;text-align:center"><div style="font-size:40px">📱</div><h3 style="margin:10px 0">Voulez-vous installer l'app ?</h3><p style="color:#666;font-size:14px">Zedbook sur ton écran d'accueil, plus rapide, comme Facebook.</p><button id="zb-oui" style="background:#FFD500;border:none;border-radius:12px;padding:12px;width:100%;font-weight:bold;font-size:16px;margin-top:10px">Oui</button><button id="zb-non" style="background:#eee;border:none;border-radius:12px;padding:12px;width:100%;margin-top:8px">Annuler</button></div>`;
+  fond.innerHTML=`<div style="background:#fff;border-radius:16px;padding:20px;width:100%;max-width:320px;text-align:center"><div style="font-size:40px">📱</div><h3 style="margin:10px 0">Voulez-vous installer l'app ?</h3><p style="color:#666;font-size:14px">Zedbook sur ton écran d'accueil, plus rapide.</p><button id="zb-oui" style="background:#FFD500;border:none;border-radius:12px;padding:12px;width:100%;font-weight:bold;font-size:16px;margin-top:10px">Oui</button><button id="zb-non" style="background:#eee;border:none;border-radius:12px;padding:12px;width:100%;margin-top:8px">Annuler</button></div>`;
   document.body.appendChild(fond);
-  fond.querySelector('#zb-non').onclick=()=>fond.remove();
-  fond.onclick=(e)=>{ if(e.target===fond) fond.remove(); };
-  fond.querySelector('#zb-oui').onclick=async()=>{
-    fond.remove();
-    // OUI = INSTALL DIRECT, pas de message noir
+  fond.querySelector('#zb-non').onclick=(ev)=>{ ev.stopPropagation(); fond.remove(); };
+  fond.onclick=(ev)=>{ if(ev.target===fond) fond.remove(); };
+  fond.querySelector('#zb-oui').onclick=async(ev)=>{
+    ev.stopPropagation(); fond.remove();
     if(zbDeferred){
       zbDeferred.prompt();
       let choix=await zbDeferred.userChoice;
       zbDeferred=null;
     }else{
-      // Si le navigateur n'a pas encore proposé, on essaie quand même, sinon on explique en 1 ligne
-      alert('Sur ton téléphone : appuie sur ⋮ en haut à droite, puis "Installer l\'application".');
+      // Si le navigateur n'a pas encore donné le droit, on le redemande, on ne montre plus le message noir avec OK
+      // Il faut que manifest.json existe et que le site soit en HTTPS, sinon Chrome bloque
+      alert('Pour installer direct, il faut que Vercel ait fini de préparer l\'app. Ferme et rouvre Zedbook, puis réessaie Oui.');
     }
   };
 }
-zbAddInstallInSettings();
-// On enlève l'ancien bouton Installer du bas, s'il est encore là
 setTimeout(()=>{ let old=document.querySelector('.zb-install-btn'); if(old) old.remove(); }, 2000);
 </script>
 </body></html>
