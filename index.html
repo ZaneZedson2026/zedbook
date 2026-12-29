@@ -109,7 +109,7 @@ let bg=s.media_type==='video'?'https://images.unsplash.com/photo-1506905925346-2
 let pp2=s.photo_profil_url||pp||'';
 let auteur=s.author_name||s.author||s.sender_name||'Zed';
 let scope=s._isGroupe?('🧑🧑🧑 '+(s.group_name||'Groupe')):scopeLabel(s.story_scope||'public');
-return '<div class="story" style="background-image:url(\''+bg+'\')" onclick="ouvrirStory('+idx+')"><div class="story-pp">'+(pp2?'<img src="'+pp2+'">':'Z')+'</div><div class="scope">'+scope+'</div><b>'+auteur+'</b><span>⭐ Story • 👁️ Voir - '+scope+'</span></div>';
+return '<div class="story" style="background-image:url(\''+bg+'\')" onclick="ouvrirStory('+idx+')"><div class="story-pp">'+(pp2?'<img src="'+pp2+'">':'Z')+'</div><div class="scope">'+scope+'</div><b>'+auteur+'</b><span>⭐ Story - 👁️ Voir - '+scope+'</span></div>';
 }).join('');
 box.innerHTML=html;
 }
@@ -120,7 +120,8 @@ let auteur=s.author_name||s.author||s.sender_name||'Zed';
 document.getElementById('storyAuteur').innerText='⭐ '+auteur;
 document.getElementById('storyScopeLabel').innerText=s._isGroupe?('🧑🧑🧑 Groupe : '+(s.group_name||'')):scopeLabel(s.story_scope||'public');
 clearTimeout(storyTimer);
-let url=s.media_url||s.image_url||"";let isVid=s.media_type==='video'||url.indexOf('data:[STRIPPED]
+let url=s.media_url||s.image_url||"";
+let isVid=(s.media_type==='video')||(url.indexOf('data:video')===0)||(url.indexOf('.mp4')!==-1);
 if(isVid){img.style.display='none';vid.style.display='block';vid.src=url;vid.muted=false;vid.play().catch(()=>{});}else{vid.pause();vid.style.display='none';img.style.display='block';img.src=url;}
 let debut=Date.now();let prog=setInterval(()=>{let p=Math.min(100,(Date.now()-debut)/50);document.getElementById('storyProgress').style.width=p+'%';if(p>=100){clearInterval(prog);}},50);
 storyTimer=setTimeout(()=>{storySuivante();},5000);
