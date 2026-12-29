@@ -2,8 +2,8 @@
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zedbook</title>
 <link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#FFD700">
-<meta name="description" content="Zedbook - Stories publiques, amis, groupes, vues 💛">
-<meta property="og:title" content="Zedbook"><meta property="og:description" content="Stories publiques, amis, groupes"><meta property="og:image" content="og-image.png">
+<meta name="description" content="Zedbook - Stories, Discussions, Groupes 💛">
+<meta property="og:title" content="Zedbook"><meta property="og:description" content="Stories, Discussions, Groupes"><meta property="og:image" content="og-image.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f0f2f5;padding-bottom:90px}
@@ -53,7 +53,7 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 <div class="sheet" id="sheetChat"><div style="display:flex;align-items:center;gap:10px"><div class="avatar" id="chatAvatar">Z</div><div><b id="chatTitre">Discussion</b><br><small style="color:green">● En ligne</small></div><button onclick="fermerSheets()" style="margin-left:auto;width:44px!important;border-radius:50%!important">✕</button></div><div class="chat-box" id="chatBox"></div><div class="chat-input-bar"><input id="chatInput" placeholder="Écrire un message..." onkeydown="if(event.key==='Enter')envoyerChat()"><button onclick="envoyerChat()">➤</button></div><button onclick="ouvrirSheet('sheetMessages')">← Retour</button><button onclick="fermerSheets()">Fermer</button></div>
 <div class="sheet" id="sheetAmis"><h3>👥 Amis</h3><input id="amiRecherche" placeholder="🔍 Rechercher..." oninput="rechercherAmis()"><div id="listeAmis"></div><button onclick="ouvrirSheet('sheetRecherche')">🔍 Trouver des amis</button><button onclick="fermerSheets()">Fermer</button></div>
 <div class="sheet" id="sheetGroupes"><h3>🧑🧑🧑 Groupes</h3><div id="listeGroupes"></div><button onclick="creerGroupe()">+ Créer un groupe</button><button onclick="fermerSheets()">Fermer</button></div>
-<div class="sheet" id="sheetGroupeDetail"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:32px">🧑🧑🧑</div><div><b id="groupeTitre">Groupe</b><br><small id="groupeMembres">Membres</small></div><button onclick="fermerSheets()" style="margin-left:auto;width:44px!important;border-radius:50%!important">✕</button></div><div style="display:flex;gap:6px"><button onclick="ouvrirSheet('sheetPubGroupeStory')" style="background:#FFD700!important;font-weight:900">⭐ Story de groupe</button></div><div class="chat-box" id="groupePosts"></div><div class="chat-input-bar"><input id="groupeInput" placeholder="Écrire dans le groupe..." onkeydown="if(event.key==='Enter')publierDansGroupe()"><button onclick="publierDansGroupe()">➤</button></div><button onclick="ouvrirSheet('sheetGroupes')">← Retour</button><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetGroupeDetail"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:32px">🧑🧑🧑</div><div><b id="groupeTitre">Groupe</b><br><small id="groupeMembres">Membres</small></div><button onclick="fermerSheets()" style="margin-left:auto;width:44px!important;border-radius:50%!important">✕</button></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="ouvrirSheet('sheetPubGroupeStory')" style="background:#FFD700!important;font-weight:900">⭐ Story de groupe</button><button onclick="ajouterAuGroupe()" style="background:#fff!important;font-weight:900;border:2px solid #FFD700!important">➕ Ajouter au groupe</button></div><div id="groupeMembresListe" style="margin-top:8px;font-size:14px"></div><div class="chat-box" id="groupePosts"></div><div class="chat-input-bar"><input id="groupeInput" placeholder="Écrire dans le groupe..." onkeydown="if(event.key==='Enter')publierDansGroupe()"><button onclick="publierDansGroupe()">➤</button></div><button onclick="ouvrirSheet('sheetGroupes')">← Retour</button><button onclick="fermerSheets()">Fermer</button></div>
 <div class="sheet" id="sheetPubGroupeStory"><h3>⭐ Story de groupe</h3><p id="groupeStoryNom">Groupe</p><textarea id="groupeStoryTxt" placeholder="Légende de la story de groupe..."></textarea><input type="file" id="groupeStoryFile" accept="image/*,video/*" onchange="apercuGroupeStory(this)"><img id="groupeStoryImg" style="width:100%;border-radius:12px;display:none"><button onclick="publierGroupeStory()" style="background:#FFD700;font-weight:900">Publier la story de groupe ⭐</button><button onclick="fermerSheets()">Fermer</button></div>
 <div class="sheet" id="sheetDashboard"><h3>📊 Tableau de bord</h3><p id="statsDashboard">Chargement...</p><div id="statsStories"></div><button onclick="fermerSheets()">Fermer</button></div>
 <div class="sheet" id="sheetIA"><h3>🤖 Zedbook IA 🌍</h3><div class="lang-row"><button onclick="setLangIA('fr')">🇫🇷 Français</button><button onclick="setLangIA('en')">🇬🇧 English</button><button onclick="setLangIA('ar')">🇸🇦 العربية</button><button onclick="setLangIA('es')">🇪🇸 Español</button><button onclick="setLangIA('pt')">🇧🇷 Português</button><button onclick="setLangIA('auto')">🌍 Auto</button></div><div class="chat-box" id="iaBox"><div class="msg-row"><div class="msg-pp">🤖</div><div><div class="msg-nom">Zedbook IA</div><div class="msg-bulle">Salut Boss ! Pose-moi une question dans ta langue 🌍</div></div></div></div><div class="chat-input-bar"><input id="qIA" placeholder="Pose ta question..."><button onclick="repondreIA()">➤</button></div><button onclick="fermerSheets()">Fermer</button></div>
@@ -64,7 +64,7 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 <div class="sheet" id="sheetEnreg"><h3>🔖 Enregistrements</h3><div id="listeEnreg"></div><button onclick="fermerSheets()">Fermer</button></div>
 <div class="sheet" id="sheetSouvenirs"><h3>🕰️ Souvenirs</h3><div id="listeSouvenirs"></div><button onclick="fermerSheets()">Fermer</button></div>
 <div class="sheet" id="sheetNouveauMsg"><h3>Nouvelle discussion</h3><input id="nouvelAmi" placeholder="Nom de l'ami..." oninput="suggérerAmi()"><div id="suggestAmis"></div><button onclick="creerDiscussion()">Créer</button><button onclick="fermerSheets()">Fermer</button></div>
-<div class="sheet" id="sheetRecherche"><h3>🔍 Recherche</h3><input id="inputRecherche" placeholder="Chercher ami, groupe..." oninput="faireRecherche()"><div id="resultatRecherche"></div><button onclick="faireRecherche()">Rechercher</button><button onclick="fermerSheets()">Fermer</button></div>
+<div class="sheet" id="sheetRecherche"><h3>🔍 Recherche</h3><input id="inputRecherche" placeholder="Chercher un utilisateur, un groupe..." oninput="faireRecherche()"><div id="resultatRecherche"></div><button onclick="faireRecherche()">Rechercher</button><button onclick="fermerSheets()">Fermer</button></div>
 <div class="sheet" id="sheetPub"><h3>Créer une publication / Story</h3><div style="display:flex;gap:10px;align-items:center"><div class="avatar"><span class="avatar-lettre">Z</span></div><div><b id="nomPub">Ousmane Coulibaly</b><br><small>🌍 Public</small></div></div><textarea id="textePub" placeholder="Dites quelque chose..." style="min-height:90px"></textarea><select id="visibilite"><option>Public</option><option>Entre amis</option><option>Privé</option></select><select id="typePub"><option value="post">📝 Publication</option><option value="story">⭐ Story - 24h</option></select><div id="blocStoryScope" style="display:none"><label>Qui peut voir ta story ?</label><select id="storyScope"><option value="public">🌍 Publique - Tout le monde</option><option value="amis">👥 Amis seulement</option><option value="groupe">🧑🧑🧑 Groupe seulement</option></select><select id="storyGroupe"><option value="">Choisir le groupe...</option></select></div><input type="file" id="photoPub" accept="image/*,video/*" onchange="apercuPhoto(this)"><img id="apercuImg" style="width:100%;border-radius:12px;display:none;margin-top:8px"><video id="apercuVideo" controls style="width:100%;border-radius:12px;display:none;margin-top:8px"></video><button onclick="publierGlobal()" style="background:#FFD700;font-weight:900">Publier</button><button onclick="fermerSheets()">Fermer</button></div>
 <div class="sheet" id="sheetProfil"><h3>⚙️ Paramètres</h3><label>Ton nom</label><input id="paramNom" value="Ousmane Coulibaly"><label>Bio</label><input id="paramBio" placeholder="Ta bio..."><button onclick="sauvegarderProfil()">💾 Enregistrer</button><button onclick="changerPhoto()">📷 Changer photo de profil</button><button onclick="changerCover()">🖼️ Changer couverture</button><button onclick="rendrePrive()">🔒 Privé</button><button onclick="rendrePublic()">🌍 Public</button><input type="file" id="inputPhoto" accept="image/*" style="display:none" onchange="appliquerPhoto(this)"><input type="file" id="inputCover" accept="image/*" style="display:none" onchange="appliquerCover(this)"><button onclick="fermerSheets()">Fermer</button></div>
 <div class="sheet" id="sheetMur"><h3>👤 Mon mur</h3><div class="cover-mur" id="coverMur" onclick="zoomCover()"><button class="btn-cover" onclick="event.stopPropagation();changerCover()">📷</button></div><div style="text-align:center;margin-top:-55px;position:relative"><div class="avatar" style="width:110px;height:110px;font-size:44px;margin:auto;border:4px solid #fff" onclick="zoomZ()"><span class="avatar-lettre">Z</span></div><h3 id="nomMur">Ousmane Coulibaly</h3><p id="bioMur">@zed • Public</p><button onclick="ouvrirSheet('sheetProfil')">⚙️ Paramètres</button><button onclick="changerPhoto()" style="background:#FFD700;font-weight:900">📷 Changer photo</button></div><h3 style="background:#eee">Mes publications</h3><div id="murPosts"></div><button onclick="fermerSheets()">Fermer</button></div>
@@ -88,6 +88,7 @@ function fermerSheets(){document.querySelectorAll('.sheet').forEach(s=>s.style.d
 function ouvrirSheet(id){fermerSheets();document.getElementById(id).style.display='block';if(id==='sheetMur')chargerGlobal();if(id==='sheetGroupes')afficherGroupes();if(id==='sheetMessages')afficherDiscussions();if(id==='sheetAmis')afficherAmis();if(id==='sheetEnreg')afficherEnregs();if(id==='sheetSouvenirs')afficherSouvenirs();if(id==='sheetPub'){document.getElementById('storyGroupe').innerHTML='<option value="">Choisir le groupe...</option>'+groupes.map(g=>'<option value="'+g.nom+'">'+g.nom+'</option>').join('');}if(id==='sheetPubGroupeStory'){document.getElementById('groupeStoryNom').innerText='Groupe : '+groupeActuelNom;}}
 function allerAccueil(){window.scrollTo({top:0,behavior:'smooth'});fermerSheets();}
 function avatarPour(nom){let p=(nom===MOI?localStorage.getItem('zed_photo'):null);if(p)return '<img src="'+p+'">';return nom.charAt(0).toUpperCase();}
+async function enregistrerUtilisateur(){try{let c=await supabaseClient.from('utilisateurs').select('*').eq('user_phone',monId);if(!c.data||c.data.length===0){await supabaseClient.from('utilisateurs').insert([{nom:MOI,user_phone:monId,photo:localStorage.getItem('zed_photo')||''}]);}else if(c.data[0].nom!==MOI){await supabaseClient.from('utilisateurs').update({nom:MOI}).eq('user_phone',monId);}}catch(e){}}
 document.getElementById('typePub').addEventListener('change',function(){document.getElementById('blocStoryScope').style.display=this.value==='story'?'block':'none';});
 function setStoryTab(tab){storyTab=tab;document.querySelectorAll('.story-tabs button').forEach(b=>b.classList.remove('actif'));document.getElementById(tab==='toutes'?'tabToutes':tab==='public'?'tabPublic':tab==='amis'?'tabAmis':'tabGroupes').classList.add('actif');afficherStories();}
 function scopeLabel(s){if(s==='amis')return '👥 Amis';if(s==='groupe')return '🧑🧑🧑 Groupe';return '🌍 Publique';}
@@ -121,7 +122,10 @@ document.getElementById('storyAuteur').innerText='⭐ '+auteur;
 document.getElementById('storyScopeLabel').innerText=s._isGroupe?('🧑🧑🧑 Groupe : '+(s.group_name||'')):scopeLabel(s.story_scope||'public');
 clearTimeout(storyTimer);
 let url=s.media_url||s.image_url||"";
-let isVid=(s.media_type==='video')||(url.indexOf('data:video')===0)||(url.indexOf('.mp4')!==-1);
+let isVid=false;
+if(s.media_type==='video'){isVid=true;}
+if(url.indexOf('data:video')===0){isVid=true;}
+if(url.indexOf('.mp4')!==-1){isVid=true;}
 if(isVid){img.style.display='none';vid.style.display='block';vid.src=url;vid.muted=false;vid.play().catch(()=>{});}else{vid.pause();vid.style.display='none';img.style.display='block';img.src=url;}
 let debut=Date.now();let prog=setInterval(()=>{let p=Math.min(100,(Date.now()-debut)/50);document.getElementById('storyProgress').style.width=p+'%';if(p>=100){clearInterval(prog);}},50);
 storyTimer=setTimeout(()=>{storySuivante();},5000);
@@ -168,16 +172,72 @@ async function chargerChat(){let box=document.getElementById('chatBox');if(!box)
 async function envoyerChat(){let inp=document.getElementById('chatInput');let txt=inp.value.trim();if(!txt)return;let r=await supabaseClient.from('messages').insert([{sender_name:MOI,receiver_name:discussionActuelleNom,content:txt,user_phone:monId}]);if(r.error){toast('Échec ❌');return;}inp.value='';await chargerChat();toast('Message envoyé ✅');}
 function creerDiscussion(){let n=document.getElementById('nouvelAmi').value.trim();if(!n)return toast('Écris un nom');document.getElementById('nouvelAmi').value='';ouvrirChatParNom(n);}
 function afficherGroupes(){let box=document.getElementById('listeGroupes');if(!box)return;box.innerHTML=groupes.map(g=>'<div class="item" onclick="ouvrirGroupeParNom(\''+g.nom.replace(/'/g,"\\'")+'\')"><div>🧑🧑🧑</div><div><b>'+g.nom+'</b><br>Messages + Stories</div></div>').join('');}
-function ouvrirGroupeParNom(nom){groupeActuelNom=nom;document.getElementById('groupeTitre').innerText=nom;document.getElementById('groupeMembres').innerText='Groupe : '+nom;chargerGroupe();ouvrirSheet('sheetGroupeDetail');clearInterval(groupeTimer);groupeTimer=setInterval(chargerGroupe,3000);}
+function ouvrirGroupeParNom(nom){groupeActuelNom=nom;document.getElementById('groupeTitre').innerText=nom;document.getElementById('groupeMembres').innerText='Groupe : '+nom;chargerGroupe();afficherMembresGroupe();ouvrirSheet('sheetGroupeDetail');clearInterval(groupeTimer);groupeTimer=setInterval(chargerGroupe,3000);}
 async function chargerGroupe(){let box=document.getElementById('groupePosts');if(!box)return;let r=await supabaseClient.from('group_messages').select('*').eq('group_name',groupeActuelNom).order('created_at',{ascending:true}).limit(200);let msgs=r.data||[];box.innerHTML=msgs.map(m=>{let moi=m.sender_name===MOI;return '<div class="msg-row '+(moi?'moi':'')+'"><div class="msg-pp">'+avatarPour(m.sender_name)+'</div><div><div class="msg-nom">'+m.sender_name+'</div><div class="msg-bulle">'+m.content+'</div></div></div>';}).join('')||'<p>Aucun message. Sois le premier !</p>';box.scrollTop=box.scrollHeight;}
 async function publierDansGroupe(){let inp=document.getElementById('groupeInput');let txt=inp.value.trim();if(!txt)return;let r=await supabaseClient.from('group_messages').insert([{group_name:groupeActuelNom,sender_name:MOI,content:txt,user_phone:monId}]);if(r.error){toast('Échec ❌');return;}inp.value='';await chargerGroupe();toast('Message groupe envoyé ✅');}
+async function ajouterAuGroupe(){
+let nom=prompt('Nom à ajouter au groupe '+groupeActuelNom+' ?');
+if(!nom)return;
+let r=await supabaseClient.from('group_members').insert([{group_name:groupeActuelNom,member_name:nom,added_by:MOI,user_phone:monId}]);
+if(r.error){toast('Échec ❌');return;}
+toast(nom+' ajouté(e) à '+groupeActuelNom+' ✅');
+afficherMembresGroupe();
+}
+async function afficherMembresGroupe(){
+let box=document.getElementById('groupeMembresListe');if(!box)return;
+try{
+let r=await supabaseClient.from('group_members').select('*').eq('group_name',groupeActuelNom);
+let membres=r.data||[];
+let noms=['👑 '+MOI+' (Admin)'].concat(membres.map(m=>'👤 '+m.member_name));
+box.innerHTML='<b>Membres ('+noms.length+') :</b><br>'+noms.join(' • ');
+document.getElementById('groupeMembres').innerText='Groupe : '+groupeActuelNom+' • '+noms.length+' membres';
+}catch(e){box.innerHTML='Membres : '+MOI;}
+}
 function creerGroupe(){let n=prompt('Nom du groupe ?');if(!n)return;if(!groupes.find(g=>g.nom===n)){groupes.push({nom:n});localStorage.setItem('zed_groupes',JSON.stringify(groupes));}afficherGroupes();ouvrirGroupeParNom(n);toast('Groupe créé ✅');}
-function faireRecherche(){let q=(document.getElementById('inputRecherche').value||'').toLowerCase().trim();let box=document.getElementById('resultatRecherche');if(!q){box.innerHTML='<p>Écris un nom...</p>';return;}let resAmis=amis.filter(a=>a.nom.toLowerCase().includes(q));let resGroupes=groupes.filter(g=>g.nom.toLowerCase().includes(q));let html='';if(resAmis.length===0&&resGroupes.length===0)html='<p>Aucun résultat. <button onclick="creerDiscussionDepuisRecherche(\''+q+'\')">+ Créer discussion avec '+q+'</button></p>';resAmis.forEach(a=>{html+='<div class="item" onclick="ouvrirChatParNom(\''+a.nom.replace(/'/g,"\\'")+'\')"><div class="avatar">'+avatarPour(a.nom)+'</div><div><b>'+a.nom+'</b><br>'+a.pseudo+'</div></div>';});resGroupes.forEach(g=>{html+='<div class="item" onclick="ouvrirGroupeParNom(\''+g.nom.replace(/'/g,"\\'")+'\')"><div>🧑🧑🧑</div><div><b>'+g.nom+'</b><br>Groupe</div></div>';});box.innerHTML=html;}
+async function faireRecherche(){
+let q=(document.getElementById('inputRecherche').value||'').toLowerCase().trim();
+let box=document.getElementById('resultatRecherche');
+if(!q){box.innerHTML='<p>Écris un nom...</p>';return;}
+box.innerHTML='<p>Recherche...</p>';
+let tousNoms=new Set();
+amis.forEach(a=>tousNoms.add(a.nom));
+try{
+let uR=await supabaseClient.from('utilisateurs').select('*');
+(uR.data||[]).forEach(u=>{if(u.nom)tousNoms.add(u.nom)});
+let pR=await supabaseClient.from('posts').select('author_name');
+(pR.data||[]).forEach(p=>{if(p.author_name)tousNoms.add(p.author_name)});
+let mR=await supabaseClient.from('messages').select('sender_name,receiver_name');
+(mR.data||[]).forEach(m=>{if(m.sender_name)tousNoms.add(m.sender_name);if(m.receiver_name)tousNoms.add(m.receiver_name)});
+}catch(e){}
+let liste=[...tousNoms].filter(n=>n.toLowerCase().includes(q));
+let resGroupes=groupes.filter(g=>g.nom.toLowerCase().includes(q));
+let html='';
+if(liste.length===0&&resGroupes.length===0)html='<p>Aucun utilisateur trouvé pour "'+q+'". <button onclick="creerDiscussionDepuisRecherche(\''+q+'\')">+ Créer discussion avec '+q+'</button></p>';
+liste.forEach(nom=>{
+if(groupes.find(g=>g.nom===nom))return;
+html+='<div class="item" onclick="ouvrirChatParNom(\''+nom.replace(/'/g,"\\'")+'\')"><div class="avatar">'+avatarPour(nom)+'</div><div><b>'+nom+'</b><br>Utilisateur Zedbook • Cliquer pour discuter</div></div>';
+});
+resGroupes.forEach(g=>{html+='<div class="item" onclick="ouvrirGroupeParNom(\''+g.nom.replace(/'/g,"\\'")+'\')"><div>🧑🧑🧑</div><div><b>'+g.nom+'</b><br>Groupe</div></div>';});
+box.innerHTML=html;
+}
 function creerDiscussionDepuisRecherche(nom){ouvrirChatParNom(nom.charAt(0).toUpperCase()+nom.slice(1));}
 function rechercherAmis(){let q=(document.getElementById('amiRecherche').value||'').toLowerCase();afficherAmis(q);}
 function afficherAmis(filtre){let box=document.getElementById('listeAmis');if(!box)return;let liste=amis.filter(a=>!filtre||a.nom.toLowerCase().includes(filtre));box.innerHTML=liste.map(a=>'<div class="item" onclick="ouvrirChatParNom(\''+a.nom.replace(/'/g,"\\'")+'\')"><div class="avatar">'+avatarPour(a.nom)+'</div><div><b>'+a.nom+'</b><br>'+a.pseudo+'</div><button onclick="event.stopPropagation();ouvrirChatParNom(\''+a.nom.replace(/'/g,"\\'")+'\')" style="width:auto!important;background:#FFD700!important;font-weight:900">💬 Discuter</button></div>').join('')||'<p>Aucun ami</p>';}
 function inviterAmi(nom){toast('Invitation envoyée à '+nom+' ✅');}
-function suggérerAmi(){let q=(document.getElementById('nouvelAmi').value||'').toLowerCase();let box=document.getElementById('suggestAmis');if(!q){box.innerHTML='';return;}let res=amis.filter(a=>a.nom.toLowerCase().includes(q));box.innerHTML=res.map(a=>'<div class="item" onclick="document.getElementById(\'nouvelAmi\').value=\''+a.nom+'\';document.getElementById(\'suggestAmis\').innerHTML=\'\'"><div class="avatar">'+avatarPour(a.nom)+'</div><div><b>'+a.nom+'</b></div></div>').join('');}
+async function suggérerAmi(){
+let q=(document.getElementById('nouvelAmi').value||'').toLowerCase();
+let box=document.getElementById('suggestAmis');
+if(!q){box.innerHTML='';return;}
+let tousNoms=new Set();amis.forEach(a=>tousNoms.add(a.nom));
+try{
+let uR=await supabaseClient.from('utilisateurs').select('*');
+(uR.data||[]).forEach(u=>{if(u.nom)tousNoms.add(u.nom)});
+let pR=await supabaseClient.from('posts').select('author_name');
+(pR.data||[]).forEach(p=>{if(p.author_name)tousNoms.add(p.author_name)});
+}catch(e){}
+let res=[...tousNoms].filter(n=>n.toLowerCase().includes(q));
+box.innerHTML=res.map(a=>'<div class="item" onclick="document.getElementById(\'nouvelAmi\').value=\''+a+'\';document.getElementById(\'suggestAmis\').innerHTML=\'\'"><div class="avatar">'+avatarPour(a)+'</div><div><b>'+a+'</b><br>Utilisateur Zedbook</div></div>').join('');
+}
 function changerPhoto(){document.getElementById('inputPhoto').click();}
 function changerCover(){document.getElementById('inputCover').click();}
 function zoomCover(){let c=localStorage.getItem('zed_cover');if(c)ouvrirZoomFull(encodeURIComponent(c),false);else toast('Ajoute une couverture 📷');}
@@ -185,7 +245,7 @@ function appliquerCover(e){let f=e.files?e.files[0]:null;if(!f)return;let r=new 
 function afficherCover(u){let c=document.getElementById('coverMur');if(c)c.style.backgroundImage="url('"+u+"')";}
 async function appliquerPhoto(e){let f=e.files?e.files[0]:null;if(!f)return;let r=new FileReader();r.onload=async function(){let url=r.result;localStorage.setItem('zed_photo',url);afficherPhoto(url);toast('Photo mise à jour ✅');await supabaseClient.from('posts').insert([{author_name:MOI,author:MOI,content:'a changé sa photo de profil 📷',visibility:'Public',privacy:'Public',media_url:url,image_url:url,media_type:'image',views:0,likes:0,is_story:false}]);chargerGlobal();};r.readAsDataURL(f);}
 function afficherPhoto(u){document.querySelectorAll('.avatar,.z-mini').forEach(a=>{a.innerHTML='<img src="'+u+'">';});}
-function sauvegarderProfil(){let n=document.getElementById('paramNom').value;let b=document.getElementById('paramBio').value;localStorage.setItem('zed_nom',n);localStorage.setItem('zed_bio',b);MOI=n;document.getElementById('nomMur').innerText=n;document.getElementById('nomPub').innerText=n;document.getElementById('bioMur').innerText='@zed • '+b;toast('Enregistré ✅');fermerSheets();}
+function sauvegarderProfil(){let n=document.getElementById('paramNom').value;let b=document.getElementById('paramBio').value;localStorage.setItem('zed_nom',n);localStorage.setItem('zed_bio',b);MOI=n;document.getElementById('nomMur').innerText=n;document.getElementById('nomPub').innerText=n;document.getElementById('bioMur').innerText='@zed • '+b;toast('Enregistré ✅');enregistrerUtilisateur();fermerSheets();}
 function rendrePrive(){toast('Profil privé 🔒');}function rendrePublic(){toast('Profil public 🌍');}
 function setLangIA(l){langIA=l;localStorage.setItem('zed_langIA',l);toast('Langue : '+l+' ✅');}
 function detecterLangue(q){if(langIA!=='auto')return langIA;if(/[\u0600-\u06FF]/.test(q))return 'ar';if(/\b(hola|como|gracias)\b/i.test(q))return 'es';if(/\b(hello|how|please|thank)\b/i.test(q))return 'en';if(/\b(ola|como|obrigado)\b/i.test(q))return 'pt';return 'fr';}
@@ -200,7 +260,7 @@ function mediaHTML(p){let url=p.media_url||p.image_url||"";if(!url)return"";let 
 function toggleSonPost(btn){let wrap=btn.closest('.media-wrap');let v=wrap?wrap.querySelector('video'):null;if(!v)return;if(v.muted){document.querySelectorAll('.post video').forEach(o=>{if(o!==v)o.muted=true;});document.querySelectorAll('.son-blanc').forEach(b=>{if(b!==btn)b.innerText='🔇';});v.muted=false;videoAvecSon=v;btn.innerText='🔊';v.play().catch(()=>{});}else{v.muted=true;videoAvecSon=null;btn.innerText='🔇';}}
 function esc(s){return (s||'').replace(/'/g,"\\'").replace(/"/g,'');}
 async function ouvrirNotifs(){await chargerNotifs();ouvrirSheet('sheetNotifs');}
-async function chargerNotifs(){let box=document.getElementById('listeNotifs');try{let [mR,pR]=await Promise.allSettled([supabaseClient.from('messages').select('*').order('created_at',{ascending:false}).limit(5),supabaseClient.from('posts').select('*').order('created_at',{ascending:false}).limit(5)]);let html='';(mR.value?.data||[]).forEach(m=>{if(m.receiver_name===MOI)html+='<div class="item" onclick="ouvrirChatParNom(\''+m.sender_name.replace(/'/g,"\\'")+'\')"><div class="avatar">'+avatarPour(m.sender_name)+'</div><div><b>'+m.sender_name+'</b> : '+m.content.slice(0,50)+'</div></div>';});(pR.value?.data||[]).forEach(p=>{html+='<div class="item"><div class="avatar">Z</div><div><b>'+(p.author_name||'Zed')+'</b> a publié</div></div>';});box.innerHTML=html||'<p>Aucune notification</p>';}catch(e){box.innerHTML='<p>Erreur</p>';}}
+async function chargerNotifs(){let box=document.getElementById('listeNotifs');try{let mR=await supabaseClient.from('messages').select('*').order('created_at',{ascending:false}).limit(5);let pR=await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}).limit(5);let html='';(mR.data||[]).forEach(m=>{if(m.receiver_name===MOI)html+='<div class="item" onclick="ouvrirChatParNom(\''+m.sender_name.replace(/'/g,"\\'")+'\')"><div class="avatar">'+avatarPour(m.sender_name)+'</div><div><b>'+m.sender_name+'</b> : '+m.content.slice(0,50)+'</div></div>';});(pR.data||[]).forEach(p=>{html+='<div class="item"><div class="avatar">Z</div><div><b>'+(p.author_name||'Zed')+'</b> a publié</div></div>';});box.innerHTML=html||'<p>Aucune notification</p>';}catch(e){box.innerHTML='<p>Erreur</p>';}}
 function marquerNotifsLues(){document.getElementById('badgeNotif').style.display='none';toast('Lues ✅');}
 function afficherEnregs(){let box=document.getElementById('listeEnreg');if(!box)return;box.innerHTML=enregs.length?enregs.map(id=>'<div class="item">🔖 Post '+id+'</div>').join(''):'<p>Aucun enregistrement.</p>';}
 function afficherSouvenirs(){let box=document.getElementById('listeSouvenirs');if(!box)return;box.innerHTML='<div class="item">🕰️ Il y a 1 an, tu as rejoint Zedbook ! Merci Boss 💛</div>';}
@@ -213,10 +273,21 @@ return '<div class="post"><div class="post-head">'+avatarHTML()+'<div><b>'+nom+'
 async function chargerGlobal(){
 let box=document.getElementById('listePosts');
 try{
+enregistrerUtilisateur();
 let r=await supabaseClient.from('posts').select('*').order('created_at',{ascending:false});if(r.error){box.innerHTML='<p style="padding:12px">Erreur : '+r.error.message+'</p>';return;}
 let posts=r.data||[];
-let [likesR,disR,comR,repR,cLikesR,cDisR,rLikesR,rDisR,vuesR,gStoriesR,storyVuesR]=await Promise.allSettled([supabaseClient.from('likes').select('*'),supabaseClient.from('dislikes').select('*'),supabaseClient.from('commentaires').select('*').order('created_at',{ascending:true}),supabaseClient.from('reponses').select('*').order('created_at',{ascending:true}),supabaseClient.from('commentaire_likes').select('*'),supabaseClient.from('commentaire_dislikes').select('*'),supabaseClient.from('reponse_likes').select('*'),supabaseClient.from('reponse_dislikes').select('*'),supabaseClient.from('vues').select('*'),supabaseClient.from('group_stories').select('*').order('created_at',{ascending:false}),supabaseClient.from('story_vues').select('*')]);
-let likesT=likesR.value?.data||[],disT=disR.value?.data||[],coms=comR.value?.data||[],reps=repR.value?.data||[],cLikes=cLikesR.value?.data||[],cDis=cDisR.value?.data||[],rLikes=rLikesR.value?.data||[],rDis=rDisR.value?.data||[],vuesT=vuesR.value?.data||[],gStories=(gStoriesR.value?.data||[]).map(s=>({...s,_isGroupe:true,story_scope:'groupe'})),sVues=storyVuesR.value?.data||[];
+let likesR=await supabaseClient.from('likes').select('*');
+let disR=await supabaseClient.from('dislikes').select('*');
+let comR=await supabaseClient.from('commentaires').select('*').order('created_at',{ascending:true});
+let repR=await supabaseClient.from('reponses').select('*').order('created_at',{ascending:true});
+let cLikesR=await supabaseClient.from('commentaire_likes').select('*');
+let cDisR=await supabaseClient.from('commentaire_dislikes').select('*');
+let rLikesR=await supabaseClient.from('reponse_likes').select('*');
+let rDisR=await supabaseClient.from('reponse_dislikes').select('*');
+let vuesR=await supabaseClient.from('vues').select('*');
+let gStoriesR=await supabaseClient.from('group_stories').select('*').order('created_at',{ascending:false});
+let storyVuesR=await supabaseClient.from('story_vues').select('*');
+let likesT=likesR.data||[],disT=disR.data||[],coms=comR.data||[],reps=repR.data||[],cLikes=cLikesR.data||[],cDis=cDisR.data||[],rLikes=rLikesR.data||[],rDis=rDisR.data||[],vuesT=vuesR.data||[],gStories=(gStoriesR.data||[]).map(s=>({...s,_isGroupe:true,story_scope:'groupe'})),sVues=storyVuesR.data||[];
 posts.forEach(p=>{let nb=vuesT.filter(v=>v.post_id==p.id).length;p._nbVue=Math.max(nb,p.views||0);});
 let storyPosts=posts.filter(p=>p.is_story===true);
 if(storyPosts.length===0)storyPosts=posts.filter(p=>p.media_url||p.image_url).slice(0,6);
