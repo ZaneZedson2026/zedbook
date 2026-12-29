@@ -1,0 +1,7 @@
+-- ZEDBOOK SCHEMA - à garder comme sauvegarde
+-- posts, commentaires, reponses, likes, dislikes,
+-- commentaire_likes, commentaire_dislikes,
+-- reponse_likes, reponse_dislikes, vues
+-- Toutes avec RLS : using(true) with check(true)
+-- Colonnes ajoutées : posts.is_story boolean,
+-- posts.photo_profil_url text, reponses.parent_reponse_id bigint
