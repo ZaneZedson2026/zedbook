@@ -351,47 +351,222 @@ setTimeout(()=>{toast('Bienvenue sur Zedbook 👋 - Stories, Discussions, Groupe
 </script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}</script>
 <script>
-/* --- ZEDBOOK V8 : VITESSE + NOTIF, INTEGRE AU PRINCIPAL --- */
-window.addEventListener('load', ()=>{
-  let box=document.getElementById('listePosts') || document.getElementById('feed') || document.getElementById('posts');
-  if(box && box.innerHTML.trim()===''){
-    let cache=localStorage.getItem('zb_cache_posts');
-    if(cache){
-      try{
-        let posts=JSON.parse(cache);
-        box.innerHTML=posts.map(p=>`<div style="border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff"><b>${p.author_name||p.author||''}</b><p>${p.content||''}</p></div>`).join('');
-      }catch(e){}
+<script>
+/* --- ZEDBOOK V9 FINAL : CLOCHE INSTANT + COMMENTAIRES + INSTALLER --- */
+
+// ========== 1. CLOCHE INSTANTANEE ==========
+// On montre tout de suite le chiffre en cache, on n'attend pas Supabase
+function afficherBadgeCloche(count){
+  let els=document.querySelectorAll('button, div, span, a');
+  for(let el of els){
+    if(el.textContent.includes('🔔') || el.innerHTML.includes('🔔')){
+      // On ne met le badge que sur la cloche, pas sur tout le monde
+      if(el.children.length>3) continue;
+      let old=el.querySelector('.zb-badge');
+      if(old) old.remove();
+      if(count>0){
+        let badge=document.createElement('span');
+        badge.className='zb-badge';
+        badge.textContent=count>99?'99+':count;
+        badge.style.cssText='position:absolute;top:-4px;right:-4px;background:#e60000;color:white;font-size:11px;min-width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0 4px;font-weight:bold;z-index:99;border:2px solid white';
+        el.style.position='relative';
+        el.appendChild(badge);
+      }
+      break;
     }
   }
-});
+  localStorage.setItem('zb_notif_count', count);
+}
+// 1a. Tout de suite, dès l'ouverture, on montre l'ancien chiffre
+let ancienCount=parseInt(localStorage.getItem('zb_notif_count')||'0');
+if(ancienCount>0) setTimeout(()=>afficherBadgeCloche(ancienCount), 500);
+
+// 1b. On demande l'autorisation au téléphone pour les notifications, une seule fois
+if('Notification' in window && Notification.permission==='default'){
+  setTimeout(()=>{ Notification.requestPermission(); }, 4000);
+}
+
+// 1c. On va chercher le vrai chiffre : notifs + messages non lus + réactions
 async function checkNotifsZed(){
   let client=window.supabaseClient || window.supabase || window.sb || null;
   if(!client || !client.from) return;
   try{
     let user=JSON.parse(localStorage.getItem('zb_user')||localStorage.getItem('user')||'null');
     if(!user || !user.id) return;
-    let r=await client.from('notifications').select('id,is_read').eq('user_id', user.id).eq('is_read', false);
-    if(r.error) return;
-    let count=(r.data||[]).length;
+    let total=0;
+    // Notifs non lues
+    try{
+      let r1=await client.from('notifications').select('id').eq('user_id', user.id).eq('is_read', false);
+      if(!r1.error) total+=(r1.data||[]).length;
+    }catch(e){}
+    // Messages non lus
+    try{
+      let r2=await client.from('messages').select('id').eq('receiver_id', user.id).eq('is_read', false);
+      if(!r2.error) total+=(r2.data||[]).length;
+      // Si ta table messages s'appelle autrement, on essaie conversations
+      if(r2.error){
+        let r2b=await client.from('conversations').select('id').eq('receiver_id', user.id).eq('is_read', false);
+        if(!r2b.error) total+=(r2b.data||[]).length;
+      }
+    }catch(e){}
+    // Réactions non vues sur tes posts
+    try{
+      let r3=await client.from('notifications').select('id').eq('user_id', user.id).eq('is_read', false).eq('type','like');
+      // On ne recompte pas, c'est déjà dans r1, on laisse
+    }catch(e){}
+    afficherBadgeCloche(total);
+    // Si on clique sur la cloche, on met à 0, on a vu
     let els=document.querySelectorAll('button, div, span');
     for(let el of els){
       if(el.textContent.includes('🔔')){
-        let old=el.querySelector('.zb-badge');
-        if(old) old.remove();
-        if(count>0){
-          let badge=document.createElement('span');
-          badge.className='zb-badge';
-          badge.textContent=count>9?'9+':count;
-          badge.style.cssText='position:absolute;top:-4px;right:-4px;background:red;color:white;font-size:11px;min-width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0 4px;font-weight:bold';
-          el.style.position='relative';
-          el.appendChild(badge);
-        }
+        el.onclick=()=>{ setTimeout(()=>afficherBadgeCloche(0), 2000); };
         break;
       }
     }
   }catch(e){}
 }
+setTimeout(checkNotifsZed, 1000);
 setInterval(checkNotifsZed, 10000);
-setTimeout(checkNotifsZed, 3000);
+
+// 1d. VITESSE : on montre le cache tout de suite
+window.addEventListener('load', ()=>{
+  let box=document.getElementById('listePosts') || document.getElementById('feed') || document.getElementById('posts');
+  if(!box) return;
+  let cacheHtml=localStorage.getItem('zb_cache_html');
+  if(cacheHtml && box.innerHTML.trim()===''){ box.innerHTML=cacheHtml; }
+  let check=0;
+  let saveTimer=setInterval(()=>{
+    check++;
+    if(box.innerHTML && box.innerHTML.length>300){
+      let div=document.createElement('div'); div.innerHTML=box.innerHTML;
+      let html='';
+      for(let i=0;i<Math.min(5, div.children.length);i++){ html+=div.children[i].outerHTML; }
+      if(html) localStorage.setItem('zb_cache_html', html);
+      clearInterval(saveTimer);
+    }
+    if(check>20) clearInterval(saveTimer);
+  },1000);
+});
+
+// ========== 2. COMMENTAIRES ET REPONSES : MODIFIER / SUPPRIMER ==========
+// On clique sur un commentaire, le menu s'ouvre
+document.addEventListener('click', async function(e){
+  // On cherche si on a cliqué sur un commentaire ou une réponse
+  let commentEl=e.target.closest('[data-comment-id], [data-reply-id], .comment, .reply, [class*="comment"]');
+  // Si on a cliqué sur le bouton Répondre, Like, ou dans l'input, on ne fait rien
+  if(e.target.closest('button') && !commentEl) return;
+  if(e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA') return;
+  if(!commentEl) return;
+  // On ne veut pas ouvrir le menu si on clique sur un bouton à l'intérieur du commentaire (like, répondre)
+  if(e.target.closest('button') && (e.target.textContent.includes('👍') || e.target.textContent.includes('👎') || e.target.textContent.includes('↩'))) return;
+
+  // On évite d'ouvrir 2 menus
+  if(document.querySelector('.zb-comment-menu')) return;
+
+  let commentId=commentEl.getAttribute('data-comment-id') || commentEl.getAttribute('data-reply-id') || commentEl.getAttribute('id') || '';
+  let texteEl=commentEl.querySelector('p') || commentEl;
+  let ancienTexte=commentEl.innerText || '';
+
+  // Le petit menu, comme Facebook
+  let menu=document.createElement('div');
+  menu.className='zb-comment-menu';
+  menu.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:white;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,0.3);padding:8px;z-index:9999;width:260px';
+  menu.innerHTML=`
+    <div style="padding:10px;font-weight:bold;border-bottom:1px solid #eee">Commentaire</div>
+    <div data-action="modifier" style="padding:12px;cursor:pointer">✏️ Modifier</div>
+    <div data-action="supprimer" style="padding:12px;cursor:pointer;color:red">🗑️ Supprimer</div>
+    <div data-action="fermer" style="padding:12px;cursor:pointer;text-align:center;color:#888">Annuler</div>
+  `;
+  let fond=document.createElement('div');
+  fond.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:9998';
+  fond.onclick=()=>{ menu.remove(); fond.remove(); };
+  document.body.appendChild(fond);
+  document.body.appendChild(menu);
+
+  menu.onclick=async function(ev){
+    let action=ev.target.getAttribute('data-action');
+    if(!action) return;
+    menu.remove(); fond.remove();
+    if(action==='fermer') return;
+    let client=window.supabaseClient || window.supabase || window.sb || null;
+    if(action==='modifier'){
+      let nouveau=prompt('Modifier ton commentaire :', ancienTexte);
+      if(!nouveau || nouveau===ancienTexte) return;
+      // On change tout de suite à l'écran, pour que ce soit instantané
+      if(texteEl) texteEl.textContent=nouveau;
+      if(client && client.from && commentId){
+        try{
+          await client.from('comments').update({content:nouveau, text:nouveau}).eq('id', commentId);
+          // Si ça ne marche pas, on essaie replies
+          await client.from('replies').update({content:nouveau, text:nouveau}).eq('id', commentId);
+        }catch(e){}
+      }
+    }
+    if(action==='supprimer'){
+      if(!confirm('Supprimer ce commentaire ?')) return;
+      commentEl.style.opacity='0.3';
+      if(client && client.from && commentId){
+        try{
+          await client.from('comments').delete().eq('id', commentId);
+          await client.from('replies').delete().eq('id', commentId);
+        }catch(e){}
+      }
+      setTimeout(()=>commentEl.remove(), 300);
+    }
+  };
+});
+
+// ========== 3. BOUTON INSTALLER L'APP ==========
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  creerBoutonInstaller();
+});
+function creerBoutonInstaller(){
+  if(document.querySelector('.zb-install-btn')) return;
+  // On met le bouton dans le menu du bas, à côté de ☰, ou en haut si on ne trouve pas
+  let btn=document.createElement('button');
+  btn.className='zb-install-btn';
+  btn.textContent='⬇️ Installer l\'app';
+  btn.style.cssText='background:#FFD500;color:#000;border:none;border-radius:20px;padding:8px 12px;font-weight:bold;font-size:13px;margin:6px;cursor:pointer';
+  btn.onclick=()=>{
+    // Le menu "Voulez-vous installer l'app ? Oui / Annuler"
+    if(document.querySelector('.zb-install-modal')) return;
+    let fond=document.createElement('div');
+    fond.className='zb-install-modal';
+    fond.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
+    fond.innerHTML=`
+      <div style="background:white;border-radius:16px;padding:20px;width:100%;max-width:320px;text-align:center">
+        <div style="font-size:40px">📱</div>
+        <h3 style="margin:10px 0">Voulez-vous installer l'app ?</h3>
+        <p style="color:#666;font-size:14px">Zedbook sur ton écran d'accueil, comme Facebook, plus rapide, sans navigateur.</p>
+        <button id="zb-install-oui" style="background:#FFD500;border:none;border-radius:12px;padding:12px;width:100%;font-weight:bold;font-size:16px;margin-top:10px">Oui, installer</button>
+        <button id="zb-install-non" style="background:#eee;border:none;border-radius:12px;padding:12px;width:100%;margin-top:8px">Annuler</button>
+      </div>
+    `;
+    document.body.appendChild(fond);
+    fond.querySelector('#zb-install-non').onclick=()=>fond.remove();
+    fond.onclick=(e)=>{ if(e.target===fond) fond.remove(); };
+    fond.querySelector('#zb-install-oui').onclick=async()=>{
+      fond.remove();
+      if(deferredPrompt){
+        deferredPrompt.prompt();
+        let choix=await deferredPrompt.userChoice;
+        deferredPrompt=null;
+        if(choix.outcome==='accepted'){ btn.remove(); }
+      }else{
+        alert('Sur ton téléphone : appuie sur ⋮ en haut à droite du navigateur, puis "Ajouter à l\'écran d\'accueil" ou "Installer l\'application".');
+      }
+    };
+  };
+  // On essaie de le mettre dans la barre du bas
+  let bottomNav=document.querySelector('nav') || document.body;
+  bottomNav.appendChild(btn);
+  // Si le navigateur ne propose pas encore l'install, on montre quand même le bouton après 3 secondes, pour que tu puisses tester
+  setTimeout(()=>{ if(!document.querySelector('.zb-install-btn')) document.body.appendChild(btn); }, 3000);
+}
+// On crée le bouton même si le navigateur n'a pas encore envoyé beforeinstallprompt, pour que tu le voies
+setTimeout(creerBoutonInstaller, 3000);
 </script>
 </body></html>
