@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connexion - Zedbook</title>
+<link rel="icon" href="favicon.ico">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FFD700">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#FFD700;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px}
+.card{background:#fff;width:100%;max-width:400px;border-radius:24px;padding:24px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.logo{font-size:42px;font-weight:900;color:#FFD700;-webkit-text-stroke:1.5px #000;margin:0}
+input{width:100%;padding:13px;margin:6px 0;border-radius:12px;border:1px solid #ddd;font-size:16px}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;background:#FFD700;font-weight:900;font-size:17px;margin-top:8px}
+.btn2{background:#000;color:#FFD700}
+.avatar-preview{width:90px;height:90px;border-radius:50%;background:#000;color:#FFD700;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;margin:10px auto;border:3px solid #FFD700;overflow:hidden}.avatar-preview img{width:100%;height:100%;object-fit:cover}
+a{color:#1877F2;text-decoration:none;font-size:14px}
+</style></head><body>
+<div class="card">
+<p class="logo">Zedbook</p>
+<p>Bienvenue dans la famille 💛</p>
+<div class="avatar-preview" id="previewAvatar">Z</div>
+<input id="nom" placeholder="Ton nom complet - Ex : Ousmane Coulibaly">
+<input id="phone" placeholder="Ton numéro - Ex : +225 07 00 00 00 00">
+<input type="file" id="photo" accept="image/*" onchange="previewPhoto(this)" style="display:none">
+<button onclick="document.getElementById('photo').click()" style="background:#f0f2f5">📷 Ajouter ta photo (optionnel)</button>
+<button class="btn" onclick="seConnecter()">➡️ Entrer sur Zedbook</button>
+<button class="btn btn2" onclick="continuerInvite()">👀 Continuer en invité</button>
+<p><a href="index.html">Déjà connecté ? Aller au fil →</a></p>
+<p><a href="privacy.html">Confidentialité</a> • <a href="terms.html">Conditions</a></p>
+</div>
+<script>
+let photoData=localStorage.getItem('zed_photo')||"";
+if(photoData){document.getElementById('previewAvatar').innerHTML='<img src="'+photoData+'">';}
+let savedNom=localStorage.getItem('zed_nom')||"";
+if(savedNom)document.getElementById('nom').value=savedNom;
+function previewPhoto(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=function(){photoData=r.result;document.getElementById('previewAvatar').innerHTML='<img src="'+photoData+'">';localStorage.setItem('zed_photo',photoData);};r.readAsDataURL(f);}
+function seConnecter(){
+let nom=document.getElementById('nom').value.trim();
+let phone=document.getElementById('phone').value.trim();
+if(!nom){alert('Écris ton nom Boss');return;}
+localStorage.setItem('zed_nom',nom);
+localStorage.setItem('zed_phone',phone);
+localStorage.setItem('zed_connecte','1');
+if(photoData)localStorage.setItem('zed_photo',photoData);
+alert('Bienvenue '+nom+' sur Zedbook 💛');
+location.href='index.html';
+}
+function continuerInvite(){localStorage.setItem('zed_connecte','1');location.href='index.html';}
+if(localStorage.getItem('zed_connecte')==='1' && localStorage.getItem('zed_nom')){setTimeout(()=>{location.href='index.html';},800);}
+</script>
+</body></html>
