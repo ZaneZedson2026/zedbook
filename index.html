@@ -350,4 +350,48 @@ chargerGlobal();afficherGroupes();afficherDiscussions();afficherAmis();
 setTimeout(()=>{toast('Bienvenue sur Zedbook 👋 - Stories, Discussions, Groupes');},800);
 </script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}</script>
+<script>
+/* --- ZEDBOOK V8 : VITESSE + NOTIF, INTEGRE AU PRINCIPAL --- */
+window.addEventListener('load', ()=>{
+  let box=document.getElementById('listePosts') || document.getElementById('feed') || document.getElementById('posts');
+  if(box && box.innerHTML.trim()===''){
+    let cache=localStorage.getItem('zb_cache_posts');
+    if(cache){
+      try{
+        let posts=JSON.parse(cache);
+        box.innerHTML=posts.map(p=>`<div style="border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff"><b>${p.author_name||p.author||''}</b><p>${p.content||''}</p></div>`).join('');
+      }catch(e){}
+    }
+  }
+});
+async function checkNotifsZed(){
+  let client=window.supabaseClient || window.supabase || window.sb || null;
+  if(!client || !client.from) return;
+  try{
+    let user=JSON.parse(localStorage.getItem('zb_user')||localStorage.getItem('user')||'null');
+    if(!user || !user.id) return;
+    let r=await client.from('notifications').select('id,is_read').eq('user_id', user.id).eq('is_read', false);
+    if(r.error) return;
+    let count=(r.data||[]).length;
+    let els=document.querySelectorAll('button, div, span');
+    for(let el of els){
+      if(el.textContent.includes('🔔')){
+        let old=el.querySelector('.zb-badge');
+        if(old) old.remove();
+        if(count>0){
+          let badge=document.createElement('span');
+          badge.className='zb-badge';
+          badge.textContent=count>9?'9+':count;
+          badge.style.cssText='position:absolute;top:-4px;right:-4px;background:red;color:white;font-size:11px;min-width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0 4px;font-weight:bold';
+          el.style.position='relative';
+          el.appendChild(badge);
+        }
+        break;
+      }
+    }
+  }catch(e){}
+}
+setInterval(checkNotifsZed, 10000);
+setTimeout(checkNotifsZed, 3000);
+</script>
 </body></html>
