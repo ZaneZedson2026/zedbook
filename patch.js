@@ -533,4 +533,39 @@
   document.addEventListener('touchend',function(){ if(zedLongTimer) clearTimeout(zedLongTimer); });
 
   window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); window.deferredPrompt=e; });
+  // --- CORRECTIF FIL QUI NE SAUTE PAS : ON ENLEVE 'views' ---
+  window.chargerGlobal=async function(reset){
+    let box=document.getElementById('listePosts');
+    // Si ton code n'appelle pas la liste 'listePosts', on cherche le vrai conteneur du fil
+    if(!box) box=document.querySelector('#feed, #posts, .feed, .listePosts');
+    if(!box) return;
+    if(reset){ ZB_PAGE=0; ZB_FIN=false; }
+    if(ZB_LOADING||ZB_FIN) return; ZB_LOADING=true;
+    if(ZB_PAGE===0){
+      box.innerHTML='<div style="padding:12px"><div style="height:90px;background:#eee;border-radius:12px;margin-bottom:10px"></div><div style="height:90px;background:#eee;border-radius:12px"></div></div>';
+    }
+    try{
+      let client=window.supabaseClient; if(!client){ ZB_LOADING=false; return; }
+      let from=ZB_PAGE*ZB_SIZE, to=from+ZB_SIZE-1;
+      // SANS 'views', SANS 'is_story' si ça bloque, juste les colonnes qui existent pour de vrai
+      let r=await client.from('posts').select('id,author,author_name,content,media_url,image_url,created_at').order('created_at',{ascending:false}).range(from,to);
+      if(r.error){ console.log('Erreur fil:', r.error.message); box.innerHTML='<p style="padding:14px">Erreur : '+r.error.message+'</p>'; ZB_LOADING=false; return; }
+      let posts=r.data||[];
+      if(posts.length<ZB_SIZE) ZB_FIN=true;
+      if(posts.length===0){ if(ZB_PAGE===0) box.innerHTML='<p style="padding:14px">Aucun post pour le moment.</p>'; ZB_LOADING=false; return; }
+      let ids=posts.map(p=>p.id);
+      let likesR=await client.from('likes').select('post_id,user_phone').in('post_id',ids);
+      let comR=await client.from('commentaires').select('id,post_id,author,content,created_at').in('post_id',ids).order('created_at',{ascending:true}).limit(50);
+      let html='';
+      if(typeof window.postHTML==='function'){
+        html=posts.map(p=>window.postHTML(p,likesR.data||[],[],comR.data||[],[],[],[],[],[])).join('');
+      } else {
+        html=posts.map(p=>'<div style="border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:10px"><b>'+(p.author_name||p.author||'')+'</b><p>'+(p.content||'')+'</p>'+(p.media_url?'<img src="'+p.media_url+'" style="width:100%;border-radius:10px">':'')+'</div>').join('');
+      }
+      if(ZB_PAGE===0) box.innerHTML=html; else box.innerHTML+=html;
+      ZB_PAGE++;
+      setTimeout(()=>{ window.zedOptimiserMedias(); window.zedActiverLecteurVideo(); },300);
+    }catch(e){ console.log('Erreur fil:', e.message); ZB_LOADING=false; return; }
+    ZB_LOADING=false;
+  };
 })();
