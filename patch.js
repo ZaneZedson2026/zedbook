@@ -568,4 +568,26 @@
     }catch(e){ console.log('Erreur fil:', e.message); ZB_LOADING=false; return; }
     ZB_LOADING=false;
   };
+  // --- CORRECTIF TELEPHONE SEUL, SANS ORDINATEUR ---
+  window.zedFixFilTelephone=async function(){
+    let box=document.getElementById('listePosts') || document.getElementById('feed') || document.getElementById('posts') || document.querySelector('.feed') || document.querySelector('.listePosts');
+    if(!box){
+      let z=document.createElement('div'); z.id='zedFilFix'; z.style.cssText='padding:12px';
+      document.body.prepend(z); box=z;
+    }
+    try{
+      let client=window.supabaseClient; if(!client){ box.innerHTML='<p style="padding:14px">Supabase non connecté, réouvre l\'app</p>'; return; }
+      let r=await client.from('posts').select('id,author,author_name,content,media_url,image_url,created_at').order('created_at',{ascending:false}).limit(5);
+      if(r.error){ box.innerHTML='<p style="padding:14px;background:#ffeeee;border-radius:12px">Erreur fil : '+r.error.message+'</p>'; return; }
+      let posts=r.data||[];
+      if(posts.length===0){ box.innerHTML='<p style="padding:14px">Aucun post pour le moment. Publie un post pour tester.</p>'; return; }
+      box.innerHTML=posts.map(p=>{
+        let img=p.media_url||p.image_url||'';
+        let isVideo=img.includes('.mp4')||img.includes('.webm')||img.includes('.mov');
+        let media=isVideo?`<video src="${img}" controls playsinline style="width:100%;border-radius:10px;margin-top:8px" preload="metadata"></video>`:(img?`<img src="${img}" loading="lazy" style="width:100%;border-radius:10px;margin-top:8px">`:'');
+        return `<div style="border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff"><b>${p.author_name||p.author||'Utilisateur'}</b><p style="margin:6px 0">${p.content||''}</p>${media}<small style="color:#888">${p.created_at||''}</small></div>`;
+      }).join('');
+    }catch(e){ box.innerHTML='<p style="padding:14px">Erreur : '+e.message+'</p>'; }
+  };
+  setTimeout(()=>window.zedFixFilTelephone(),1000);
 })();
